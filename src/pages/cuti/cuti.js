@@ -2639,10 +2639,13 @@ export async function smartofficeSubmitCutiForm(){
         'smartofficeCutiTanggalAkhir'
       ).value,
 
-    sisaCuti :
-      document.getElementById(
-        'smartofficeCutiSisaCuti'
-      ).value,
+    sisaCuti : (() => {
+        const sisaField = document.getElementById(
+            'smartofficeCutiSisaCuti'
+        );
+
+        return Number(sisaField?.dataset.original || 0);
+        })(),
 
     keperluan :
       document.getElementById(
