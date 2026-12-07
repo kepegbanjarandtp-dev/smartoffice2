@@ -489,8 +489,9 @@ export function smartofficeGenerateTemplateLaporan(
             }
 
             .smartoffice-report-kop-content{
-                flex:1;
-                text-align:center;
+                flex: 1;
+                text-align: center;
+                transform: translateX(-30px);
             }
 
             .smartoffice-report-kop-title-1{
