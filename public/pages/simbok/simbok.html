@@ -955,7 +955,7 @@
             </form>
 
           </section>
-        </div>
+        </div>        
         
         <!-- ======================================================
             MODAL BUAT / EDIT RENCANA PENGGUNAAN DANA (RPD)
@@ -968,13 +968,11 @@
             aria-labelledby="simbokRpdModalTitle"
           >
 
-            <!-- HEADER -->
+            <!-- HEADER FIXED -->
             <header class="simbok-rpd-modal-header">
               <div>
-                <span class="simbok-plan-eyebrow">
-                  RENCANA PENGGUNAAN DANA
-                </span>
-                <h3 id="simbokRpdModalTitle">Buat RPD</h3>
+                <span class="simbok-plan-eyebrow">RENCANA PENGGUNAAN DANA</span>
+                <h3 id="simbokRpdModalTitle">Buat Rencana Penggunaan Dana</h3>
                 <p>Rencana penggunaan dana berdasarkan Detail Menu dan komponen belanja.</p>
               </div>
 
@@ -992,48 +990,15 @@
 
             <form id="simbokRpdForm" class="simbok-rpd-modal-form">
 
-              <!-- 01. IDENTITAS DETAIL MENU -->
-              <section class="simbok-modal-section">
-                <div class="simbok-modal-section-title">
-                  <span>01</span>
-                  <div>
-                    <h4>Identitas Detail Menu</h4>
-                    <p>Informasi Detail Menu yang akan dibuatkan RPD.</p>
-                  </div>
-                </div>
-
-                <div class="simbok-master-grid">
-                  <label>
-                    Tahun Anggaran
-                    <input id="simbokRpdTahun" type="text" readonly>
-                  </label>
-
-                  <label>
-                    Kode Detail Menu
-                    <input id="simbokRpdKode" type="text" readonly>
-                  </label>
-
-                  <label class="simbok-field-span-2">
-                    Nama Detail Menu
-                    <textarea id="simbokRpdNama" rows="2" readonly></textarea>
-                  </label>
-
-                  <label>
-                    Nama Pemegang Program
-                    <input id="simbokRpdPemegang" type="text" readonly>
-                  </label>
-
-                  <label>
-                    NIP / NRP
-                    <input id="simbokRpdNip" type="text" readonly>
-                  </label>
-                </div>
-              </section>
-              
-              <!-- 02. RINGKASAN ANGGARAN -->
-              <section class="simbok-rpd-section">
-                <div class="simbok-rpd-section-title">
-                  <span>02</span>
+              <!-- RINGKASAN ANGGARAN FIXED -->
+              <section class="simbok-rpd-summary-fixed">
+                <div class="simbok-rpd-summary-intro">
+                  <span class="simbok-rpd-summary-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                      <path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+                    </svg>
+                  </span>
                   <div>
                     <h4>Ringkasan Anggaran</h4>
                     <p>Pemantauan pagu dan rencana penggunaan dana.</p>
@@ -1041,47 +1006,153 @@
                 </div>
 
                 <div class="simbok-rpd-budget-summary">
-
-                  <div>
+                  <div class="simbok-rpd-budget-item pagu">
                     <span>Total Pagu</span>
                     <strong id="simbokRpdPagu">Rp0</strong>
                   </div>
 
-                  <div>
+                  <div class="simbok-rpd-budget-item total">
                     <span>Total RPD</span>
                     <strong id="simbokRpdTotal">Rp0</strong>
                   </div>
 
-                  <div>
+                  <div class="simbok-rpd-budget-item sisa">
                     <span>Sisa Anggaran</span>
                     <strong id="simbokRpdSisa">Rp0</strong>
                   </div>
-
                 </div>
 
                 <div id="simbokRpdBudgetWarning" hidden></div>
               </section>
 
-              <!-- 03. RENCANA PENGGUNAAN DANA BULANAN -->
-              <section class="simbok-rpd-section">
+              <!-- AREA SCROLL -->
+              <div class="simbok-rpd-scroll-area">
 
-                <div class="simbok-rpd-section-title">
-                  <span>03</span>
-                  <div>
-                    <h4>Rencana Penggunaan Dana Bulanan</h4>
-                    <p>Pilih komponen belanja dan isi anggaran untuk setiap bulan.</p>
+                <!-- 01. IDENTITAS DETAIL MENU -->
+                <section class="simbok-rpd-identity-section">
+
+                  <div class="simbok-rpd-section-heading">
+                    <div class="simbok-rpd-section-number">01</div>
+                    <div class="simbok-rpd-section-heading-copy">
+                      <h4>Identitas Detail Menu</h4>
+                      <p>Informasi Detail Menu yang akan dibuatkan RPD.</p>
+                    </div>
+
+                    <div class="simbok-rpd-year-control">
+                      <label for="simbokRpdTahun">Tahun Anggaran</label>
+                      <input id="simbokRpdTahun" type="text" readonly>
+                    </div>
                   </div>
-                </div>
 
-                <div id="simbokRpdMonthlyList">
-                  <div class="simbok-plan-empty">
-                    Rencana bulanan akan ditampilkan di sini.
+                  <div class="simbok-rpd-identity-grid">
+
+                    <label class="simbok-rpd-field kode">
+                      Kode Detail Menu
+                      <input id="simbokRpdKode" type="text" readonly>
+                    </label>
+
+                    <label class="simbok-rpd-field nama">
+                      Nama Detail Menu
+                      <textarea id="simbokRpdNama" rows="2" readonly></textarea>
+                    </label>
+
+                    <label class="simbok-rpd-field full">
+                      Definisi Operasional
+                      <textarea
+                        id="simbokRpdDefinisi"
+                        rows="2"
+                        readonly
+                      ></textarea>
+                    </label>
+
+                    <!-- TARGET PROGRAM -->
+                    <div class="simbok-rpd-target-section">
+                      <div class="simbok-rpd-target-heading">
+                        <div>
+                          <strong>Target Program</strong>
+                          <small>Target yang ingin dicapai dalam pelaksanaan program.</small>
+                        </div>
+                      </div>
+
+                      <label class="simbok-rpd-field full">
+                        Uraian Target
+                        <textarea
+                          id="simbokRpdTargetUraian"
+                          rows="2"
+                          placeholder="Tuliskan uraian target program..."
+                        ></textarea>
+                      </label>
+
+                      <div class="simbok-rpd-target-grid">
+                        <label class="simbok-rpd-field">
+                          Jumlah Target
+                          <input
+                            id="simbokRpdTargetJumlah"
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="Contoh: 25"
+                          >
+                        </label>
+
+                        <label class="simbok-rpd-field">
+                          Satuan Target
+                          <select id="simbokRpdTargetSatuan">
+                            <option value="">Pilih Satuan</option>
+                            <option value="Orang">Orang</option>
+                            <option value="Jiwa">Jiwa</option>
+                            <option value="Kasus">Kasus</option>
+                            <option value="Siswa">Siswa</option>
+                            <option value="Ibu">Ibu</option>
+                            <option value="Balita">Balita</option>
+                            <option value="Sekolah">Sekolah</option>
+                            <option value="Puskesmas">Puskesmas</option>
+                            <option value="Desa">Desa</option>
+                            <option value="Kegiatan">Kegiatan</option>
+                            <option value="Kali">Kali</option>
+                            <option value="Paket">Paket</option>
+                            <option value="Dokumen">Dokumen</option>
+                            <option value="Laporan">Laporan</option>
+                          </select>
+                        </label>
+                      </div>
+                    </div>
+
+                    <label class="simbok-rpd-field pemegang">
+                      Nama Pemegang Program
+                      <input id="simbokRpdPemegang" type="text" readonly>
+                    </label>
+
+                    <label class="simbok-rpd-field nip">
+                      NIP / NRP
+                      <input id="simbokRpdNip" type="text" readonly>
+                    </label>
+
                   </div>
-                </div>
+                </section>
 
-              </section>
+                <!-- 03. RENCANA PENGGUNAAN DANA BULANAN -->
+                <section class="simbok-rpd-monthly-section">
 
-              <!-- FOOTER -->
+                  <div class="simbok-rpd-section-heading">
+                    <div class="simbok-rpd-section-number">03</div>
+                    <div class="simbok-rpd-section-heading-copy">
+                      <h4>Rencana Penggunaan Dana Bulanan</h4>
+                      <p>Pilih komponen belanja dan isi anggaran untuk setiap bulan.</p>
+                    </div>
+                  </div>
+
+                  <div id="simbokRpdMonthlyList">
+                    <div class="simbok-plan-empty">
+                      Rencana bulanan akan ditampilkan di sini.
+                    </div>
+                  </div>
+
+                </section>
+
+              </div>
+
+              <!-- FOOTER FIXED -->
               <footer class="simbok-rpd-modal-footer">
 
                 <div class="simbok-plan-live-total">
@@ -1110,11 +1181,9 @@
                 </div>
 
               </footer>
-
             </form>
           </section>
         </div>
-
 
       </section>
 
