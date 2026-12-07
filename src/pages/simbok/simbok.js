@@ -4312,6 +4312,592 @@ function simbokUpdateRPDSummary() {
 
 
 /* ======================================================
+   SIMBOK RPD — CETAK DOKUMEN
+====================================================== */
+
+/* Format angka untuk dokumen cetak. */
+function simbokFormatPrintNumber(value) {
+  return new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 2
+  }).format(Number(value) || 0);
+}
+
+/* Format rupiah untuk dokumen cetak. */
+function simbokFormatPrintCurrency(value) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(Number(value) || 0);
+}
+
+
+/* Membuat HTML dokumen RPD. */
+function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
+  const escape = value => simbokEscape(value || "-");
+  const months = SIMBOK_RPD_MONTHS;
+
+  const totalPagu = Number(master.totalPagu || 0);
+  let totalRPD = 0;
+
+  const monthSections = months.map((month, monthIndex) => {
+    const rows = [];
+    let totalBulan = 0;
+
+    components.forEach(component => {
+      const data = component.bulan?.[month] || {};
+
+      if (data.digunakan !== true) return;
+
+      const jumlahOrang = Number(component.jumlahOrang || 0);
+      const jumlahLokasi = Number(data.jumlahLokasi || 0);
+      const frekuensi = Number(data.frekuensi || 0);
+      const hargaSatuan = Number(data.hargaSatuan || 0);
+
+      const jumlah = jumlahOrang * jumlahLokasi * frekuensi * hargaSatuan;
+
+      totalBulan += jumlah;
+
+      const volumeText = [
+        `${simbokFormatPrintNumber(jumlahOrang)} ${escape(component.satuanOrang)}`,
+        `${simbokFormatPrintNumber(jumlahLokasi)} ${escape(component.satuanLokasi)}`,
+        `${simbokFormatPrintNumber(frekuensi)} ${escape(component.satuanFrekuensi)}`
+      ].join(" × ");
+
+      rows.push(`
+        <tr>
+          <td class="center">${rows.length + 1}</td>
+
+          <td class="component-name">
+            <strong>${escape(component.jenisBelanja)}</strong>
+            <small>
+              ${escape(component.kodeRekeningBelanja)}
+              ${escape(component.namaRekeningBelanja)}              
+            </small>
+          </td>
+
+          <td class="volume">
+            ${volumeText}
+          </td>
+
+          <td class="number">
+            ${simbokFormatPrintCurrency(hargaSatuan)}
+          </td>
+
+          <td class="number">
+            ${simbokFormatPrintCurrency(jumlah)}
+          </td>
+        </tr>
+      `);
+    });
+
+    if (!rows.length) return "";
+
+    totalRPD += totalBulan;
+
+    rows.push(`
+      <tr class="month-total">
+        <td colspan="4">TOTAL ${month.toUpperCase()}</td>
+        <td class="number">
+          ${simbokFormatPrintCurrency(totalBulan)}
+        </td>
+      </tr>
+    `);
+
+    return `
+      <section class="month-section">
+        <h3>${monthIndex + 1}. ${month.toUpperCase()}</h3>
+
+        <table class="rpd-table">
+          <thead>
+            <tr>
+              <th class="col-no">No</th>
+              <th class="col-component">Komponen / Uraian Belanja</th>
+              <th class="col-volume">Volume</th>
+              <th class="col-price">Satuan Harga</th>
+              <th class="col-amount">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.join("")}
+          </tbody>
+        </table>
+      </section>
+    `;
+  }).join("");
+
+  const sisaAnggaran = totalPagu - totalRPD;
+    const persentaseRPD = totalPagu > 0
+    ? (totalRPD / totalPagu) * 100
+    : 0;
+
+  const formatPersentaseRPD = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  }).format(persentaseRPD);
+
+  const tanggalCetak = new Date().toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  return `
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8">
+      <title>RPD ${escape(master.namaDetailMenu)}</title>
+
+      <style>
+        * {
+          box-sizing: border-box;
+        }
+
+        @page {
+          size: A4 portrait;
+          margin: 7mm 12mm 12mm;
+        }
+
+        body {
+          margin: 0;
+          color: #222;
+          font-family: Arial, sans-serif;
+          font-size: 10px;
+          line-height: 1.4;
+        }
+
+        .kop {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-top: 0;
+          padding-bottom: 8px;
+          border-bottom: 3px double #000;
+        }
+
+        .kop img {
+          width: 85px;
+          height: 85px;
+          object-fit: contain;
+        }
+
+        .kop-text {
+          flex: 1;
+          text-align: center;
+          transform: translateX(-30px);
+        }
+
+        .kop-text div {
+          margin: 1px 0;
+        }
+
+        .kop-pemerintah {
+          font-size: 13px;
+        }
+
+        .kop-dinas {
+          font-size: 14px;
+          font-weight: bold;
+        }
+
+        .kop-instansi {
+          font-size: 18px;
+          font-weight: bold;
+        }
+
+        .kop-alamat {
+          font-size: 8px;
+        }
+
+        .document-title {
+          margin: 16px 0 12px;
+          text-align: center;
+        }
+
+        .document-title h2 {
+          margin: 0;
+          font-size: 15px;
+          text-decoration: underline;
+        }
+
+        .document-title p {
+          margin: 3px 0;
+          font-size: 11px;
+          font-weight: bold;
+        }
+
+        .identity {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 12px;
+        }
+
+        .identity td {
+          padding: 3px 5px;
+          vertical-align: top;
+        }
+
+        .identity td:first-child {
+          width: 155px;
+        }
+
+        .month-section {
+          margin-top: 12px;
+        }
+
+        .month-section h3 {
+          margin: 0 0 5px;
+          padding: 5px 7px;
+          background: #e8edf3;
+          border: 1px solid #777;
+          font-size: 10px;
+        }
+
+        .rpd-table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+        }
+
+        .rpd-table th,
+        .rpd-table td {
+          border: 1px solid #777;
+          padding: 5px 4px;
+          overflow-wrap: anywhere;
+        }
+
+        .rpd-table th {
+          background: #f0f0f0;
+          text-align: center;
+          font-size: 8px;
+        }
+
+        .rpd-table td {
+          font-size: 8px;
+        }
+
+        .col-no {
+          width: 6%;
+        }
+
+        .col-component {
+          width: 30%;
+        }
+
+        .col-volume {
+          width: 29%;
+        }
+
+        .col-price {
+          width: 17%;
+        }
+
+        .col-amount {
+          width: 18%;
+        }
+
+        .center {
+          text-align: center;
+        }
+
+        .number {
+          text-align: right;
+        }
+
+        .volume {
+          text-align: center;
+        }
+
+        .component-name small,
+        .rpd-table td small {
+          display: block;
+          margin-top: 2px;
+          color: #555;
+          font-size: 7px;
+        }
+
+        .month-total td {
+          font-weight: bold;
+          background: #f0f0f0;
+        }
+
+        .month-total td:first-child {
+          text-align: right;
+        }
+
+        .summary {
+          width: 100%;
+          margin-top: 18px;
+          border-collapse: collapse;
+        }
+
+        .summary td {
+          padding: 5px 7px;
+          border: 1px solid #777;
+        }
+
+        .summary td:last-child {
+          text-align: right;
+          width: 190px;
+        }
+
+        .summary .grand-total {
+          font-weight: bold;
+          background: #f0f0f0;
+        }
+
+        .signature {
+          width: 100%;
+          margin-top: 35px;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        .signature td {
+          width: 50%;
+          text-align: center;
+          vertical-align: top;
+        }
+
+        .signature-space {
+          height: 65px;
+        }
+
+        .document-footer {
+          margin-top: 8px;
+          margin-bottom: 15px;
+          text-align: left;
+          font-size: 6px;
+          color: #777;
+        }
+
+        .print-button {
+          display: block;
+          margin: 20px auto;
+          padding: 10px 22px;
+          border: 0;
+          border-radius: 5px;
+          background: #0f766e;
+          color: white;
+          cursor: pointer;
+        }
+
+        @media print {
+          .print-button {
+            display: none;
+          }
+
+          thead {
+            display: table-header-group;
+          }
+
+          tr {
+            break-inside: avoid;
+          }
+
+          .month-section {
+            break-inside: auto;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+      <div class="first-page-header">
+        <div class="kop">
+          <img
+            src="https://i.ibb.co.com/tMMPJP0T/Kabupaten-Bandung.png"
+            alt="Logo Kabupaten Bandung"
+          >
+
+          <div class="kop-text">
+            <div class="kop-pemerintah">
+              PEMERINTAH KABUPATEN BANDUNG
+            </div>
+            <div class="kop-dinas">
+              DINAS KESEHATAN
+            </div>
+            <div class="kop-instansi">
+              PUSKESMAS NAMBO
+            </div>
+            <div class="kop-alamat">
+              Jl. Raya Arjasari No.110 Arjasari 40379 Kabupaten Bandung
+              Provinsi Jawa Barat Telp. (022) 5940017
+            </div>
+            <div class="kop-alamat">
+              Email: pkmnambo.bandungkab@gmail.com
+              | Website: www.pkmnambo.bandungkab.go.id
+            </div>
+          </div>
+        </div>
+
+        <div class="document-title">
+          <h2>RENCANA PENGGUNAAN DANA</h2>
+          <p>DAK NON FISIK - BANTUAN OPERASIONAL KESEHATAN</p>
+          <p>TAHUN ANGGARAN ${escape(master.tahunAnggaran)}</p>
+        </div>
+
+        <table class="identity">
+          <tr>
+            <td>Kode Detail Menu</td>
+            <td>:</td>
+            <td>${escape(master.kodeDetailMenu)}</td>
+          </tr>
+          <tr>
+            <td>Nama Detail Menu</td>
+            <td>:</td>
+            <td>${escape(master.namaDetailMenu)}</td>
+          </tr>
+          <tr>
+            <td>Menu</td>
+            <td>:</td>
+            <td>${escape(master.namaMenu)}</td>
+          </tr>
+          <tr>
+            <td>Rincian Menu</td>
+            <td>:</td>
+            <td>${escape(master.namaRincianMenu)}</td>
+          </tr>
+          <tr>
+            <td>Pemegang Program</td>
+            <td>:</td>
+            <td>${escape(master.namaPemegangProgram)}</td>
+          </tr>
+          <tr>
+            <td>NIP</td>
+            <td>:</td>
+            <td>${escape(master.nipPemegangProgram)}</td>
+          </tr>
+          <tr>
+            <td>Target Program</td>
+            <td>:</td>
+            <td>${escape(targetProgram.uraian)}</td>
+          </tr>
+          <tr>
+            <td>Jumlah Target</td>
+            <td>:</td>
+            <td>
+              ${escape(targetProgram.jumlah)}
+              ${escape(targetProgram.satuan)}
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      ${monthSections || "<p>Belum ada komponen RPD yang digunakan.</p>"}
+
+      <table class="summary">
+        <tr>
+          <td>Total Pagu</td>
+          <td>${simbokFormatPrintCurrency(totalPagu)}</td>
+        </tr>
+        <tr>
+          <td>Total RPD</td>
+          <td>${simbokFormatPrintCurrency(totalRPD)}</td>
+        </tr>
+        <tr>
+          <td>Persentase RPD</td>
+          <td>${formatPersentaseRPD}%</td>
+        </tr>
+        <tr class="grand-total">
+          <td>Sisa Anggaran</td>
+          <td>${simbokFormatPrintCurrency(sisaAnggaran)}</td>
+        </tr>
+      </table>
+
+      <div class="document-footer">
+        Dokumen ini dihasilkan secara elektronik melalui
+        <strong>SimBOK – Smart Office Puskesmas Nambo</strong>
+      </div>
+
+      <table class="signature">
+        <tr>
+          <td>
+            Mengetahui,<br>
+            Kepala Puskesmas Nambo
+            <div class="signature-space"></div>
+            <strong>(........................................)</strong><br>
+            NIP. ........................................
+          </td>
+          <td>
+            Arjasari, ${tanggalCetak}<br>
+            Pemegang Program
+            <div class="signature-space"></div>
+            <strong>${escape(master.namaPemegangProgram)}</strong><br>
+            NIP. ${escape(master.nipPemegangProgram)}
+          </td>
+        </tr>
+      </table>      
+
+      <button class="print-button" onclick="window.print()">
+        Cetak / Simpan PDF
+      </button>
+
+    </body>
+    </html>
+  `;
+}
+
+
+
+
+/* Membuka dokumen RPD dan langsung menampilkan dialog Print. */
+function simbokPrintRPD() {
+  const master = simbokRpdEditingMaster;
+
+  if (!master) {
+    simbokShowFeedbackModal({
+      type: "error",
+      title: "RPD Tidak Ditemukan",
+      message: "Silakan buka RPD terlebih dahulu."
+    });
+    return;
+  }
+
+  const components = simbokRpdDraftComponents;
+
+  const targetProgram = {
+    uraian: document.getElementById("simbokRpdTargetUraian")?.value || "",
+    jumlah: document.getElementById("simbokRpdTargetJumlah")?.value || "",
+    satuan: document.getElementById("simbokRpdTargetSatuan")?.value || ""
+  };
+
+  const html = simbokGenerateRPDPrintHTML(
+    master,
+    components,
+    targetProgram
+  );
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    simbokShowFeedbackModal({
+      type: "error",
+      title: "Popup Diblokir",
+      message: "Izinkan popup pada browser untuk mencetak dokumen RPD."
+    });
+    return;
+  }
+
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+
+  // Tunggu dokumen selesai dirender, kemudian buka dialog cetak.
+  setTimeout(() => {
+    if (printWindow.closed) return;
+
+    printWindow.focus();
+    printWindow.print();
+  }, 1000);
+}
+
+
+
+
+
+/* ======================================================
    SIMBOK — INISIALISASI DAN PENGELOLAAN HALAMAN
 ====================================================== */
 
@@ -4389,6 +4975,13 @@ function simbokInitPlanning() {
     rpdForm,
     "submit",
     simbokSaveRPD
+  );
+
+  // Event cetak RPD.
+  simbokAddHandler(
+    document.getElementById("simbokPrintRpd"),
+    "click",
+    simbokPrintRPD
   );
 
   // Event tombol modal notifikasi.
