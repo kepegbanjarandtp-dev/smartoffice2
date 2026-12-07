@@ -3050,10 +3050,6 @@ async function simbokRenderRPD() {
 async function simbokOpenRPDModal(master) {
   if (!master) return;
 
-  if (!simbokCanManageRPD(master)) {
-    return;
-  }
-
   try {
     await simbokLoadCache();
 
@@ -3065,6 +3061,8 @@ async function simbokOpenRPDModal(master) {
     const rpdId = simbokGetRPDDocumentId(master);
 
     if (!modal) return;
+
+    const canEdit = simbokCanManageRPD(master);
 
     simbokRpdLastFocus = document.activeElement;
     simbokRpdEditingMaster = master;
@@ -3107,11 +3105,24 @@ async function simbokOpenRPDModal(master) {
     document.getElementById("simbokRpdFooterSisa").textContent =
       simbokCurrency(sisa);
 
+    // Judul modal sesuai hak akses.
     document.getElementById("simbokRpdModalTitle").textContent =
-      rpd ? "Edit Rencana Penggunaan Dana" : "Buat Rencana Penggunaan Dana";
+      canEdit
+        ? (rpd ? "Edit Rencana Penggunaan Dana" : "Buat Rencana Penggunaan Dana")
+        : "Lihat Rencana Penggunaan Dana";
 
-    document.getElementById("simbokSaveRpd").textContent =
-      rpd ? "Simpan Perubahan" : "Simpan RPD";
+    // Tombol simpan hanya untuk pengguna yang berhak.
+    const saveButton = document.getElementById("simbokSaveRpd");
+
+    if (saveButton) {
+      saveButton.textContent =
+        rpd ? "Simpan Perubahan" : "Simpan RPD";
+
+      saveButton.hidden = !canEdit;
+    }
+
+    // Simpan status akses pada modal.
+    modal.dataset.mode = canEdit ? "edit" : "view";
 
     // Tampilkan komponen Master dan pilihan RPD yang tersimpan.
     simbokRenderRPDComponents(master, rpd);
@@ -3242,13 +3253,35 @@ function simbokCalculateDraftRPD() {
 }
 
 
+
 /* Menampilkan 12 panel bulan. */
 function simbokRenderRPDMonthlyList() {
   const wrap = document.getElementById("simbokRpdMonthlyList");
   if (!wrap) return;
 
+  const canEdit = Boolean(
+    simbokRpdEditingMaster &&
+    simbokCanManageRPD(simbokRpdEditingMaster)
+  );
+
+  const formatNumber = value =>
+    new Intl.NumberFormat("id-ID").format(Number(value || 0));
+
+  const isUsed = value =>
+    value === true || value === "true" || value === 1 || value === "1";
+
   if (!simbokRpdDraftComponents.length) {
     wrap.innerHTML = `
+      ${!canEdit ? `
+        <div class="simbok-rpd-view-notice">
+          <strong>Mode Lihat</strong>
+          <span>
+            Anda dapat melihat RPD ini, tetapi tidak memiliki hak
+            untuk mengisi atau mengubah anggaran.
+          </span>
+        </div>
+      ` : ""}
+
       <div class="simbok-plan-empty">
         Belum ada komponen belanja pada Detail Menu ini.
       </div>
@@ -3256,199 +3289,350 @@ function simbokRenderRPDMonthlyList() {
     return;
   }
 
-  wrap.innerHTML = SIMBOK_RPD_MONTHS.map((namaBulan, index) => {
-    const isOpen = simbokRpdOpenMonth === namaBulan;
+  const viewNotice = !canEdit ? `
+    <div class="simbok-rpd-view-notice">
+      <strong>Mode Lihat</strong>
+      <span>
+        Anda dapat melihat RPD ini, tetapi hanya SUPERADMIN
+        atau Pemegang Program dengan NIP yang sesuai
+        yang dapat mengisi dan mengubah anggaran.
+      </span>
+    </div>
+  ` : "";
 
-    const selected = simbokRpdDraftComponents.filter(component =>
-      component.bulan[namaBulan]?.digunakan === true
-    );
+  wrap.innerHTML = viewNotice + SIMBOK_RPD_MONTHS.map(
+    (namaBulan, index) => {
 
-    const totalBulan = selected.reduce((total, component) =>
-      total + simbokCalculateRPDMonthComponent(component, namaBulan), 0
-    );
+      const isOpen = simbokRpdOpenMonth === namaBulan;
 
-    const locked = selected.length > 0 &&
-      selected.every(component => component.bulan[namaBulan].locked);
+      const selected = simbokRpdDraftComponents.filter(component =>
+        isUsed(component.bulan?.[namaBulan]?.digunakan)
+      );
 
-    return `
-      <section class="simbok-rpd-month ${isOpen ? "is-open" : ""}"
-        data-rpd-month="${namaBulan}">
+      const totalBulan = selected.reduce(
+        (total, component) =>
+          total + simbokCalculateRPDMonthComponent(component, namaBulan),
+        0
+      );
 
-        <button
-          type="button"
-          class="simbok-rpd-month-header"
-          data-rpd-month-toggle="${namaBulan}"
-          aria-expanded="${isOpen}"
+      const locked = selected.length > 0 &&
+        selected.every(component =>
+          component.bulan?.[namaBulan]?.locked === true
+        );
+
+      return `
+        <section
+          class="simbok-rpd-month ${isOpen ? "is-open" : ""}"
+          data-rpd-month="${namaBulan}"
         >
-          <span class="simbok-rpd-month-number">
-            ${String(index + 1).padStart(2, "0")}
-          </span>
 
-          <span class="simbok-rpd-month-heading">
-            <strong>${namaBulan}</strong>
-            <small>
-              ${selected.length} komponen dipilih
-              ${locked ? " · Terkunci" : ""}
-            </small>
-          </span>
+          <button
+            type="button"
+            class="simbok-rpd-month-header"
+            data-rpd-month-toggle="${namaBulan}"
+            aria-expanded="${isOpen}"
+          >
+            <span class="simbok-rpd-month-number">
+              ${String(index + 1).padStart(2, "0")}
+            </span>
 
-          <span class="simbok-rpd-month-total">
-            ${simbokCurrency(totalBulan)}
-          </span>
+            <span class="simbok-rpd-month-heading">
+              <strong>${namaBulan}</strong>
+              <small>
+                ${selected.length} komponen dipilih
+                ${locked ? " · Terkunci" : ""}
+              </small>
+            </span>
 
-          <span class="simbok-rpd-month-chevron">⌄</span>
-        </button>
+            <span class="simbok-rpd-month-total">
+              ${simbokCurrency(totalBulan)}
+            </span>
 
-        ${isOpen ? `
-          <div class="simbok-rpd-month-body">
+            <span class="simbok-rpd-month-chevron">⌄</span>
+          </button>
 
-            <div class="simbok-rpd-month-component-list">
+          ${isOpen ? `
+            <div class="simbok-rpd-month-body">
 
-              ${simbokRpdDraftComponents.map(component => {
-                const data = component.bulan[namaBulan];
-                const isLocked = data.locked === true;
+              <!-- PILIH KOMPONEN -->
+              <div class="simbok-rpd-month-component-list">
 
-                return `
-                  <label class="simbok-rpd-month-component-option">
-                    <input
-                      type="checkbox"
-                      data-rpd-month-component="${simbokEscape(component.key)}"
-                      data-rpd-month-name="${namaBulan}"
-                      ${data.digunakan ? "checked" : ""}
-                      ${isLocked ? "disabled" : ""}
-                    >
+                ${simbokRpdDraftComponents.map(component => {
+                  const data = component.bulan[namaBulan];
+                  const isLocked = data.locked === true;
 
-                    <span>
-                      <strong>
-                        ${simbokEscape(component.jenisBelanja || "-")}
-                      </strong>
-                      <small>
-                        ${simbokEscape(component.kodeRekeningBelanja || "-")}
-                      </small>
-                    </span>
-                  </label>
-                `;
-              }).join("")}
+                  return `
+                    <label class="simbok-rpd-month-component-option">
+                      <input
+                        type="checkbox"
+                        data-rpd-month-component="${simbokEscape(component.key)}"
+                        data-rpd-month-name="${namaBulan}"
+                        ${isUsed(data.digunakan) ? "checked" : ""}
+                        ${isLocked || !canEdit ? "disabled" : ""}
+                      >
 
-            </div>
+                      <span>
+                        <strong>
+                          ${simbokEscape(component.jenisBelanja || "-")}
+                        </strong>
+                        <small>
+                          ${simbokEscape(component.kodeRekeningBelanja || "-")}
+                        </small>
+                      </span>
+                    </label>
+                  `;
+                }).join("")}
 
-            <div class="simbok-rpd-month-detail">
+              </div>
 
-              ${selected.length
-                ? selected.map(component => {
+              <!-- DETAIL KOMPONEN TERPILIH -->
+              <div class="simbok-rpd-month-detail">
+
+                ${selected.length
+                  ? selected.map(component => {
+
                     const data = component.bulan[namaBulan];
                     const isLocked = data.locked === true;
+
+                    const jenisBelanjaNormalized = String(
+                      component.jenisBelanja || ""
+                    ).trim().toLowerCase();
+
+                    const canEditHargaSatuan =
+                      canEdit &&
+                      !isLocked &&
+                      [
+                        "pmt lokal bumil",
+                        "pmt lokal balita"
+                      ].includes(jenisBelanjaNormalized);
 
                     const jumlahOrang = Number(component.jumlahOrang || 0);
                     const jumlahLokasi = Number(data.jumlahLokasi || 0);
                     const frekuensi = Number(data.frekuensi || 0);
                     const hargaSatuan = Number(data.hargaSatuan || 0);
 
-                    const volume = jumlahOrang * jumlahLokasi * frekuensi;
-                    const jumlah = simbokCalculateRPDMonthComponent(
-                      component, namaBulan
-                    );
+                    const satuanOrang = component.satuanOrang || "Orang";
+                    const satuanLokasi = component.satuanLokasi || "Lokasi";
+                    const satuanFrekuensi = component.satuanFrekuensi || "Kali";
+                    const satuanHarga = component.satuanHarga || "";
+
+                    const volume =
+                      jumlahOrang * jumlahLokasi * frekuensi;
+
+                    const jumlah =
+                      simbokCalculateRPDMonthComponent(
+                        component,
+                        namaBulan
+                      );
 
                     return `
-                      <article class="simbok-rpd-month-detail-card"
-                        data-rpd-detail="${simbokEscape(component.key)}">
+                      <article
+                        class="simbok-rpd-month-detail-card"
+                        data-rpd-detail="${simbokEscape(component.key)}"
+                      >
 
-                        <div class="simbok-rpd-month-detail-heading">
-                          <strong>
-                            ${simbokEscape(component.jenisBelanja || "-")}
-                          </strong>
-                          <small>
-                            ${simbokEscape(component.kodeRekeningBelanja || "-")}
-                          </small>
+                        <!-- IDENTITAS KOMPONEN -->
+                        <div class="simbok-rpd-detail-top">
+                          <div class="simbok-rpd-detail-title">
+                            <span class="simbok-rpd-detail-eyebrow">
+                              KOMPONEN BELANJA
+                            </span>
+
+                            <strong>
+                              ${simbokEscape(component.jenisBelanja || "-")}
+                            </strong>
+
+                            <small>
+                              ${simbokEscape(component.kodeRekeningBelanja || "-")}
+                            </small>
+                          </div>
+
+                          ${isLocked ? `
+                            <span class="simbok-rpd-lock-label">
+                              Terkunci
+                            </span>
+                          ` : ""}
                         </div>
 
-                        <div class="simbok-rpd-month-fields">
+                        <!-- BARIS 1: REKENING -->
+                        <div class="simbok-rpd-detail-account">
 
                           <label>
-                            Jumlah Orang
-                            <input type="number"
-                              value="${jumlahOrang}"
-                              readonly>
-                          </label>
-
-                          <label>
-                            Satuan Orang
-                            <input type="text"
-                              value="${simbokEscape(component.satuanOrang || "Orang")}"
-                              readonly>
-                          </label>
-
-                          <label>
-                            Jumlah Lokasi
-                            <input type="number"
-                              min="0"
-                              step="1"
-                              data-rpd-field="jumlahLokasi"
-                              data-rpd-key="${simbokEscape(component.key)}"
-                              data-rpd-month="${namaBulan}"
-                              value="${jumlahLokasi}"
-                              ${isLocked ? "readonly" : ""}>
-                          </label>
-
-                          <label>
-                            Frekuensi
-                            <input type="number"
-                              min="0"
-                              step="1"
-                              data-rpd-field="frekuensi"
-                              data-rpd-key="${simbokEscape(component.key)}"
-                              data-rpd-month="${namaBulan}"
-                              value="${frekuensi}"
-                              ${isLocked ? "readonly" : ""}>
-                          </label>
-
-                          <label>
-                            Harga Satuan
-                            <input type="number"
-                              min="0"
-                              step="1"
-                              data-rpd-field="hargaSatuan"
-                              data-rpd-key="${simbokEscape(component.key)}"
-                              data-rpd-month="${namaBulan}"
-                              value="${hargaSatuan}"
-                              ${isLocked ? "readonly" : ""}>
-                          </label>
-
-                          <label>
-                            Total Anggaran
+                            Jenis Belanja
                             <input
                               type="text"
-                              data-rpd-field="totalAnggaran"
-                              value="${simbokCurrency(jumlah)}"
+                              value="${simbokEscape(component.jenisBelanja || "-")}"
+                              readonly
+                            >
+                          </label>
+
+                          <label>
+                            Kode Rekening Belanja
+                            <input
+                              type="text"
+                              value="${simbokEscape(component.kodeRekeningBelanja || "-")}"
+                              readonly
+                            >
+                          </label>
+
+                          <label>
+                            Nama Rekening Belanja
+                            <input
+                              type="text"
+                              value="${simbokEscape(component.namaRekeningBelanja || "-")}"
                               readonly
                             >
                           </label>
 
                         </div>
 
-                        <div class="simbok-rpd-volume-summary">
-                          Volume: ${jumlahOrang} × ${jumlahLokasi} × ${frekuensi}
-                          = ${volume}
+                        <!-- BARIS 2: VOLUME KEGIATAN -->
+                        <div class="simbok-rpd-detail-volume">
+
+                          <label>
+                            Jumlah Orang
+                            <input
+                              type="number"
+                              value="${jumlahOrang}"
+                              readonly
+                            >
+                          </label>
+
+                          <label>
+                            Satuan Orang
+                            <input
+                              type="text"
+                              value="${simbokEscape(satuanOrang)}"
+                              readonly
+                            >
+                          </label>
+
+                          <label>
+                            Jumlah Lokasi
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              data-rpd-field="jumlahLokasi"
+                              data-rpd-key="${simbokEscape(component.key)}"
+                              data-rpd-month="${namaBulan}"
+                              value="${jumlahLokasi}"
+                              ${isLocked || !canEdit ? "readonly" : ""}
+                            >
+                          </label>
+
+                          <label>
+                            Satuan Lokasi
+                            <input
+                              type="text"
+                              value="${simbokEscape(satuanLokasi)}"
+                              readonly
+                            >
+                          </label>
+
+                          <label>
+                            Frekuensi
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              data-rpd-field="frekuensi"
+                              data-rpd-key="${simbokEscape(component.key)}"
+                              data-rpd-month="${namaBulan}"
+                              value="${frekuensi}"
+                              ${isLocked || !canEdit ? "readonly" : ""}
+                            >
+                          </label>
+
+                          <label>
+                            Satuan Frekuensi
+                            <input
+                              type="text"
+                              value="${simbokEscape(satuanFrekuensi)}"
+                              readonly
+                            >
+                          </label>
+
+                        </div>
+
+                        <!-- RINGKASAN PERHITUNGAN -->
+                        <div class="simbok-rpd-detail-calculation">
+
+                          <div class="simbok-rpd-calculation-volume">
+                            <span>Volume Kegiatan</span>
+                            <strong>
+                              ${formatNumber(jumlahOrang)}
+                              ${simbokEscape(satuanOrang)}
+                              ×
+                              ${formatNumber(jumlahLokasi)}
+                              ${simbokEscape(satuanLokasi)}
+                              ×
+                              ${formatNumber(frekuensi)}
+                              ${simbokEscape(satuanFrekuensi)}
+                            </strong>
+                            <small>
+                              Total Volume:
+                              ${formatNumber(volume)}
+                            </small>
+                          </div>
+
+                          <div class="simbok-rpd-calculation-price">
+                            <label>
+                              Harga Satuan
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                data-rpd-field="hargaSatuan"
+                                data-rpd-key="${simbokEscape(component.key)}"
+                                data-rpd-month="${namaBulan}"
+                                value="${hargaSatuan}"
+                                ${canEditHargaSatuan ? "" : "readonly"}
+                              >
+                            </label>
+
+                            <label>
+                              Satuan Harga
+                              <input
+                                type="text"
+                                value="${simbokEscape(satuanHarga || "-")}"
+                                readonly
+                              >
+                            </label>
+
+                            <label class="simbok-rpd-total-field">
+                              Total Ajuan
+                              <input
+                                type="text"
+                                data-rpd-field="totalAnggaran"
+                                value="${simbokCurrency(jumlah)}"
+                                readonly
+                              >
+                            </label>
+                          </div>
+
                         </div>
 
                       </article>
                     `;
                   }).join("")
-                : `
-                  <div class="simbok-plan-empty">
-                    Pilih komponen belanja untuk bulan ${namaBulan}.
-                  </div>
-                `
-              }
+                  : `
+                    <div class="simbok-plan-empty">
+                      Pilih komponen belanja untuk bulan ${namaBulan}.
+                    </div>
+                  `
+                }
 
+              </div>
             </div>
-          </div>
-        ` : ""}
+          ` : ""}
 
-      </section>
-    `;
-  }).join("");
+        </section>
+      `;
+    }
+  ).join("");
 }
+
 
 
 /* Memperbarui ringkasan anggaran modal. */
