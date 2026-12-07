@@ -666,7 +666,9 @@
 
           <!-- Keterangan penyimpanan dibuat eksplisit karena belum terhubung backend. -->
           <p class="simbok-plan-notice">
-            Data pada versi ini masih tersimpan sementara selama halaman aktif. Integrasi penyimpanan permanen ke Firestore/API belum diaktifkan.
+            Data Master Detail Menu dan RPD disimpan secara permanen
+            ke Firestore. Data Rencana Bulanan masih dalam tahap
+            pengembangan penyimpanan.
           </p>
         </div>
 
@@ -1006,20 +1008,58 @@
                 </div>
 
                 <div class="simbok-rpd-budget-summary">
+
+                  <!-- TOTAL PAGU -->
                   <div class="simbok-rpd-budget-item pagu">
-                    <span>Total Pagu</span>
-                    <strong id="simbokRpdPagu">Rp0</strong>
+                    <span class="simbok-rpd-budget-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="6" width="18" height="14" rx="2"/>
+                        <path d="M3 10h18"/>
+                        <path d="M7 6V4a1 1 0 0 1 1-1h10"/>
+                        <path d="M7 15h4"/>
+                      </svg>
+                    </span>
+                    <div class="simbok-rpd-budget-content">
+                      <span>Total Pagu</span>
+                      <strong id="simbokRpdPagu">Rp0</strong>
+                    </div>
                   </div>
 
+                  <!-- TOTAL RPD -->
                   <div class="simbok-rpd-budget-item total">
-                    <span>Total RPD</span>
-                    <strong id="simbokRpdTotal">Rp0</strong>
+                    <span class="simbok-rpd-budget-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 19V11h4v8"/>
+                        <path d="M10 19V5h4v14"/>
+                        <path d="M16 19V9h4v10"/>
+                        <path d="M2 21h20"/>
+                      </svg>
+                    </span>
+                    <div class="simbok-rpd-budget-content">
+                      <span>Total RPD</span>
+                      <strong id="simbokRpdTotal">Rp0</strong>
+                    </div>
                   </div>
 
+                  <!-- SISA ANGGARAN -->
                   <div class="simbok-rpd-budget-item sisa">
-                    <span>Sisa Anggaran</span>
-                    <strong id="simbokRpdSisa">Rp0</strong>
+                    <span class="simbok-rpd-budget-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="5" rx="8.5" ry="3"/>
+                        <path d="M3.5 5v5c0 1.7 3.8 3 8.5 3"/>
+                        <path d="M20.5 5v5c0 1.7-3.8 3-8.5 3"/>
+                        <path d="M3.5 10v5c0 1.7 3.8 3 8.5 3"/>
+                        <path d="M20.5 10v5"/>
+                        <path d="M3.5 15v4c0 1.7 3.8 3 8.5 3"/>
+                        <path d="M20.5 15v4"/>
+                      </svg>
+                    </span>
+                    <div class="simbok-rpd-budget-content">
+                      <span>Sisa Anggaran</span>
+                      <strong id="simbokRpdSisa">Rp0</strong>
+                    </div>
                   </div>
+
                 </div>
 
                 <div id="simbokRpdBudgetWarning" hidden></div>
@@ -1130,23 +1170,43 @@
 
                   </div>
                 </section>
-
+                
                 <!-- 03. RENCANA PENGGUNAAN DANA BULANAN -->
                 <section class="simbok-rpd-monthly-section">
 
-                  <div class="simbok-rpd-section-heading">
+                  <!-- HEADING DAN TOMBOL KUNCI BULAN -->
+                  <div class="simbok-rpd-section-heading simbok-rpd-monthly-heading">
+
                     <div class="simbok-rpd-section-number">03</div>
+
                     <div class="simbok-rpd-section-heading-copy">
                       <h4>Rencana Penggunaan Dana Bulanan</h4>
-                      <p>Pilih komponen belanja dan isi anggaran untuk setiap bulan.</p>
+                      <p>
+                        Pilih komponen belanja dan isi anggaran untuk setiap bulan.
+                      </p>
                     </div>
+
+                    <button
+                      type="button"
+                      class="simbok-rpd-lock-open-button"
+                      id="simbokOpenRpdLockModal"
+                      hidden
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 8 0"/>
+                      </svg>
+                      <span>Kunci Bulan</span>
+                    </button>
+
                   </div>
 
-                  <div id="simbokRpdMonthlyList">
-                    <div class="simbok-plan-empty">
-                      Rencana bulanan akan ditampilkan di sini.
-                    </div>
-                  </div>
+                  <!-- PENAMPUNG 12 PANEL BULAN
+                      WAJIB ADA KARENA DIISI OLEH JAVASCRIPT -->
+                  <div
+                    id="simbokRpdMonthlyList"
+                    class="simbok-rpd-monthly-list"
+                  ></div>
 
                 </section>
 
@@ -1183,6 +1243,104 @@
               </footer>
             </form>
           </section>
+
+          <!-- ======================================================
+              MODAL PENGATURAN KUNCI BULAN RPD
+          ====================================================== -->
+          <div
+            class="simbok-rpd-lock-backdrop"
+            id="simbokRpdLockModal"
+            hidden
+          >
+            <section
+              class="simbok-rpd-lock-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="simbokRpdLockTitle"
+            >
+
+              <header class="simbok-rpd-lock-header">
+                <div class="simbok-rpd-lock-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0"/>
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 id="simbokRpdLockTitle">Pengaturan Kunci Bulan</h3>
+                  <p id="simbokRpdLockSubtitle">
+                    Atur status penguncian RPD setiap bulan.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="simbok-rpd-lock-close"
+                  id="simbokCloseRpdLockModal"
+                  aria-label="Tutup"
+                >
+                  <span>×</span>
+                </button>
+              </header>
+
+              <div class="simbok-rpd-lock-content">
+
+                <label class="simbok-rpd-lock-label" for="simbokRpdLockAction">
+                  Tindakan
+                </label>
+
+                <select id="simbokRpdLockAction">
+                  <option value="lock">Kunci Bulan</option>
+                  <option value="unlock">Buka Kunci Bulan</option>
+                </select>
+
+                <div class="simbok-rpd-lock-selection-header">
+                  <div>
+                    <strong>Pilih Bulan</strong>
+                    <small id="simbokRpdLockCount">0 bulan dipilih</small>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="simbokRpdLockSelectAll"
+                  >
+                    Pilih Semua
+                  </button>
+                </div>
+
+                <div
+                  class="simbok-rpd-lock-month-grid"
+                  id="simbokRpdLockMonthList"
+                ></div>
+
+                <div class="simbok-rpd-lock-info" id="simbokRpdLockInfo">
+                  Pilih bulan yang ingin dikunci.
+                </div>
+
+              </div>
+
+              <footer class="simbok-rpd-lock-footer">
+                <button
+                  type="button"
+                  class="simbok-rpd-lock-cancel"
+                  id="simbokCancelRpdLock"
+                >
+                  Batal
+                </button>
+
+                <button
+                  type="button"
+                  class="simbok-rpd-lock-confirm"
+                  id="simbokConfirmRpdLock"
+                >
+                  Konfirmasi
+                </button>
+              </footer>
+
+            </section>
+          </div>
+
         </div>
 
       </section>
@@ -1393,4 +1551,31 @@
         </div>
       </section>
     </div>
+
+    <!-- ======================================================
+         MODAL NOTIFIKASI GLOBAL SIMBOK
+    ====================================================== -->
+    <div id="simbokFeedbackModal" class="simbok-feedback-backdrop" hidden>
+      <div class="simbok-feedback-dialog"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="simbokFeedbackTitle">
+
+        <div id="simbokFeedbackIcon" class="simbok-feedback-icon success">
+          <span>✓</span>
+        </div>
+
+        <h3 id="simbokFeedbackTitle">Berhasil</h3>
+
+        <p id="simbokFeedbackMessage">
+          Data berhasil disimpan.
+        </p>
+
+        <button type="button" id="simbokFeedbackButton">
+          Mengerti
+        </button>
+
+      </div>
+    </div>
+
   </div>
