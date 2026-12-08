@@ -4334,19 +4334,27 @@ function simbokFormatPrintCurrency(value) {
 
 /* Membuat HTML dokumen RPD. */
 function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
-  const escape = value => simbokEscape(value || "-");
+  const escape = value => simbokEscape(value ?? "-");
   const months = SIMBOK_RPD_MONTHS;
-
   const totalPagu = Number(master.totalPagu || 0);
-  let totalRPD = 0;
+  const monthTotals = Object.fromEntries(months.map(month => [month, 0]));
+  const monthVolumes = Object.fromEntries(months.map(month => [month, 0]));
 
-  const monthSections = months.map((month, monthIndex) => {
-    const rows = [];
-    let totalBulan = 0;
+  const formatPercent = value => new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  }).format(Number(value) || 0);
 
+  const stageDefinitions = [
+    { name: "TAHAP 1", period: "Januari – April", months: ["Januari", "Februari", "Maret", "April"] },
+    { name: "TAHAP 2", period: "Mei – Agustus", months: ["Mei", "Juni", "Juli", "Agustus"] },
+    { name: "TAHAP 3", period: "September – Oktober", months: ["September", "Oktober"] }
+  ];
+
+  // Hitung RPD dan volume berdasarkan komponen yang benar-benar digunakan per bulan.
+  months.forEach(month => {
     components.forEach(component => {
       const data = component.bulan?.[month] || {};
-
       if (data.digunakan !== true) return;
 
       const jumlahOrang = Number(component.jumlahOrang || 0);
@@ -4354,7 +4362,47 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       const frekuensi = Number(data.frekuensi || 0);
       const hargaSatuan = Number(data.hargaSatuan || 0);
 
-      const jumlah = jumlahOrang * jumlahLokasi * frekuensi * hargaSatuan;
+      monthVolumes[month] += jumlahOrang * jumlahLokasi * frekuensi;
+      monthTotals[month] += jumlahOrang * jumlahLokasi * frekuensi * hargaSatuan;
+    });
+  });
+
+  const totalRPD = months.reduce((sum, month) => sum + monthTotals[month], 0);
+  const sisaAnggaran = totalPagu - totalRPD;
+  const persentaseRPD = totalPagu > 0 ? (totalRPD / totalPagu) * 100 : 0;
+
+  const stageTotals = stageDefinitions.map(stage => ({
+    ...stage,
+    total: stage.months.reduce((sum, month) => sum + monthTotals[month], 0),
+    volume: stage.months.reduce((sum, month) => sum + monthVolumes[month], 0)
+  }));
+
+  const targetTahap3 = totalPagu * 0.35;
+  const realisasiTahap3Percent = totalPagu > 0
+    ? (stageTotals[2].total / totalPagu) * 100
+    : 0;
+
+  const selisihTargetTahap3 = stageTotals[2].total - targetTahap3;
+
+  // =====================================================
+  // TABEL RPD PER BULAN
+  // =====================================================
+
+  const monthSections = months.map((month, monthIndex) => {
+    const rows = [];
+    let totalBulan = 0;
+
+    components.forEach(component => {
+      const data = component.bulan?.[month] || {};
+      if (data.digunakan !== true) return;
+
+      const jumlahOrang = Number(component.jumlahOrang || 0);
+      const jumlahLokasi = Number(data.jumlahLokasi || 0);
+      const frekuensi = Number(data.frekuensi || 0);
+      const hargaSatuan = Number(data.hargaSatuan || 0);
+
+      const volume = jumlahOrang * jumlahLokasi * frekuensi;
+      const jumlah = volume * hargaSatuan;
 
       totalBulan += jumlah;
 
@@ -4367,47 +4415,29 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       rows.push(`
         <tr>
           <td class="center">${rows.length + 1}</td>
-
           <td class="component-name">
             <strong>${escape(component.jenisBelanja)}</strong>
-            <small>
-              ${escape(component.kodeRekeningBelanja)}
-              ${escape(component.namaRekeningBelanja)}              
-            </small>
+            <small>${escape(component.kodeRekeningBelanja)} ${escape(component.namaRekeningBelanja)}</small>
           </td>
-
-          <td class="volume">
-            ${volumeText}
-          </td>
-
-          <td class="number">
-            ${simbokFormatPrintCurrency(hargaSatuan)}
-          </td>
-
-          <td class="number">
-            ${simbokFormatPrintCurrency(jumlah)}
-          </td>
+          <td class="volume">${volumeText}</td>
+          <td class="number">${simbokFormatPrintCurrency(hargaSatuan)}</td>
+          <td class="number">${simbokFormatPrintCurrency(jumlah)}</td>
         </tr>
       `);
     });
 
     if (!rows.length) return "";
 
-    totalRPD += totalBulan;
-
     rows.push(`
       <tr class="month-total">
         <td colspan="4">TOTAL ${month.toUpperCase()}</td>
-        <td class="number">
-          ${simbokFormatPrintCurrency(totalBulan)}
-        </td>
+        <td class="number">${simbokFormatPrintCurrency(totalBulan)}</td>
       </tr>
     `);
 
     return `
       <section class="month-section">
         <h3>${monthIndex + 1}. ${month.toUpperCase()}</h3>
-
         <table class="rpd-table">
           <thead>
             <tr>
@@ -4418,23 +4448,233 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
               <th class="col-amount">Jumlah</th>
             </tr>
           </thead>
-          <tbody>
-            ${rows.join("")}
-          </tbody>
+          <tbody>${rows.join("")}</tbody>
         </table>
       </section>
     `;
   }).join("");
 
-  const sisaAnggaran = totalPagu - totalRPD;
-    const persentaseRPD = totalPagu > 0
-    ? (totalRPD / totalPagu) * 100
-    : 0;
+  // =====================================================
+  // GRAFIK RPD BULANAN DAN KUMULATIF
+  // =====================================================
 
-  const formatPersentaseRPD = new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  }).format(persentaseRPD);
+  const chartW = 720;
+  const chartH = 226;
+  const plotLeft = 48;
+  const plotRight = 680;
+  const plotTop = 18;
+  const plotBottom = 174;
+
+  const maxMonthly = Math.max(1, ...months.map(month => monthTotals[month]));
+  const barStep = (plotRight - plotLeft) / months.length;
+
+  let cumulative = 0;
+
+  const barRects = [];
+  const monthLabels = [];
+  const linePoints = [];
+
+  months.forEach((month, index) => {
+    const value = monthTotals[month];
+
+    cumulative += value;
+
+    const barHeight = (value / maxMonthly) * (plotBottom - plotTop);
+    const x = plotLeft + index * barStep + 7;
+    const y = plotBottom - barHeight;
+
+    const displayValue = value => {
+      return "Rp" + Number(value).toLocaleString("id-ID");
+    };
+
+    barRects.push(`
+      <rect
+        x="${x.toFixed(1)}"
+        y="${y.toFixed(1)}"
+        width="${Math.max(8, barStep - 14).toFixed(1)}"
+        height="${Math.max(0, barHeight).toFixed(1)}"
+        rx="3"
+        fill="#2563eb"
+      >
+        <title>${escape(month)}: ${escape(simbokFormatPrintCurrency(value))}</title>
+      </rect>
+
+      <text
+        x="${(x + Math.max(8, barStep - 14) / 2).toFixed(1)}"
+        y="${Math.max(plotTop + 10, y - 5).toFixed(1)}"
+        text-anchor="middle"
+        font-size="7"
+        font-weight="bold"
+        fill="#1e293b"
+      >${displayValue(value)}</text>
+    `);
+
+    monthLabels.push(`
+      <text
+        x="${(plotLeft + index * barStep + barStep / 2).toFixed(1)}"
+        y="192"
+        text-anchor="middle"
+      >
+        ${["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][index]}
+      </text>
+    `);
+
+    const pct = totalPagu > 0
+      ? Math.min(100, (cumulative / totalPagu) * 100)
+      : 0;
+
+    const pointX = plotLeft + index * barStep + barStep / 2;
+    const pointY = plotBottom - (pct / 100) * (plotBottom - plotTop);
+
+    linePoints.push(`${pointX.toFixed(1)},${pointY.toFixed(1)}`);
+  });
+
+  const monthlyChart = `
+    <svg
+      class="chart-svg"
+      viewBox="0 0 ${chartW} ${chartH}"
+      role="img"
+      aria-label="Grafik RPD bulanan dan persentase kumulatif"
+    >
+      <line
+        x1="${plotLeft}" y1="${plotBottom}"
+        x2="${plotRight}" y2="${plotBottom}"
+        stroke="#94a3b8" stroke-width="1"
+      />
+
+      <line
+        x1="${plotLeft}" y1="${plotTop}"
+        x2="${plotLeft}" y2="${plotBottom}"
+        stroke="#cbd5e1" stroke-width="1"
+      />
+
+      <line
+        x1="${plotLeft}" y1="${plotTop}"
+        x2="${plotRight}" y2="${plotTop}"
+        stroke="#e2e8f0" stroke-dasharray="3 4"
+      />
+
+      ${barRects.join("")}
+
+      <polyline
+        points="${linePoints.join(" ")}"
+        fill="none"
+        stroke="#e28a21"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+      ${linePoints.map(point => {
+        const [x, y] = point.split(",");
+        return `<circle cx="${x}" cy="${y}" r="3" fill="#e28a21"/>`;
+      }).join("")}
+
+      ${monthLabels.join("")}
+
+      <text x="${plotLeft}" y="12" class="axis-label">
+        RPD bulanan (batang)
+      </text>
+
+      <text x="${plotRight}" y="12" text-anchor="end" class="axis-label">
+        Kumulatif: ${formatPercent(persentaseRPD)}%
+      </text>
+
+      <text x="${plotLeft}" y="215" class="axis-label">
+        Persentase kumulatif dihitung terhadap total pagu
+      </text>
+    </svg>
+  `;
+
+  // =====================================================
+  // GRAFIK VOLUME KEGIATAN
+  // =====================================================
+
+  const maxVolume = Math.max(1, ...months.map(month => monthVolumes[month]));
+
+  const volumeBars = months.map((month, index) => {
+    const value = monthVolumes[month];
+    const height = (value / maxVolume) * 112;
+    const x = 34 + index * 54;
+
+    return `
+      <rect
+        x="${x}"
+        y="${132 - height}"
+        width="31"
+        height="${height}"
+        rx="3"
+        fill="#0f9f83"
+      >
+        <title>${escape(month)}: ${simbokFormatPrintNumber(value)} volume</title>
+      </rect>
+
+      <text x="${x + 15.5}" y="148" text-anchor="middle">
+        ${["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][index]}
+      </text>
+    `;
+  }).join("");
+
+  const volumeChart = `
+    <svg
+      class="chart-svg"
+      viewBox="0 0 700 174"
+      role="img"
+      aria-label="Grafik volume kegiatan bulanan"
+    >
+      <line x1="24" y1="132" x2="674" y2="132" stroke="#94a3b8"/>
+
+      ${volumeBars}
+
+      <text x="24" y="14" class="axis-label">
+        Akumulasi volume komponen per bulan
+      </text>
+
+      <text x="24" y="169" class="axis-label">
+        Volume = jumlah orang × jumlah lokasi × frekuensi
+      </text>
+    </svg>
+  `;
+
+  // =====================================================
+  // RINGKASAN TAHAP
+  // =====================================================
+
+  const stageCards = stageTotals.map((stage, index) => `
+    <div class="stage-card stage-${index + 1}">
+      <span>${stage.name}</span>
+
+      <strong>${simbokFormatPrintCurrency(stage.total)}</strong>
+
+      <small>
+        ${stage.period} ·
+        ${formatPercent(totalPagu > 0 ? stage.total / totalPagu * 100 : 0)}% dari pagu
+      </small>
+    </div>
+  `).join("");
+
+  const targetStatus = selisihTargetTahap3 >= 0
+    ? "Mencapai target"
+    : "Belum mencapai target";
+
+  const targetCard = `
+    <div class="stage-card target-card">
+      <span>TARGET TAHAP 3 · 35% PAGU</span>
+
+      <strong>${simbokFormatPrintCurrency(targetTahap3)}</strong>
+
+      <small>
+        RPD Tahap 3:
+        ${simbokFormatPrintCurrency(stageTotals[2].total)}
+        (${formatPercent(realisasiTahap3Percent)}%)
+      </small>
+
+      <small class="target-result">
+        ${targetStatus} ·
+        Selisih ${simbokFormatPrintCurrency(Math.abs(selisihTargetTahap3))}
+      </small>
+    </div>
+  `;
 
   const tanggalCetak = new Date().toLocaleDateString("id-ID", {
     day: "numeric",
@@ -4442,11 +4682,16 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     year: "numeric"
   });
 
+  // =====================================================
+  // HTML DOKUMEN CETAK
+  // =====================================================
+
   return `
     <!DOCTYPE html>
     <html lang="id">
     <head>
       <meta charset="UTF-8">
+
       <title>RPD ${escape(master.namaDetailMenu)}</title>
 
       <style>
@@ -4471,7 +4716,6 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           display: flex;
           align-items: center;
           gap: 14px;
-          margin-top: 0;
           padding-bottom: 8px;
           border-bottom: 3px double #000;
         }
@@ -4540,6 +4784,132 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
         .identity td:first-child {
           width: 155px;
+        }
+
+        .analysis {
+          margin: 14px 0 18px;
+          break-inside: auto;
+        }
+
+        .analysis-title {
+          margin: 0 0 8px;
+          padding-bottom: 5px;
+          border-bottom: 2px solid #1e3a5f;
+          color: #1e3a5f;
+          font-size: 12px;
+        }
+
+        .chart-panel {
+          margin: 8px 0;
+          padding: 9px 10px 6px;
+          border: 1px solid #d8e1ec;
+          border-radius: 7px;
+          break-inside: avoid;
+        }
+
+        .chart-panel h4 {
+          margin: 0 0 5px;
+          color: #24364f;
+          font-size: 10px;
+        }
+
+        .chart-svg {
+          display: block;
+          width: 100%;
+          height: auto;
+        }
+
+        .chart-svg text {
+          fill: #475569;
+          font-family: Arial, sans-serif;
+          font-size: 10px;
+        }
+
+        .chart-svg .axis-label {
+          fill: #64748b;
+          font-size: 9px;
+        }
+
+        .chart-legend {
+          display: flex;
+          gap: 15px;
+          margin: 4px 0 0;
+          color: #475569;
+          font-size: 8px;
+        }
+
+        .legend-dot {
+          display: inline-block;
+          width: 8px;
+          height: 8px;
+          margin-right: 4px;
+          border-radius: 2px;
+        }
+
+        .stage-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+          margin: 9px 0;
+        }
+
+        .stage-card {
+          min-width: 0;
+          padding: 9px 10px;
+          border: 1px solid #d8e1ec;
+          border-left: 4px solid #2563eb;
+          border-radius: 6px;
+          background: #f8fafc;
+          break-inside: avoid;
+        }
+
+        .stage-card span {
+          display: block;
+          margin-bottom: 4px;
+          color: #475569;
+          font-size: 8px;
+          font-weight: bold;
+          letter-spacing: .3px;
+        }
+
+        .stage-card strong {
+          display: block;
+          color: #172b4d;
+          font-size: 12px;
+        }
+
+        .stage-card small {
+          display: block;
+          margin-top: 3px;
+          color: #64748b;
+          font-size: 8px;
+        }
+
+        .stage-2 {
+          border-left-color: #0f9f83;
+        }
+
+        .stage-3 {
+          border-left-color: #d97706;
+        }
+
+        .target-card {
+          border-left-color: #7c3aed;
+          background: #faf7ff;
+        }
+
+        .target-card .target-result {
+          color: ${selisihTargetTahap3 >= 0 ? "#047857" : "#b45309"};
+          font-weight: bold;
+        }
+
+        .period-note {
+          margin: 6px 0 10px;
+          padding: 7px 9px;
+          border: 1px solid #e2e8f0;
+          background: #f8fafc;
+          color: #475569;
+          font-size: 8px;
         }
 
         .month-section {
@@ -4699,12 +5069,20 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           .month-section {
             break-inside: auto;
           }
+
+          .analysis-title,
+          .chart-panel,
+          .stage-card {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
         }
       </style>
     </head>
 
     <body>
       <div class="first-page-header">
+
         <div class="kop">
           <img
             src="https://i.ibb.co.com/tMMPJP0T/Kabupaten-Bandung.png"
@@ -4712,22 +5090,15 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           >
 
           <div class="kop-text">
-            <div class="kop-pemerintah">
-              PEMERINTAH KABUPATEN BANDUNG
-            </div>
-            <div class="kop-dinas">
-              DINAS KESEHATAN
-            </div>
-            <div class="kop-instansi">
-              PUSKESMAS NAMBO
+            <div class="kop-pemerintah">PEMERINTAH KABUPATEN BANDUNG</div>
+            <div class="kop-dinas">DINAS KESEHATAN</div>
+            <div class="kop-instansi">PUSKESMAS NAMBO</div>
+            <div class="kop-alamat">
+              Jl. Raya Arjasari No.110 Arjasari 40379 Kabupaten Bandung Provinsi Jawa Barat Telp. (022) 5940017
             </div>
             <div class="kop-alamat">
-              Jl. Raya Arjasari No.110 Arjasari 40379 Kabupaten Bandung
-              Provinsi Jawa Barat Telp. (022) 5940017
-            </div>
-            <div class="kop-alamat">
-              Email: pkmnambo.bandungkab@gmail.com
-              | Website: www.pkmnambo.bandungkab.go.id
+              Email: pkmnambo.bandungkab@gmail.com |
+              Website: www.pkmnambo.bandungkab.go.id
             </div>
           </div>
         </div>
@@ -4739,51 +5110,41 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         </div>
 
         <table class="identity">
-          <tr>
-            <td>Kode Detail Menu</td>
-            <td>:</td>
-            <td>${escape(master.kodeDetailMenu)}</td>
-          </tr>
-          <tr>
-            <td>Nama Detail Menu</td>
-            <td>:</td>
-            <td>${escape(master.namaDetailMenu)}</td>
-          </tr>
-          <tr>
-            <td>Menu</td>
-            <td>:</td>
-            <td>${escape(master.namaMenu)}</td>
-          </tr>
-          <tr>
-            <td>Rincian Menu</td>
-            <td>:</td>
-            <td>${escape(master.namaRincianMenu)}</td>
-          </tr>
-          <tr>
-            <td>Pemegang Program</td>
-            <td>:</td>
-            <td>${escape(master.namaPemegangProgram)}</td>
-          </tr>
-          <tr>
-            <td>NIP</td>
-            <td>:</td>
-            <td>${escape(master.nipPemegangProgram)}</td>
-          </tr>
-          <tr>
-            <td>Target Program</td>
-            <td>:</td>
-            <td>${escape(targetProgram.uraian)}</td>
-          </tr>
-          <tr>
-            <td>Jumlah Target</td>
-            <td>:</td>
-            <td>
-              ${escape(targetProgram.jumlah)}
-              ${escape(targetProgram.satuan)}
-            </td>
-          </tr>
+          <tr><td>Kode Detail Menu</td><td>:</td><td>${escape(master.kodeDetailMenu)}</td></tr>
+          <tr><td>Nama Detail Menu</td><td>:</td><td>${escape(master.namaDetailMenu)}</td></tr>
+          <tr><td>Menu</td><td>:</td><td>${escape(master.namaMenu)}</td></tr>
+          <tr><td>Rincian Menu</td><td>:</td><td>${escape(master.namaRincianMenu)}</td></tr>
+          <tr><td>Pemegang Program</td><td>:</td><td>${escape(master.namaPemegangProgram)}</td></tr>
+          <tr><td>NIP</td><td>:</td><td>${escape(master.nipPemegangProgram)}</td></tr>
+          <tr><td>Target Program</td><td>:</td><td>${escape(targetProgram.uraian)}</td></tr>
+          <tr><td>Jumlah Target</td><td>:</td><td>${escape(targetProgram.jumlah)} ${escape(targetProgram.satuan)}</td></tr>
         </table>
       </div>
+
+      <section class="analysis">
+        <h3 class="analysis-title">RINGKASAN DAN ANALISIS RPD</h3>
+
+        <div class="chart-panel">
+          <h4>Grafik RPD Bulanan dan Persentase Kumulatif</h4>
+          ${monthlyChart}
+
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#2563eb"></i>RPD bulanan</span>
+            <span><i class="legend-dot" style="background:#e28a21"></i>Persentase kumulatif terhadap pagu</span>
+          </div>
+        </div>
+
+        <div class="stage-grid">
+          ${stageCards}
+          ${targetCard}
+        </div>
+
+        <div class="chart-panel">
+          <h4>Grafik Volume Kegiatan / Petugas per Bulan</h4>
+          ${volumeChart}
+        </div>
+       
+      </section>
 
       ${monthSections || "<p>Belum ada komponen RPD yang digunakan.</p>"}
 
@@ -4798,7 +5159,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         </tr>
         <tr>
           <td>Persentase RPD</td>
-          <td>${formatPersentaseRPD}%</td>
+          <td>${formatPercent(persentaseRPD)}%</td>
         </tr>
         <tr class="grand-total">
           <td>Sisa Anggaran</td>
@@ -4820,6 +5181,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
             <strong>(........................................)</strong><br>
             NIP. ........................................
           </td>
+
           <td>
             Arjasari, ${tanggalCetak}<br>
             Pemegang Program
@@ -4828,12 +5190,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
             NIP. ${escape(master.nipPemegangProgram)}
           </td>
         </tr>
-      </table>      
+      </table>
 
       <button class="print-button" onclick="window.print()">
         Cetak / Simpan PDF
       </button>
-
     </body>
     </html>
   `;
