@@ -105,7 +105,8 @@ async function simbokLoadCache() {
       .map(item => ({
         id: item.id,
         nama: item.nama || "",
-        nip: item.nip || item.id
+        nip: item.nip || item.id,
+        statusKepegawaian: item.statusKepegawaian || ""
       }))
       .filter(item => item.nama && item.nip)
       .sort((a, b) =>
@@ -123,6 +124,39 @@ async function simbokLoadCache() {
   } finally {
     simbokCachePromise = null;
   }
+}
+
+/* Menentukan label NIP atau NRP berdasarkan status pegawai. */
+function simbokGetLabelIdentitas(statusKepegawaian) {
+  const status = String(statusKepegawaian || "")
+    .trim()
+    .toUpperCase();
+
+  const statusASN = [
+    "PNS",
+    "PPPK",
+    "PPPK PARUH WAKTU"
+  ];
+
+  return statusASN.includes(status) ? "NIP" : "NRP";
+}
+
+
+/* Mengambil status kepegawaian pemegang program. */
+function simbokGetStatusPemegangProgram(master) {
+  const nomorIdentitas = String(
+    master?.nipPemegangProgram || ""
+  ).trim();
+
+  const pegawai = SIMBOK_REF.pegawai.find(item =>
+    String(item.nip || "").trim() === nomorIdentitas ||
+    String(item.id || "").trim() === nomorIdentitas
+  );
+
+  return master?.statusKepegawaianPemegangProgram ||
+    pegawai?.statusKepegawaian ||
+    master?.statusKepegawaian ||
+    "";
 }
 
 /* Mengambil seluruh dokumen dari collection master Firestore. */
@@ -649,8 +683,6 @@ function simbokIsRPDMonthLocked(month) {
 /* ======================================================
    SIMBOK — MODAL NOTIFIKASI GLOBAL
 ====================================================== */
-
-
 function simbokShowFeedback(
   message,
   type = "success",
@@ -744,7 +776,7 @@ function simbokPopulatePegawai(selectedNip = "") {
   simbokUpdatePegawaiTerpilih();
 }
 
-/* Mengisi NIP/NRP otomatis berdasarkan pegawai terpilih. */
+/* Mengisi NIP/NRP dan Status Kepegawaian otomatis. */
 function simbokUpdatePegawaiTerpilih() {
   const select = document.getElementById(
     "simbokMasterPemegang"
@@ -754,9 +786,19 @@ function simbokUpdatePegawaiTerpilih() {
     "simbokMasterNip"
   );
 
-  if (!select || !nipInput) return;
+  const statusInput = document.getElementById(
+    "simbokMasterStatus"
+  );
 
-  nipInput.value = select.value || "";
+  if (!select || !nipInput || !statusInput) return;
+
+  const pegawai = SIMBOK_REF.pegawai.find(item =>
+    String(item.nip || "").trim() ===
+    String(select.value || "").trim()
+  );
+
+  nipInput.value = pegawai?.nip || "";
+  statusInput.value = pegawai?.statusKepegawaian || "";
 }
 
 
@@ -1602,6 +1644,12 @@ function simbokRenderMasters() {
     wrap.innerHTML = filtered.map(master => {
       const components = master.komponenBelanja || [];
 
+      const statusKepegawaian =
+        simbokGetStatusPemegangProgram(master);
+
+      const labelIdentitas =
+        simbokGetLabelIdentitas(statusKepegawaian);
+
       const componentChips = components.length
         ? components.map(component => `
             <span class="simbok-master-component-chip">
@@ -1735,7 +1783,7 @@ function simbokRenderMasters() {
                 </strong>
 
                 <span class="simbok-master-holder-nip">
-                  <b>NIP :</b>
+                  <b>${labelIdentitas} :</b>
                   ${simbokEscape(master.nipPemegangProgram || "-")}
                 </span>
               </div>
@@ -2088,6 +2136,15 @@ async function simbokSaveMaster(event) {
   const namaPemegang =
     namaPemegangSelect.selectedOptions[0]?.textContent.trim() || "";
 
+  // TAMBAHKAN MULAI DARI SINI
+  const pegawaiTerpilih = SIMBOK_REF.pegawai.find(item =>
+    String(item.nip || "").trim() === nip
+  );
+
+  const statusKepegawaianPemegangProgram =
+    pegawaiTerpilih?.statusKepegawaian || "";
+  // SAMPAI SINI
+
   if (!nip || !namaPemegang || !namaPemegangSelect.value) {
     await simbokShowFeedbackModal({
       type: "error",
@@ -2148,6 +2205,12 @@ async function simbokSaveMaster(event) {
     0
   );
 
+  console.log("[simBOK] Data Pemegang Program:", {
+    nip,
+    namaPemegang,
+    statusKepegawaianPemegangProgram
+  });
+
   const masterData = {
     tahunAnggaran: year,
 
@@ -2167,6 +2230,8 @@ async function simbokSaveMaster(event) {
 
     nipPemegangProgram: nip,
     namaPemegangProgram: namaPemegang,
+    statusKepegawaianPemegangProgram:
+      statusKepegawaianPemegangProgram,
 
     komponenBelanja: components,
     totalPagu,
@@ -2964,6 +3029,9 @@ async function simbokSaveRPD(event) {
 
     namaPemegangProgram: master.namaPemegangProgram,
     nipPemegangProgram: master.nipPemegangProgram,
+    statusKepegawaianPemegangProgram:
+      master.statusKepegawaianPemegangProgram ||
+      simbokGetStatusPemegangProgram(master),
 
     totalPagu,
     totalRPD,
@@ -3113,6 +3181,52 @@ async function simbokRenderRPD() {
       Number(master.tahunAnggaran) === year
     );
 
+    // ======================================================
+    // RINGKASAN ANGGARAN RPD BERDASARKAN TAHUN
+    // ======================================================
+
+    const ringkasanPagu = yearMasters.reduce(
+      (total, master) =>
+        total + Number(master.totalPagu || 0),
+      0
+    );
+
+    const ringkasanRPD = yearMasters.reduce((total, master) => {
+      const rpdId = simbokGetRPDDocumentId(master);
+
+      const rpd = simbokRPDData.find(item =>
+        item.id === rpdId
+      );
+
+      return total + (
+        rpd ? simbokCalculateTotalRPD(rpd) : 0
+      );
+    }, 0);
+
+    const ringkasanPersentase = ringkasanPagu > 0
+      ? (ringkasanRPD / ringkasanPagu) * 100
+      : 0;
+
+    const ringkasanSisa = ringkasanPagu - ringkasanRPD;
+
+    // Tampilkan ringkasan.
+    document.getElementById("simbokRpdOverviewYear").textContent =
+      `Tahun Anggaran: ${year}`;
+
+    document.getElementById("simbokRpdOverviewPagu").textContent =
+      simbokCurrency(ringkasanPagu);
+
+    document.getElementById("simbokRpdOverviewTotal").textContent =
+      simbokCurrency(ringkasanRPD);
+
+    document.getElementById("simbokRpdOverviewPercent").textContent =
+      `${ringkasanPersentase.toLocaleString("id-ID", {
+        maximumFractionDigits: 1
+      })}%`;
+
+    document.getElementById("simbokRpdOverviewSisa").textContent =
+      simbokCurrency(ringkasanSisa);
+
     const filtered = yearMasters.filter(master => {
       const searchable = [
         master.kodeDetailMenu,
@@ -3160,6 +3274,14 @@ async function simbokRenderRPD() {
     ];
 
     wrap.innerHTML = filtered.map(master => {
+
+      // Identitas pemegang program.
+      const statusKepegawaian =
+        simbokGetStatusPemegangProgram(master);
+
+      const labelIdentitas =
+        simbokGetLabelIdentitas(statusKepegawaian);
+
       const rpdId = simbokGetRPDDocumentId(master);
 
       const rpd = simbokRPDData.find(item =>
@@ -3289,7 +3411,7 @@ async function simbokRenderRPD() {
                 <div class="simbok-rpd-holder">
                   <strong>${simbokEscape(master.namaPemegangProgram || "-")}</strong>
                   <span class="simbok-rpd-holder-nip">
-                    <b>NIP :</b>
+                    <b>${labelIdentitas} :</b>
                     ${simbokEscape(master.nipPemegangProgram || "-")}
                   </span>
                 </div>
@@ -3524,6 +3646,14 @@ async function simbokOpenRPDModal(master, forceReadOnly = false) {
 
     document.getElementById("simbokRpdNip").value =
       master.nipPemegangProgram || "";
+
+    document.getElementById("simbokRpdStatus").value =
+      simbokGetStatusPemegangProgram(master); 
+      
+    document.getElementById("simbokRpdNipLabel").textContent =
+      simbokGetLabelIdentitas(
+        simbokGetStatusPemegangProgram(master)
+      );
 
     // Target Program.
     const targetProgram = rpd?.targetProgram || {};
@@ -4340,6 +4470,12 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const monthTotals = Object.fromEntries(months.map(month => [month, 0]));
   const monthVolumes = Object.fromEntries(months.map(month => [month, 0]));
 
+  const statusKepegawaian =
+    simbokGetStatusPemegangProgram(master);
+
+  const labelIdentitas =
+    simbokGetLabelIdentitas(statusKepegawaian);
+
   const formatPercent = value => new Intl.NumberFormat("id-ID", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
@@ -4436,7 +4572,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     `);
 
     return `
-      <section class="month-section">
+      <section class="month-section ${monthIndex === 0 ? "first-month" : ""}">
         <h3>${monthIndex + 1}. ${month.toUpperCase()}</h3>
         <table class="rpd-table">
           <thead>
@@ -4459,7 +4595,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   // =====================================================
 
   const chartW = 720;
-  const chartH = 226;
+  const chartH = 202;
   const plotLeft = 48;
   const plotRight = 680;
   const plotTop = 18;
@@ -4474,18 +4610,20 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const monthLabels = [];
   const linePoints = [];
 
+  const lineLabels = [];
+
+  const displayValue = value =>
+    Number(value).toLocaleString("id-ID");
+
   months.forEach((month, index) => {
     const value = monthTotals[month];
 
     cumulative += value;
 
-    const barHeight = (value / maxMonthly) * (plotBottom - plotTop);
+    // Sisakan ruang 22% di atas batang tertinggi untuk label nominal
+    const barHeight = (value / maxMonthly) * (plotBottom - plotTop) * 0.85;
     const x = plotLeft + index * barStep + 7;
     const y = plotBottom - barHeight;
-
-    const displayValue = value => {
-      return "Rp" + Number(value).toLocaleString("id-ID");
-    };
 
     barRects.push(`
       <rect
@@ -4501,7 +4639,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
       <text
         x="${(x + Math.max(8, barStep - 14) / 2).toFixed(1)}"
-        y="${Math.max(plotTop + 10, y - 5).toFixed(1)}"
+        y="${(y - 7).toFixed(1)}"
         text-anchor="middle"
         font-size="7"
         font-weight="bold"
@@ -4527,6 +4665,17 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     const pointY = plotBottom - (pct / 100) * (plotBottom - plotTop);
 
     linePoints.push(`${pointX.toFixed(1)},${pointY.toFixed(1)}`);
+
+    lineLabels.push(`
+      <text
+        x="${pointX.toFixed(1)}"
+        y="${Math.max(plotTop + 10, pointY - 9).toFixed(1)}"
+        text-anchor="middle"
+        font-size="8"
+        font-weight="bold"
+        fill="#c56b13"
+      >${formatPercent(pct)}%</text>
+    `);
   });
 
   const monthlyChart = `
@@ -4570,6 +4719,8 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         return `<circle cx="${x}" cy="${y}" r="3" fill="#e28a21"/>`;
       }).join("")}
 
+      ${lineLabels.join("")}
+
       ${monthLabels.join("")}
 
       <text x="${plotLeft}" y="12" class="axis-label">
@@ -4579,10 +4730,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       <text x="${plotRight}" y="12" text-anchor="end" class="axis-label">
         Kumulatif: ${formatPercent(persentaseRPD)}%
       </text>
-
-      <text x="${plotLeft}" y="215" class="axis-label">
-        Persentase kumulatif dihitung terhadap total pagu
-      </text>
+ 
     </svg>
   `;
 
@@ -4594,7 +4742,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
   const volumeBars = months.map((month, index) => {
     const value = monthVolumes[month];
-    const height = (value / maxVolume) * 112;
+    const height = (value / maxVolume) * 88;
     const x = 34 + index * 54;
 
     return `
@@ -4609,7 +4757,20 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         <title>${escape(month)}: ${simbokFormatPrintNumber(value)} volume</title>
       </rect>
 
-      <text x="${x + 15.5}" y="148" text-anchor="middle">
+      <text
+        x="${x + 15.5}"
+        y="${132 - height - 7}"
+        text-anchor="middle"
+        font-size="8"
+        font-weight="bold"
+        fill="#047863"
+      >${Number(value).toLocaleString("id-ID")}</text>
+
+      <text
+        x="${x + 15.5}"
+        y="148"
+        text-anchor="middle"
+      >
         ${["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][index]}
       </text>
     `;
@@ -4618,7 +4779,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const volumeChart = `
     <svg
       class="chart-svg"
-      viewBox="0 0 700 174"
+      viewBox="0 0 700 158"
       role="img"
       aria-label="Grafik volume kegiatan bulanan"
     >
@@ -4630,9 +4791,6 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         Akumulasi volume komponen per bulan
       </text>
 
-      <text x="24" y="169" class="axis-label">
-        Volume = jumlah orang × jumlah lokasi × frekuensi
-      </text>
     </svg>
   `;
 
@@ -4833,7 +4991,8 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         .chart-legend {
           display: flex;
           gap: 15px;
-          margin: 4px 0 0;
+          margin: 0;
+          padding-top: 2px;
           color: #475569;
           font-size: 8px;
         }
@@ -4922,6 +5081,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           background: #e8edf3;
           border: 1px solid #777;
           font-size: 10px;
+        }
+
+        .first-month {
+          break-before: page;
+          page-break-before: always;
         }
 
         .rpd-table {
@@ -5025,9 +5189,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         }
 
         .signature td {
-          width: 50%;
+          width: 33.33%;
           text-align: center;
           vertical-align: top;
+          padding: 0 5px;
+          font-size: 9px;
         }
 
         .signature-space {
@@ -5115,7 +5281,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           <tr><td>Menu</td><td>:</td><td>${escape(master.namaMenu)}</td></tr>
           <tr><td>Rincian Menu</td><td>:</td><td>${escape(master.namaRincianMenu)}</td></tr>
           <tr><td>Pemegang Program</td><td>:</td><td>${escape(master.namaPemegangProgram)}</td></tr>
-          <tr><td>NIP</td><td>:</td><td>${escape(master.nipPemegangProgram)}</td></tr>
+          <tr>
+            <td>${labelIdentitas}</td>
+            <td>:</td>
+            <td>${escape(master.nipPemegangProgram)}</td>
+          </tr>
           <tr><td>Target Program</td><td>:</td><td>${escape(targetProgram.uraian)}</td></tr>
           <tr><td>Jumlah Target</td><td>:</td><td>${escape(targetProgram.jumlah)} ${escape(targetProgram.satuan)}</td></tr>
         </table>
@@ -5140,7 +5310,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         </div>
 
         <div class="chart-panel">
-          <h4>Grafik Volume Kegiatan / Petugas per Bulan</h4>
+          <h4>Grafik Kebutuhan Petugas per Bulan</h4>
           ${volumeChart}
         </div>
        
@@ -5175,9 +5345,21 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       <table class="signature">
         <tr>
           <td>
-            Mengetahui,<br>
+            Menyetujui,<br>
             Kepala Puskesmas Nambo
+
             <div class="signature-space"></div>
+
+            <strong>(........................................)</strong><br>
+            NIP. ........................................
+          </td>
+
+          <td>
+            Mengetahui,<br>
+            Pejabat Pelaksana Teknis Kegiatan
+
+            <div class="signature-space"></div>
+
             <strong>(........................................)</strong><br>
             NIP. ........................................
           </td>
@@ -5185,9 +5367,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           <td>
             Arjasari, ${tanggalCetak}<br>
             Pemegang Program
+
             <div class="signature-space"></div>
+
             <strong>${escape(master.namaPemegangProgram)}</strong><br>
-            NIP. ${escape(master.nipPemegangProgram)}
+            ${labelIdentitas}. ${escape(master.nipPemegangProgram)}
           </td>
         </tr>
       </table>
