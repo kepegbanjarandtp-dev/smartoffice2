@@ -3228,17 +3228,7 @@ async function simbokRenderRPD() {
       0
     );
 
-    const ringkasanRPD = yearMasters.reduce((total, master) => {
-      const rpdId = simbokGetRPDDocumentId(master);
-
-      const rpd = simbokRPDData.find(item =>
-        item.id === rpdId
-      );
-
-      return total + (
-        rpd ? simbokCalculateTotalRPD(rpd) : 0
-      );
-    }, 0);
+    const ringkasanRPD = simbokGetRingkasanRPD(year);
 
     const ringkasanPersentase = ringkasanPagu > 0
       ? (ringkasanRPD / ringkasanPagu) * 100
@@ -3634,6 +3624,47 @@ async function simbokRenderRPD() {
       </div>
     `;
   }
+}
+
+
+// ======================================================
+// HITUNG RINGKASAN RPD BERDASARKAN TAHUN DAN BULAN
+// ======================================================
+function simbokGetRingkasanRPD(year, month = 0) {
+  const yearMasters = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === Number(year)
+  );
+
+  return yearMasters.reduce((total, master) => {
+    const rpdId = simbokGetRPDDocumentId(master);
+
+    const rpd = simbokRPDData.find(item =>
+      item.id === rpdId
+    );
+
+    if (!rpd) return total;
+
+    // Semua bulan: gunakan perhitungan total RPD yang sudah ada.
+    if (!month) {
+      return total + simbokCalculateTotalRPD(rpd);
+    }
+
+    // Bulan tertentu.
+    const namaBulan = SIMBOK_RPD_MONTHS[month - 1];
+
+    const totalBulan = (rpd.komponenRPD || []).reduce(
+      (subtotal, komponen) => {
+        if (komponen.digunakan === false) return subtotal;
+
+        const dataBulan = komponen.bulan?.[namaBulan];
+
+        return subtotal + Number(dataBulan?.jumlah || 0);
+      },
+      0
+    );
+
+    return total + totalBulan;
+  }, 0);
 }
 
 
@@ -5536,26 +5567,19 @@ function simbokPrintRPD() {
 
 const SIMBOK_COLLECTION_POA = "simbok_poa_bulanan";
 
-/* Membentuk ID unik berdasarkan Detail Menu, tahun, dan bulan. */
-function simbokGetPoaDocumentId(master, month) {
+
+/* Satu dokumen untuk satu Detail Menu dalam satu tahun anggaran. */
+function simbokGetPoaDocumentId(master) {
   if (!master || !master.kodeDetailMenu) return "";
 
   const year = Number(master.tahunAnggaran);
-  const monthNumber = Number(month);
 
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(monthNumber) ||
-    monthNumber < 1 ||
-    monthNumber > 12
-  ) {
-    return "";
-  }
+  if (!Number.isInteger(year)) return "";
 
-  return `POA_${year}_${master.kodeDetailMenu}_${String(monthNumber).padStart(2, "0")}`;
+  return `POA_${year}_${master.kodeDetailMenu}`;
 }
 
-/* Memuat seluruh data POA dari Firestore satu kali dan menyimpannya di cache. */
+/* Memuat seluruh dokumen POA ke cache. */
 async function simbokLoadPoa(forceRefresh = false) {
   if (simbokPoaLoaded && !forceRefresh) {
     return simbokPoaData;
@@ -5574,15 +5598,14 @@ async function simbokLoadPoa(forceRefresh = false) {
       simbokPoaData = records.map(item => ({
         ...item,
         tahunAnggaran: Number(item.tahunAnggaran || 0),
-        bulan: Number(item.bulan || 0),
-        totalRencana: Number(item.totalRencana || 0),
-        rencanaAktual: Array.isArray(item.rencanaAktual)
-          ? item.rencanaAktual
-          : []
+        rencanaBulanan:
+          item.rencanaBulanan &&
+          typeof item.rencanaBulanan === "object"
+            ? item.rencanaBulanan
+            : {}
       }));
 
       simbokPoaLoaded = true;
-
       return simbokPoaData;
 
     } catch (error) {
@@ -5597,9 +5620,9 @@ async function simbokLoadPoa(forceRefresh = false) {
   return simbokPoaLoadPromise;
 }
 
-/* Mengambil POA berdasarkan Detail Menu, tahun, dan bulan. */
-function simbokGetPoa(master, month) {
-  const documentId = simbokGetPoaDocumentId(master, month);
+/* Mengambil dokumen induk POA satu kegiatan. */
+function simbokGetPoaDocument(master) {
+  const documentId = simbokGetPoaDocumentId(master);
 
   if (!documentId) return null;
 
@@ -5608,31 +5631,53 @@ function simbokGetPoa(master, month) {
   ) || null;
 }
 
-/* Mengambil data dasar RPD sesuai bulan yang dipilih. */
-function simbokGetPoaBaseline(master, month) {
-  if (!master) return null;
-
-  const rpdId = simbokGetRPDDocumentId(master);
-
-  const rpd = simbokRPDData.find(item =>
-    item.id === rpdId
-  );
-
-  if (!rpd) return null;
-
-  const monthIndex = Number(month);
+/* Mengambil data POA pada bulan tertentu. */
+function simbokGetPoa(master, month) {
+  const document = simbokGetPoaDocument(master);
+  const monthNumber = Number(month);
 
   if (
-    !Number.isInteger(monthIndex) ||
-    monthIndex < 1 ||
-    monthIndex > 12
+    !document ||
+    !Number.isInteger(monthNumber) ||
+    monthNumber < 1 ||
+    monthNumber > 12
   ) {
     return null;
   }
 
-  const monthName = SIMBOK_RPD_MONTHS[monthIndex - 1];
+  const monthName = SIMBOK_RPD_MONTHS[monthNumber - 1];
+  const monthData = document.rencanaBulanan?.[monthName];
 
-  if (!monthName) return null;
+  if (!monthData) return null;
+
+  return {
+    ...document,
+    ...monthData,
+    id: document.id,
+    bulan: monthNumber,
+    namaBulan: monthName
+  };
+}
+
+
+/* Mengambil baseline RPD berdasarkan Detail Menu dan bulan terpilih. */
+function simbokGetPoaBaseline(master, month) {
+  if (!master) return null;
+
+  const rpdId = simbokGetRPDDocumentId(master);
+  const rpd = simbokRPDData.find(item => item.id === rpdId);
+  const monthNumber = Number(month);
+
+  if (
+    !rpd ||
+    !Number.isInteger(monthNumber) ||
+    monthNumber < 1 ||
+    monthNumber > 12
+  ) {
+    return null;
+  }
+
+  const monthName = SIMBOK_RPD_MONTHS[monthNumber - 1];
 
   const components = (rpd.komponenRPD || []).map(component => {
     const monthlyData = component.bulan?.[monthName] || {};
@@ -5652,22 +5697,14 @@ function simbokGetPoaBaseline(master, month) {
   return {
     masterId: master.firestoreId,
     tahunAnggaran: Number(master.tahunAnggaran),
-    bulan: monthIndex,
+    bulan: monthNumber,
     namaBulan: monthName,
     rpdId,
     totalPagu: Number(master.totalPagu || 0),
-    totalRPD: components.reduce(
-      (total, component) =>
-        total + (
-          component.dataRPD.digunakan
-            ? component.dataRPD.jumlah
-            : 0
-        ),
-      0
-    ),
     komponenRPD: components
   };
 }
+
 
 /* Mengambil sumber data POA: POA tersimpan lebih utama daripada baseline RPD. */
 function simbokGetPoaSource(master, month) {
@@ -5697,7 +5734,158 @@ let simbokPoaEditingMonth = 0;
 let simbokPoaDraftComponents = [];
 let simbokPoaCurrentSource = "rpd";
 
-/* Membuka modal POA untuk satu Detail Menu. */
+let simbokPoaAvailableMasters = [];
+
+
+/* Membuka modal Add POA dengan daftar Detail Menu
+   yang belum memiliki POA pada bulan terpilih. */
+async function simbokOpenPoaAddModal() {
+  
+  const modal = document.getElementById("simbokPoaModal");
+
+  const month = Number(
+    document.getElementById("simbokPoaMonthFilter")?.value || 0
+  );
+
+  const year = Number(
+    document.getElementById("simbokPlanYearMonthly")?.value || 0
+  );
+
+  if (!modal) return;
+
+  if (!month) {
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Pilih Bulan Terlebih Dahulu",
+      message: "Pilih bulan pada filter Rencana Bulanan sebelum menambahkan POA."
+    });
+    return;
+  }
+
+  try {
+    if (!simbokRPDLoaded) {
+      await simbokLoadRPD();
+    }
+
+    if (!simbokPoaLoaded) {
+      await simbokLoadPoa();
+    }
+
+    simbokPoaEditingMaster = null;
+    simbokPoaEditingMonth = month;
+    simbokPoaDraftComponents = [];
+    simbokPoaCurrentSource = "empty";
+
+    const pickerSection = document.getElementById(
+      "simbokPoaPickerSection"
+    );
+
+    if (pickerSection) pickerSection.hidden = false;
+
+    // Pastikan editor belum tampil sebelum Detail Menu dipilih.
+    const editorSection = document.getElementById(
+      "simbokPoaEditorSection"
+    );
+
+    if (editorSection) editorSection.hidden = true;
+
+    const monthSelect = document.getElementById(
+      "simbokPoaModalMonth"
+    );
+
+    if (monthSelect) {
+      monthSelect.value = String(month);
+    }
+
+    const monthName = SIMBOK_RPD_MONTHS[month - 1];
+
+    const monthLabel = document.getElementById(
+      "simbokPoaSelectedMonth"
+    );
+
+    if (monthLabel) {
+      monthLabel.textContent = monthName;
+    }
+
+    const yearLabel = document.getElementById(
+      "simbokPoaSelectedYear"
+    );
+
+    if (yearLabel) {
+      yearLabel.textContent = String(year);
+    }
+
+    // Detail Menu yang sudah memiliki POA bulan ini
+    // tidak dimasukkan ke daftar pilihan.
+    simbokPoaAvailableMasters = simbokMasters.filter(master => {
+      if (Number(master.tahunAnggaran) !== year) {
+        return false;
+      }
+
+      return !simbokGetPoa(master, month);
+    });
+
+    const search = document.getElementById(
+      "simbokPoaDetailSearchModal"
+    );
+
+    if (search) search.value = "";
+
+    simbokRenderPoaDetailChoices();
+
+    simbokResetPoaIdentity();
+
+    const sourceLabel = document.getElementById(
+      "simbokPoaSource"
+    );
+
+    if (sourceLabel) {
+      sourceLabel.textContent =
+        `Periode rencana: ${monthName} ${year}`;
+    }
+
+    const saveButton = document.getElementById(
+      "simbokSavePoa"
+    );
+
+    if (saveButton) {
+      saveButton.disabled = true;
+    }
+
+    const addComponentButton = document.getElementById(
+      "simbokPoaAddComponent"
+    );
+
+    if (addComponentButton) {
+      addComponentButton.hidden = true;
+    }
+
+    modal.dataset.mode = "add";
+
+    const modalTitle = document.getElementById(
+      "simbokPoaModalTitle"
+    );
+
+    if (modalTitle) {
+      modalTitle.textContent = "Tambah Rencana Bulanan";
+    }
+
+    modal.hidden = false;
+    console.log("TES: MODAL POA DITAMPILKAN", modal.hidden);
+
+  } catch (error) {
+    console.error("Gagal membuka modal Add POA:", error);
+
+    await simbokShowFeedbackModal({
+      type: "error",
+      title: "Gagal Membuka Add POA",
+      message:
+        "Data Detail Menu atau POA gagal dimuat. Silakan coba kembali."
+    });
+  }
+}
+
+/* Membuka modal POA yang sudah tersimpan untuk diedit atau dilihat. */
 async function simbokOpenPoaModal(master, month = 0) {
   if (!master) return;
 
@@ -5730,9 +5918,10 @@ async function simbokOpenPoaModal(master, month = 0) {
     month || simbokGetPoaSelectedMonth() || 0
   );
 
-  monthSelect.value = initialMonth >= 1 && initialMonth <= 12
-    ? String(initialMonth)
-    : "";
+  monthSelect.value =
+    initialMonth >= 1 && initialMonth <= 12
+      ? String(initialMonth)
+      : "";
 
   const canManage = simbokCanManageRPD(master);
 
@@ -5751,9 +5940,11 @@ async function simbokOpenPoaModal(master, month = 0) {
         Pilih bulan rencana terlebih dahulu.
       </div>
     `;
+
     simbokUpdatePoaModalTotal();
   }
 }
+
 
 /* Menutup modal POA. */
 function simbokClosePoaModal() {
@@ -5763,6 +5954,321 @@ function simbokClosePoaModal() {
   simbokPoaEditingMaster = null;
   simbokPoaEditingMonth = 0;
   simbokPoaDraftComponents = [];
+}
+
+/* Mengosongkan informasi Detail Menu sebelum pengguna memilih kegiatan */
+function simbokResetPoaIdentity() {
+  const fields = [
+    "simbokPoaKode",
+    "simbokPoaNama",
+    "simbokPoaMenu",
+    "simbokPoaPemegang",
+    "simbokPoaTahun",
+    "simbokPoaKodeMenu",
+    "simbokPoaNamaMenu",
+    "simbokPoaKodeRincianMenu",
+    "simbokPoaNamaRincianMenu"
+  ];
+
+  fields.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = "-";
+  });
+
+  const componentList = document.getElementById(
+    "simbokPoaComponentList"
+  );
+
+  if (componentList) {
+    componentList.innerHTML = `
+      <div class="simbok-plan-empty">
+        Pilih Detail Menu terlebih dahulu.
+      </div>
+    `;
+  }
+
+  const total = document.getElementById("simbokPoaModalTotal");
+  if (total) total.textContent = simbokCurrency(0);
+
+  const remaining = document.getElementById(
+    "simbokPoaModalRemaining"
+  );
+
+  if (remaining) remaining.textContent = "Sisa pagu: Rp0";
+
+  const source = document.getElementById("simbokPoaSource");
+
+  if (source) {
+    source.textContent = "Pilih Detail Menu untuk memulai.";
+  }
+}
+
+/* Menampilkan pilihan Detail Menu untuk Tambah POA. */
+function simbokRenderPoaDetailChoices() {
+  const wrap = document.getElementById("simbokPoaDetailChoices");
+  const search = document.getElementById("simbokPoaDetailSearchModal");
+
+  if (!wrap) return;
+
+  const keyword = String(search?.value || "")
+    .trim()
+    .toLowerCase();
+
+  const month = Number(simbokPoaEditingMonth);
+  const monthName = SIMBOK_RPD_MONTHS[month - 1];
+
+  const masters = simbokPoaAvailableMasters.filter(master => {
+    const text = [
+      master.kodeDetailMenu,
+      master.namaDetailMenu,
+      master.kodeMenu,
+      master.namaMenu,
+      master.kodeRincianMenu,
+      master.namaRincianMenu
+    ].join(" ").toLowerCase();
+
+    return !keyword || text.includes(keyword);
+  });
+
+  if (!masters.length) {
+    wrap.innerHTML = `
+      <div class="simbok-plan-empty">
+        Tidak ada Detail Menu yang sesuai.
+      </div>
+    `;
+    return;
+  }
+
+  wrap.innerHTML = masters.map(master => {
+    const rpdId = simbokGetRPDDocumentId(master);
+
+    const rpd = simbokRPDData.find(item =>
+      item.id === rpdId
+    );
+
+    const hasRPD = Boolean(
+      monthName &&
+      rpd?.komponenRPD?.some(component =>
+        component.bulan?.[monthName]?.digunakan === true
+      )
+    );
+
+    return `
+      <button
+        type="button"
+        class="simbok-poa-detail-choice"
+        data-poa-detail-select="${simbokEscape(master.firestoreId)}"
+      >
+        <span class="simbok-poa-detail-choice-info">
+          <strong>${simbokEscape(master.namaDetailMenu || "-")}</strong>
+          <small>
+            ${simbokEscape(master.kodeDetailMenu || "-")}
+            · ${simbokEscape(master.namaPemegangProgram || "-")}
+          </small>
+        </span>
+
+        <span class="simbok-poa-rpd-status ${hasRPD ? "has-rpd" : "no-rpd"}">
+          ${hasRPD ? "Ada RPD" : "Tidak Ada RPD"}
+        </span>
+      </button>
+    `;
+  }).join("");
+}
+
+
+/* Mengisi metadata POA dari Master dan snapshot bulanan yang tersimpan. */
+function simbokPopulatePoaMetadata(master, monthData = {}) {
+  if (!master) return;
+
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent = value || "-";
+    }
+  };
+
+  const setValue = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.value = value || "";
+    }
+  };
+
+  const status =
+    master.statusKepegawaianPemegangProgram ||
+    simbokGetStatusPemegangProgram(master) ||
+    "";
+
+  // Definisi operasional.
+  setText(
+    "simbokPoaDefinisiOperasional",
+    master.definisiOperasional || ""
+  );
+
+  // Identitas pemegang program.
+  setText(
+    "simbokPoaPemegang",
+    master.namaPemegangProgram || ""
+  );
+
+  setText(
+    "simbokPoaPemegangNip",
+    master.nipPemegangProgram || ""
+  );
+
+  setText("simbokPoaPemegangStatus", status);
+
+  setText(
+    "simbokPoaIdentityLabel",
+    simbokGetLabelIdentitas(status)
+  );
+
+  // Tahun anggaran dan informasi pelaksanaan.
+  setValue(
+    "simbokPoaEditorYear",
+    master.tahunAnggaran
+  );
+
+  setValue(
+    "simbokPoaLokasiPelaksanaan",
+    monthData.lokasiPelaksanaan || ""
+  );
+
+  setValue(
+    "simbokPoaTenagaPelaksana",
+    monthData.tenagaPelaksana || ""
+  );
+
+  // Atur hak edit lokasi dan tenaga pelaksana.
+  const readOnly =
+    document.getElementById("simbokPoaModal")?.dataset.mode === "view";
+
+  [
+    "simbokPoaLokasiPelaksanaan",
+    "simbokPoaTenagaPelaksana"
+  ].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.disabled = readOnly;
+  });
+}
+
+
+/* Memilih Detail Menu untuk penyusunan POA bulanan. */
+async function simbokSelectPoaDetail(firestoreId) {
+  const master = simbokPoaAvailableMasters.find(item =>
+    String(item.firestoreId) === String(firestoreId)
+  );
+
+  if (!master) return;
+
+  const month = Number(simbokPoaEditingMonth);
+
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    simbokShowFeedback(
+      "Bulan rencana belum dipilih.",
+      "warning"
+    );
+    return;
+  }
+
+  // Pastikan Detail Menu belum memiliki POA pada bulan ini.
+  if (simbokGetPoa(master, month)) {
+    simbokShowFeedback(
+      "Detail Menu ini sudah memiliki POA pada bulan terpilih.",
+      "warning"
+    );
+
+    simbokPoaAvailableMasters =
+      simbokPoaAvailableMasters.filter(item =>
+        String(item.firestoreId) !== String(firestoreId)
+      );
+
+    simbokRenderPoaDetailChoices();
+    return;
+  }
+
+  // Simpan master yang sedang disusun.
+  simbokPoaEditingMaster = master;
+
+  // Isi identitas Detail Menu.
+  const identity = {
+    simbokPoaKode: master.kodeDetailMenu,
+    simbokPoaNama: master.namaDetailMenu,
+    simbokPoaKodeMenu: master.kodeMenu,
+    simbokPoaNamaMenu: master.namaMenu,
+    simbokPoaKodeRincianMenu: master.kodeRincianMenu,
+    simbokPoaNamaRincianMenu: master.namaRincianMenu
+  };
+
+  Object.entries(identity).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.textContent = value || "-";
+    }
+  });
+
+  // Tentukan hak akses sebelum mengisi metadata.
+  const canManage = simbokCanManageRPD(master);
+  const modal = document.getElementById("simbokPoaModal");
+  const saveButton = document.getElementById("simbokSavePoa");
+
+  if (modal) {
+    modal.dataset.mode = canManage ? "edit" : "view";
+  }
+
+  if (saveButton) {
+    saveButton.hidden = !canManage;
+    saveButton.disabled = !canManage;
+  }
+
+  // Isi definisi operasional, pemegang program,
+  // tahun anggaran, lokasi, dan tenaga pelaksana.
+  simbokPopulatePoaMetadata(master);
+
+  // Tampilkan editor dan sembunyikan pemilih Detail Menu.
+  const picker = document.getElementById(
+    "simbokPoaPickerSection"
+  );
+
+  if (picker) picker.hidden = true;
+
+  const editor = document.getElementById(
+    "simbokPoaEditorSection"
+  );
+
+  if (editor) editor.hidden = false;
+
+  // Muat baseline RPD atau POA bulan terpilih.
+  await simbokLoadPoaModalMonth(month);
+}
+
+
+/* Fungsi menangani pilihan Detail Menu */
+function simbokHandlePoaDetailChoice(event) {
+  const button = event.target.closest("[data-poa-detail-select]");
+  if (!button) return;
+
+  const firestoreId = button.dataset.poaDetailSelect;
+  if (!firestoreId) return;
+
+  simbokSelectPoaDetail(firestoreId);
+}
+
+/* Memasang event listener pada daftar Detail Menu dan kolom pencarian */
+function simbokBindPoaDetailPickerEvents() {
+  const choices = document.getElementById("simbokPoaDetailChoices");
+  const search = document.getElementById("simbokPoaDetailSearchModal");
+
+  if (choices && choices.dataset.poaEventsBound !== "true") {
+    choices.addEventListener("click", simbokHandlePoaDetailChoice);
+    choices.dataset.poaEventsBound = "true";
+  }
+
+  if (search && search.dataset.poaEventsBound !== "true") {
+    search.addEventListener("input", simbokRenderPoaDetailChoices);
+    search.dataset.poaEventsBound = "true";
+  }
 }
 
 /* Membentuk draft aktual dari POA tersimpan atau baseline RPD. */
@@ -5808,7 +6314,8 @@ function simbokBuildPoaDraft(master, month) {
       satuanFrekuensi: component.satuanFrekuensi || "Kali",
       hargaSatuan: Number(actual.hargaSatuan || 0),
       satuanHarga: component.satuanHarga || "",
-      digunakan: actual.digunakan === true
+      digunakan: actual.digunakan === true,
+      manual: component.manual === true
     };
   });
 
@@ -5870,140 +6377,362 @@ async function simbokLoadPoaModalMonth(month) {
   }
 }
 
-/* Render komponen RPD sebagai input rencana aktual. */
+
+
+/* Render komponen POA dari RPD maupun input manual. */
 function simbokRenderPoaComponents() {
   const wrap = document.getElementById("simbokPoaComponentList");
-
   if (!wrap) return;
+
+  const modal = document.getElementById("simbokPoaModal");
+  const readOnly = modal?.dataset.mode === "view";
+
+  const addButton = document.getElementById("simbokPoaAddComponent");
+
+  if (addButton) {
+    addButton.hidden = readOnly;
+    addButton.disabled = readOnly;
+  }
 
   if (!simbokPoaDraftComponents.length) {
     wrap.innerHTML = `
       <div class="simbok-plan-empty">
-        Belum ada RPD atau komponen untuk bulan ini.
+        Belum ada komponen belanja pada Detail Menu ini.
       </div>
     `;
     return;
   }
 
-  const readOnly =
-    document.getElementById("simbokPoaModal")?.dataset.mode === "view";
+  const rekeningOptions = SIMBOK_REF.rekeningBelanja
+    .filter(item => String(item.STATUS || "").toUpperCase() === "AKTIF")
+    .map(item => {
+      const key = `${item["KODE REKENING BELANJA"]}||${item["JENIS BELANJA"]}`;
+      return `<option value="${simbokEscape(key)}">${simbokEscape(item["JENIS BELANJA"])}</option>`;
+    }).join("");
+
+  const numberFormat = value =>
+    new Intl.NumberFormat("id-ID").format(Number(value || 0));
+
+  const iconStack = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+      <path d="m3 12 9 5 9-5"/>
+      <path d="m3 16 9 5 9-5"/>
+    </svg>
+  `;
 
   wrap.innerHTML = simbokPoaDraftComponents.map((component, index) => {
-    const volume =
-      component.jumlahOrang *
-      component.jumlahLokasi *
-      component.frekuensi;
+    const digunakan = component.digunakan === true;
+    const jumlahOrang = Number(component.jumlahOrang || 0);
+    const jumlahLokasi = Number(component.jumlahLokasi || 0);
+    const frekuensi = Number(component.frekuensi || 0);
+    const hargaSatuan = Number(component.hargaSatuan || 0);
 
-    const total = component.digunakan
-      ? volume * component.hargaSatuan
-      : 0;
+    const jenis = String(component.jenisBelanja || "").toUpperCase();
+
+    // Harga satuan hanya bisa diedit untuk PMT dan INSENTIF.
+    const hargaEditable =
+      jenis.includes("PMT") ||
+      jenis.includes("INSENTIF");
+
+    const volume = jumlahOrang * jumlahLokasi * frekuensi;
+    const total = digunakan ? volume * hargaSatuan : 0;
+    const disabled = readOnly || !digunakan;
+
+    const field = (label, key, value, options = {}) => {
+      const editable =
+        options.editable === true &&
+        !readOnly &&
+        (options.always || digunakan);
+
+      const type = options.type || "text";
+
+      const attrs = editable
+        ? `data-poa-field="${key}" data-poa-index="${index}" ${type === "number" ? 'min="0" step="1"' : ""}`
+        : "readonly";
+
+      return `
+        <label>
+          ${label}
+          <input
+            type="${type}"
+            value="${simbokEscape(value ?? "")}"
+            ${attrs}>
+        </label>
+      `;
+    };
+
+    const jenisField = component.manual
+      ? `
+        <label>
+          Jenis Belanja
+          <select
+            data-poa-field="rekening"
+            data-poa-index="${index}"
+            ${readOnly ? "disabled" : ""}>
+            <option value="">Pilih Jenis Belanja</option>
+            ${rekeningOptions}
+          </select>
+        </label>
+      `
+      : `
+        <label>
+          Jenis Belanja
+          <input
+            type="text"
+            value="${simbokEscape(component.jenisBelanja || "-")}"
+            readonly>
+        </label>
+      `;
+
+    const hargaInput = `
+      <input
+        class="simbok-poa-price-input"
+        type="number"
+        min="0"
+        step="1"
+        value="${hargaSatuan}"
+        ${
+          hargaEditable && !disabled
+            ? `data-poa-field="hargaSatuan" data-poa-index="${index}"`
+            : disabled
+              ? "disabled"
+              : "readonly"
+        }>
+    `;
 
     return `
-      <article class="simbok-poa-component-card"
+      <article
+        class="simbok-poa-month-detail-card simbok-poa-component-card ${digunakan ? "is-used" : "is-unused"}"
         data-poa-component="${index}">
 
-        <div class="simbok-poa-component-card-heading">
-          <label>
+        <div class="simbok-poa-month-detail-heading">
+          <label class="simbok-poa-component-toggle">
             <input
               type="checkbox"
               data-poa-field="digunakan"
               data-poa-index="${index}"
-              ${component.digunakan ? "checked" : ""}
-              ${readOnly ? "disabled" : ""}
-            >
-            <strong>${simbokEscape(component.jenisBelanja || "Komponen")}</strong>
+              ${digunakan ? "checked" : ""}
+              ${readOnly ? "disabled" : ""}>
+            <strong>${simbokEscape(component.jenisBelanja || "Komponen Belanja")}</strong>
           </label>
-          <span>${simbokEscape(component.kodeRekeningBelanja || "")}</span>
         </div>
 
-        <div class="simbok-poa-component-fields">
-          <div>
-            <label>Jumlah Orang</label>
-            <input type="number" value="${component.jumlahOrang}"
+        <div class="simbok-poa-month-fields simbok-poa-fields-top">
+          ${jenisField}
+
+          <label>
+            Kode Rekening Belanja
+            <input
+              type="text"
+              value="${simbokEscape(component.kodeRekeningBelanja || "-")}"
               readonly>
-          </div>
+          </label>
 
-          <div>
-            <label>Jumlah Lokasi</label>
-            <input type="number" min="0" step="1"
-              data-poa-field="jumlahLokasi"
-              data-poa-index="${index}"
-              value="${component.jumlahLokasi}"
-              ${readOnly || !component.digunakan ? "disabled" : ""}>
-          </div>
-
-          <div>
-            <label>Frekuensi</label>
-            <input type="number" min="0" step="1"
-              data-poa-field="frekuensi"
-              data-poa-index="${index}"
-              value="${component.frekuensi}"
-              ${readOnly || !component.digunakan ? "disabled" : ""}>
-          </div>
-
-          <div>
-            <label>Harga Satuan (Rp)</label>
-            <input type="number" min="0" step="1"
-              data-poa-field="hargaSatuan"
-              data-poa-index="${index}"
-              value="${component.hargaSatuan}"
-              ${readOnly || !component.digunakan ? "disabled" : ""}>
-          </div>
+          <label>
+            Nama Rekening Belanja
+            <input
+              type="text"
+              value="${simbokEscape(component.namaRekeningBelanja || "-")}"
+              readonly>
+          </label>
         </div>
 
-        <div class="simbok-poa-component-total">
-          <span>Total Rencana Komponen</span>
-          <strong data-poa-total="${index}">
-            ${simbokCurrency(total)}
-          </strong>
+        <div class="simbok-poa-month-fields simbok-poa-fields-volume">
+          ${field("Jumlah", "jumlahOrang", jumlahOrang, {
+            type: "number",
+            editable: component.manual === true
+          })}
+
+          ${field("Satuan", "satuanOrang", component.satuanOrang || "Orang", {
+            editable: component.manual === true
+          })}
+
+          ${field("Jumlah", "jumlahLokasi", jumlahLokasi, {
+            type: "number",
+            editable: true
+          })}
+
+          ${field("Satuan", "satuanLokasi", component.satuanLokasi || "Lokasi", {
+            editable: component.manual === true
+          })}
+
+          ${field("Jumlah", "frekuensi", frekuensi, {
+            type: "number",
+            editable: true
+          })}
+
+          ${field("Satuan", "satuanFrekuensi", component.satuanFrekuensi || "Kali", {
+            editable: component.manual === true
+          })}
+        </div>
+
+        <div class="simbok-poa-volume-summary">
+
+          <div class="simbok-poa-summary-item simbok-poa-summary-volume">
+            ${iconStack}
+            <div>
+              <span>Volume</span>
+              <strong data-poa-volume-text="${index}">
+                ${numberFormat(jumlahOrang)}
+                ${simbokEscape(component.satuanOrang || "Orang")}
+                × ${numberFormat(jumlahLokasi)}
+                ${simbokEscape(component.satuanLokasi || "Lokasi")}
+                × ${numberFormat(frekuensi)}
+                ${simbokEscape(component.satuanFrekuensi || "Kali")}
+              </strong>
+            </div>
+          </div>
+
+          <div class="simbok-poa-summary-item">
+            ${iconStack}
+            <div>
+              <span>Total Volume</span>
+              <strong data-poa-volume-total="${index}">
+                ${numberFormat(volume)}
+              </strong>
+            </div>
+          </div>
+
+          <div class="simbok-poa-summary-item simbok-poa-summary-price">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 13 11 22 2 13V4h9l9 9Z"/>
+              <circle cx="7" cy="9" r="1.5"/>
+            </svg>
+            <div>
+              <span>Harga Satuan</span>
+              ${hargaInput}
+            </div>
+          </div>
+
+          <div class="simbok-poa-summary-item simbok-poa-summary-unit">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="2"/>
+              <path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2"/>
+            </svg>
+            <div>
+              <span>Satuan Harga</span>
+              <strong>${simbokEscape(component.satuanHarga || "-")}</strong>
+            </div>
+          </div>
+
+          <div class="simbok-poa-summary-item simbok-poa-summary-total">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="2"/>
+              <path d="M2.5 10h19M7 15h4"/>
+            </svg>
+            <div>
+              <span>Total Ajuan</span>
+              <strong data-poa-total="${index}">
+                ${simbokCurrency(total)}
+              </strong>
+            </div>
+          </div>
+
         </div>
       </article>
     `;
   }).join("");
+
+  // Kembalikan pilihan rekening komponen manual.
+  wrap.querySelectorAll('[data-poa-field="rekening"]').forEach(select => {
+    const component =
+      simbokPoaDraftComponents[Number(select.dataset.poaIndex)];
+
+    if (component) {
+      select.value =
+        `${component.kodeRekeningBelanja || ""}||${component.jenisBelanja || ""}`;
+    }
+  });
 }
+
+
+
+/* Menambahkan komponen baru secara manual ke draft POA. */
+function simbokAddManualPoaComponent() {
+  const modal = document.getElementById("simbokPoaModal");
+
+  if (
+    !simbokPoaEditingMaster ||
+    modal?.dataset.mode !== "edit"
+  ) {
+    return;
+  }
+
+  const component = {
+    key: `manual_${Date.now()}`,
+    kodeRekeningBelanja: "",
+    namaRekeningBelanja: "",
+    jenisBelanja: "",
+    jumlahOrang: 0,
+    satuanOrang: "Orang",
+    jumlahLokasi: 0,
+    satuanLokasi: "Lokasi",
+    frekuensi: 0,
+    satuanFrekuensi: "Kali",
+    hargaSatuan: 0,
+    satuanHarga: "",
+    digunakan: true,
+    manual: true
+  };
+
+  simbokPoaDraftComponents.push(component);
+
+  simbokRenderPoaComponents();
+  simbokUpdatePoaModalTotal();
+}
+
 
 /* Menghitung total rencana dan sisa pagu secara realtime. */
 function simbokUpdatePoaModalTotal() {
   const master = simbokPoaEditingMaster;
-
   if (!master) return;
 
-  const total = simbokPoaDraftComponents.reduce((sum, component) => {
-    if (!component.digunakan) return sum;
+  const month = simbokPoaEditingMonth;
 
-    const volume =
-      Number(component.jumlahOrang || 0) *
-      Number(component.jumlahLokasi || 0) *
-      Number(component.frekuensi || 0);
+  const totalBulanIni = simbokPoaDraftComponents.reduce(
+    (sum, component) => {
+      if (!component.digunakan) return sum;
 
-    const jumlah = volume * Number(component.hargaSatuan || 0);
+      return sum +
+        Number(component.jumlahOrang || 0) *
+        Number(component.jumlahLokasi || 0) *
+        Number(component.frekuensi || 0) *
+        Number(component.hargaSatuan || 0);
+    },
+    0
+  );
 
-    return sum + jumlah;
-  }, 0);
+  const totalBulanLain = SIMBOK_RPD_MONTHS.reduce(
+    (sum, monthName, index) => {
+      const monthNumber = index + 1;
+      if (monthNumber === month) return sum;
 
+      const poa = simbokGetPoa(master, monthNumber);
+      return sum + Number(poa?.totalRencana || 0);
+    },
+    0
+  );
+
+  const totalTahunan = totalBulanLain + totalBulanIni;
   const pagu = Number(master.totalPagu || 0);
-  const remaining = pagu - total;
+  const remaining = pagu - totalTahunan;
 
-  document.getElementById("simbokPoaModalTotal").textContent =
-    simbokCurrency(total);
+  const totalElement = document.getElementById("simbokPoaModalTotal");
+  const remainingElement = document.getElementById("simbokPoaModalRemaining");
 
-  document.getElementById("simbokPoaModalRemaining").textContent =
-    `Sisa pagu: ${simbokCurrency(remaining)}`;
-
-  const remainingElement =
-    document.getElementById("simbokPoaModalRemaining");
+  if (totalElement) {
+    totalElement.textContent = simbokCurrency(totalBulanIni);
+  }
 
   if (remainingElement) {
+    remainingElement.textContent =
+      `Sisa pagu tahunan: ${simbokCurrency(remaining)}`;
+
     remainingElement.classList.toggle("is-negative", remaining < 0);
   }
 
   simbokPoaDraftComponents.forEach((component, index) => {
-    const element = document.querySelector(
-      `[data-poa-total="${index}"]`
-    );
-
-    if (!element) return;
-
     const jumlah = component.digunakan
       ? Number(component.jumlahOrang || 0) *
         Number(component.jumlahLokasi || 0) *
@@ -6011,11 +6740,44 @@ function simbokUpdatePoaModalTotal() {
         Number(component.hargaSatuan || 0)
       : 0;
 
-    element.textContent = simbokCurrency(jumlah);
+    const totalElement = document.querySelector(
+      `[data-poa-total="${index}"]`
+    );
+
+    if (totalElement) {
+      totalElement.textContent = simbokCurrency(jumlah);
+    }
+
+    const volume =
+      Number(component.jumlahOrang || 0) *
+      Number(component.jumlahLokasi || 0) *
+      Number(component.frekuensi || 0);
+
+    const volumeTotal = document.querySelector(
+      `[data-poa-volume-total="${index}"]`
+    );
+
+    if (volumeTotal) {
+      volumeTotal.textContent =
+        new Intl.NumberFormat("id-ID").format(volume);
+    }
+
+    const volumeText = document.querySelector(
+      `[data-poa-volume-text="${index}"]`
+    );
+
+    if (volumeText) {
+      volumeText.textContent =
+        `${Number(component.jumlahOrang || 0)} ${component.satuanOrang || "Orang"} × ` +
+        `${Number(component.jumlahLokasi || 0)} ${component.satuanLokasi || "Lokasi"} × ` +
+        `${Number(component.frekuensi || 0)} ${component.satuanFrekuensi || "Kali"}`;
+    }
   });
 }
 
-/* Mengubah draft ketika input komponen diedit. */
+
+
+/* Mengubah draft ketika input komponen POA diedit. */
 function simbokHandlePoaComponentChange(event) {
   const input = event.target.closest("[data-poa-field]");
   if (!input) return;
@@ -6030,6 +6792,7 @@ function simbokHandlePoaComponentChange(event) {
 
   if (!component) return;
 
+  // Checkbox penggunaan komponen RPD.
   if (field === "digunakan") {
     component.digunakan = input.checked;
     simbokRenderPoaComponents();
@@ -6037,13 +6800,87 @@ function simbokHandlePoaComponentChange(event) {
     return;
   }
 
-  if (!["jumlahLokasi", "frekuensi", "hargaSatuan"].includes(field)) {
+  // Pilihan rekening untuk komponen manual.
+  if (field === "rekening" && component.manual) {
+    const selected = String(input.value || "");
+    const separator = selected.indexOf("||");
+
+    if (separator < 0) return;
+
+    const kode = selected.slice(0, separator);
+    const jenis = selected.slice(separator + 2);
+
+    const rekening = SIMBOK_REF.rekeningBelanja.find(item =>
+      String(item["KODE REKENING BELANJA"] || "") === kode &&
+      String(item["JENIS BELANJA"] || "") === jenis
+    );
+
+    if (!rekening) return;
+
+    component.kodeRekeningBelanja =
+      rekening["KODE REKENING BELANJA"] || "";
+
+    component.namaRekeningBelanja =
+      rekening["NAMA REKENING BELANJA"] || "";
+
+    component.jenisBelanja =
+      rekening["JENIS BELANJA"] || "";
+
+    simbokRenderPoaComponents();
     return;
   }
 
-  component[field] = Math.max(0, Number(input.value || 0));
+  // Input angka.
+  const numericFields = [
+    "jumlahOrang",
+    "jumlahLokasi",
+    "frekuensi",
+    "hargaSatuan"
+  ];
 
-  simbokUpdatePoaModalTotal();
+  if (numericFields.includes(field)) {
+    if (!component.manual && field === "jumlahOrang") return;
+
+    component[field] = Math.max(0, Number(input.value || 0));
+    simbokUpdatePoaModalTotal();
+    return;
+  }
+
+  // Input satuan hanya untuk komponen manual.
+  const textFields = [
+    "satuanOrang",
+    "satuanLokasi",
+    "satuanFrekuensi",
+    "satuanHarga"
+  ];
+
+  if (component.manual && textFields.includes(field)) {
+    component[field] = input.value.trim();
+  }
+}
+
+
+
+/* Menghitung total POA komponen pada bulan lain dalam tahun yang sama. */
+function simbokGetPoaComponentYearTotal(master, componentKey, excludeMonth = 0) {
+  return SIMBOK_RPD_MONTHS.reduce((total, namaBulan, index) => {
+    const month = index + 1;
+
+    if (month === Number(excludeMonth)) return total;
+
+    const poa = simbokGetPoa(master, month);
+
+    const component = (poa?.rencanaAktual || []).find(
+      item => String(item.key) === String(componentKey)
+    );
+
+    // Komponen yang tidak digunakan tidak dihitung.
+    if (!component || component.digunakan !== true) return total;
+
+    const jumlah = Number(component.jumlah || 0);
+
+    return total + (Number.isFinite(jumlah) && jumlah > 0 ? jumlah : 0);
+  }, 0);
 }
 
 
@@ -6051,6 +6888,7 @@ function simbokHandlePoaComponentChange(event) {
 /* ======================================================
    SIMBOK — POA: SIMPAN KE FIRESTORE
 ====================================================== */
+
 
 async function simbokSavePoa(event) {
   event.preventDefault();
@@ -6083,6 +6921,62 @@ async function simbokSavePoa(event) {
     return;
   }
 
+  // Validasi rekening untuk komponen manual yang digunakan.
+  const rekeningManualTidakValid = simbokPoaDraftComponents.some(item => {
+    if (!item.digunakan || item.manual !== true) return false;
+
+    const kode = String(item.kodeRekeningBelanja || "").trim();
+    const nama = String(item.namaRekeningBelanja || "").trim();
+    const jenis = String(item.jenisBelanja || "").trim();
+
+    if (!kode || !nama || !jenis) return true;
+
+    return !SIMBOK_REF.rekeningBelanja.some(rekening =>
+      String(rekening["KODE REKENING BELANJA"] || "").trim() === kode &&
+      String(rekening["NAMA REKENING BELANJA"] || "").trim() === nama &&
+      String(rekening["JENIS BELANJA"] || "").trim() === jenis &&
+      String(rekening.STATUS || "").trim().toUpperCase() === "AKTIF"
+    );
+  });
+
+  if (rekeningManualTidakValid) {
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Rekening Belanja Belum Valid",
+      message:
+        "Pilih rekening belanja yang masih aktif pada setiap komponen manual yang digunakan."
+    });
+    return;
+  }
+
+  // Validasi angka perhitungan setiap komponen yang digunakan.
+  const angkaTidakValid = simbokPoaDraftComponents.some(item => {
+    if (!item.digunakan) return false;
+
+    return [
+      item.jumlahOrang,
+      item.jumlahLokasi,
+      item.frekuensi,
+      item.hargaSatuan
+    ].some(value =>
+      value === "" ||
+      value === null ||
+      value === undefined ||
+      !Number.isFinite(Number(value)) ||
+      Number(value) < 0
+    );
+  });
+
+  if (angkaTidakValid) {
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Nilai Perhitungan Tidak Valid",
+      message:
+        "Pastikan jumlah orang, jumlah lokasi, frekuensi, dan harga satuan berisi angka nol atau lebih."
+    });
+    return;
+  }
+
   const totalRencana = simbokPoaDraftComponents.reduce((sum, item) => {
     if (!item.digunakan) return sum;
 
@@ -6095,22 +6989,97 @@ async function simbokSavePoa(event) {
 
   const totalPagu = Number(master.totalPagu || 0);
 
-  if (totalRencana > totalPagu) {
+  // Validasi total rencana akumulasi satu tahun terhadap pagu Detail Menu.
+  const totalRencanaBulanLain = SIMBOK_RPD_MONTHS.reduce(
+    (sum, monthName, index) => {
+      const monthNumber = index + 1;
+
+      if (monthNumber === month) return sum;
+
+      const poa = simbokGetPoa(master, monthNumber);
+
+      return sum + Number(poa?.totalRencana || 0);
+    },
+    0
+  );
+
+  const totalRencanaTahunan =
+    totalRencanaBulanLain + totalRencana;
+
+  if (totalRencanaTahunan > totalPagu) {
     await simbokShowFeedbackModal({
       type: "warning",
-      title: "Rencana Melebihi Pagu",
+      title: "Pagu Tahunan Detail Menu Terlampaui",
       message:
-        `Total rencana ${simbokCurrency(totalRencana)} ` +
-        `melebihi pagu ${simbokCurrency(totalPagu)}.`
+        `Total rencana tahunan ${simbokCurrency(totalRencanaTahunan)} ` +
+        `melebihi pagu Detail Menu ${simbokCurrency(totalPagu)}.\n\n` +
+        `Rencana bulan lain: ${simbokCurrency(totalRencanaBulanLain)}\n` +
+        `Rencana bulan ini: ${simbokCurrency(totalRencana)}`
     });
     return;
   }
 
-  const documentId = simbokGetPoaDocumentId(master, month);
+  // Validasi pagu setiap komponen untuk akumulasi satu tahun.
+  const komponenMelebihiPagu = [];
+
+  for (const item of simbokPoaDraftComponents) {
+    if (!item.digunakan) continue;
+
+    const komponenMaster = (master.komponenBelanja || []).find(
+      komponen => komponen.key === item.key
+    );
+
+    if (!komponenMaster) continue;
+
+    const paguKomponen = Number(komponenMaster.totalPagu || 0);
+
+    const rencanaBulanIni =
+      Number(item.jumlahOrang || 0) *
+      Number(item.jumlahLokasi || 0) *
+      Number(item.frekuensi || 0) *
+      Number(item.hargaSatuan || 0);
+
+    const rencanaBulanLain = simbokGetPoaComponentYearTotal(
+      master,
+      item.key,
+      month
+    );
+
+    const totalRencanaTahunan =
+      rencanaBulanLain + rencanaBulanIni;
+
+    if (totalRencanaTahunan > paguKomponen) {
+      komponenMelebihiPagu.push({
+        nama: komponenMaster.jenisBelanja || "Komponen",
+        pagu: paguKomponen,
+        rencana: totalRencanaTahunan
+      });
+    }
+  }
+
+  if (komponenMelebihiPagu.length) {
+    const detail = komponenMelebihiPagu.map(item =>
+      `${item.nama}: rencana ${simbokCurrency(item.rencana)}, ` +
+      `pagu ${simbokCurrency(item.pagu)}`
+    ).join("\n");
+
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Pagu Komponen Terlampaui",
+      message:
+        "Rencana POA tahunan melebihi pagu pada komponen berikut:\n\n" +
+        detail
+    });
+
+    return;
+  }
+
+  const documentId = simbokGetPoaDocumentId(master);
 
   if (!documentId) return;
 
-  const existing = simbokGetPoa(master, month);
+  const existing = simbokGetPoaDocument(master);
+  const monthName = SIMBOK_RPD_MONTHS[month - 1];
 
   const rencanaAktual = simbokPoaDraftComponents.map(item => {
     const jumlah = item.digunakan
@@ -6131,33 +7100,37 @@ async function simbokSavePoa(event) {
     };
   });
 
-  const payload = {
-    masterId: master.firestoreId,
-    kodeDetailMenu: master.kodeDetailMenu,
-    namaDetailMenu: master.namaDetailMenu || "",
-    namaMenu: master.namaMenu || "",
-    namaRincianMenu: master.namaRincianMenu || "",
-    namaPemegangProgram: master.namaPemegangProgram || "",
-
-    tahunAnggaran: Number(master.tahunAnggaran),
+  const monthPayload = {
     bulan: month,
-    namaBulan: SIMBOK_RPD_MONTHS[month - 1],
-
-    rpdId: simbokGetRPDDocumentId(master),
+    namaBulan: monthName,
     totalPagu,
     totalRencana,
 
-    // Snapshot komponen sumber untuk menjaga konteks data.
+    definisiOperasional: master.definisiOperasional || "",
+    namaPemegangProgram: master.namaPemegangProgram || "",
+    nipPemegangProgram: master.nipPemegangProgram || "",
+    statusKepegawaianPemegangProgram:
+      master.statusKepegawaianPemegangProgram ||
+      simbokGetStatusPemegangProgram(master) ||
+      "",
+    lokasiPelaksanaan: String(
+      document.getElementById("simbokPoaLokasiPelaksanaan")?.value || ""
+    ).trim(),
+    tenagaPelaksana: String(
+      document.getElementById("simbokPoaTenagaPelaksana")?.value || ""
+    ).trim(),
+
     komponenRPD: simbokPoaDraftComponents.map(item => ({
       key: item.key,
-      kodeRekeningBelanja: item.kodeRekeningBelanja,
-      namaRekeningBelanja: item.namaRekeningBelanja,
-      jenisBelanja: item.jenisBelanja,
+      kodeRekeningBelanja: item.kodeRekeningBelanja || "",
+      namaRekeningBelanja: item.namaRekeningBelanja || "",
+      jenisBelanja: item.jenisBelanja || "",
+      manual: item.manual === true,
       jumlahOrang: Number(item.jumlahOrang || 0),
-      satuanOrang: item.satuanOrang,
-      satuanLokasi: item.satuanLokasi,
-      satuanFrekuensi: item.satuanFrekuensi,
-      satuanHarga: item.satuanHarga
+      satuanOrang: item.satuanOrang || "Orang",
+      satuanLokasi: item.satuanLokasi || "Lokasi",
+      satuanFrekuensi: item.satuanFrekuensi || "Kali",
+      satuanHarga: item.satuanHarga || ""
     })),
 
     rencanaAktual,
@@ -6165,9 +7138,11 @@ async function simbokSavePoa(event) {
     updatedAt: serverTimestamp()
   };
 
-  if (!existing) {
-    payload.createdAt = serverTimestamp();
-  }
+  const documentRef = doc(
+    smartofficeFirestore,
+    SIMBOK_COLLECTION_POA,
+    documentId
+  );
 
   try {
     if (saveButton) {
@@ -6175,22 +7150,45 @@ async function simbokSavePoa(event) {
       saveButton.textContent = "Menyimpan...";
     }
 
-    await setDoc(
-      doc(
-        smartofficeFirestore,
-        SIMBOK_COLLECTION_POA,
-        documentId
-      ),
-      payload,
-      { merge: true }
-    );
+    const parentPayload = {
+      masterId: master.firestoreId,
+      kodeDetailMenu: master.kodeDetailMenu,
+      namaDetailMenu: master.namaDetailMenu || "",
+      namaMenu: master.namaMenu || "",
+      namaRincianMenu: master.namaRincianMenu || "",
+      namaPemegangProgram: master.namaPemegangProgram || "",
+      tahunAnggaran: Number(master.tahunAnggaran),
+      rpdId: simbokGetRPDDocumentId(master),
+      totalPagu,
+      updatedAt: serverTimestamp()
+    };
 
-    // Perbarui cache tanpa membaca ulang seluruh collection.
+    if (existing) {
+      // Update hanya bulan yang sedang disimpan.
+      await updateDoc(documentRef, {
+        ...parentPayload,
+        [`rencanaBulanan.${monthName}`]: monthPayload
+      });
+    } else {
+      // Dokumen kegiatan dibuat ketika POA pertama kali disimpan.
+      await setDoc(documentRef, {
+        ...parentPayload,
+        rencanaBulanan: {
+          [monthName]: monthPayload
+        },
+        createdAt: serverTimestamp()
+      });
+    }
+
+    // Perbarui cache dokumen induk.
     const updatedRecord = {
-      ...existing,
-      ...payload,
+      ...(existing || {}),
+      ...parentPayload,
       id: documentId,
-      totalRencana
+      rencanaBulanan: {
+        ...(existing?.rencanaBulanan || {}),
+        [monthName]: monthPayload
+      }
     };
 
     const existingIndex = simbokPoaData.findIndex(item =>
@@ -6213,8 +7211,7 @@ async function simbokSavePoa(event) {
       type: "success",
       title: "POA Berhasil Disimpan",
       message:
-        `Rencana ${SIMBOK_RPD_MONTHS[month - 1]} ` +
-        `berhasil disimpan ke Firestore.`
+        `Rencana ${monthName} berhasil disimpan ke Firestore.`
     });
 
   } catch (error) {
@@ -6234,6 +7231,7 @@ async function simbokSavePoa(event) {
     }
   }
 }
+
 
 
 /* ======================================================
@@ -6260,24 +7258,21 @@ function simbokGetPoaSelectedMonth() {
     : 0;
 }
 
-/* Menghitung total rencana 12 bulan untuk satu Master. */
+
+/* Menghitung total POA yang benar-benar tersimpan selama satu tahun. */
 function simbokGetPoaYearTotal(master) {
   if (!master) return 0;
 
-  return SIMBOK_RPD_MONTHS.reduce((total, monthName, index) => {
-    const month = index + 1;
-    const source = simbokGetPoaSource(master, month);
-    const data = source?.data;
+  const document = simbokGetPoaDocument(master);
+  const monthlyData = document?.rencanaBulanan || {};
 
-    if (!data) return total;
-
-    const amount = source.source === "poa"
-      ? Number(data.totalRencana || 0)
-      : Number(data.totalRPD || 0);
-
-    return total + amount;
+  return SIMBOK_RPD_MONTHS.reduce((total, monthName) => {
+    return total +
+      Number(monthlyData[monthName]?.totalRencana || 0);
   }, 0);
 }
+
+
 
 /* Mengisi pilihan Menu POA dari cache referensi. */
 function simbokPopulatePoaMenuFilter() {
@@ -6483,6 +7478,8 @@ function simbokRenderPoaDetailOptions() {
 /* Render daftar kegiatan Master dengan status POA per bulan. */
 async function simbokRenderPoaCards() {
   const wrap = document.getElementById("simbokPoaCardList");
+  const count = document.getElementById("simbokPoaCount");
+
   if (!wrap) return;
 
   wrap.innerHTML = `
@@ -6492,9 +7489,13 @@ async function simbokRenderPoaCards() {
   `;
 
   try {
-    // POA dimuat satu kali dan menggunakan cache.
-    if (!simbokPoaLoaded) {
-      await simbokLoadPoa();
+    // Pastikan cache RPD benar-benar tersedia.
+    if (
+      !simbokRPDLoaded ||
+      !Array.isArray(simbokRPDData) ||
+      simbokRPDData.length === 0
+    ) {
+      await simbokLoadRPD();
     }
 
     const year = Number(
@@ -6504,6 +7505,14 @@ async function simbokRenderPoaCards() {
     const month = Number(
       document.getElementById("simbokPoaMonthFilter")?.value || 0
     );
+
+    // Daftar kartu hanya tampil jika bulan tertentu dipilih.
+    wrap.style.display = month ? "" : "none";
+
+    // Jumlah kegiatan mengikuti visibilitas daftar kartu.
+    if (count) {
+      count.style.display = month ? "" : "none";
+    }
 
     const menu = String(
       document.getElementById("simbokPoaMenuFilter")?.value || ""
@@ -6615,17 +7624,54 @@ async function simbokRenderPoaCards() {
         totalPoa,
         completedMonths
       };
-    });
+    });    
+    
+    // =====================================================
+    // RINGKASAN ANGGARAN POA
+    // Menggunakan pola perhitungan yang sama dengan tab RPD.
+    // =====================================================
 
-    // Ringkasan.
-    const totalPagu = cards.reduce(
-      (total, item) =>
-        total + Number(item.master.totalPagu || 0),
+    // Pastikan seluruh data RPD sudah dimuat.
+    if (!simbokRPDLoaded) {
+      await simbokLoadRPD();
+    }
+
+    // Master tahunan, tidak terpengaruh filter Menu,
+    // Rincian Menu, Detail Menu, maupun Bulan.
+    const yearMasters = simbokMasters.filter(master =>
+      Number(master.tahunAnggaran) === year
+    );
+
+    // Total Pagu seluruh Master.
+    const totalPagu = yearMasters.reduce(
+      (total, master) =>
+        total + Number(master.totalPagu || 0),
       0
     );
 
-    const totalRencana = cards.reduce(
-      (total, item) => total + item.totalPoa,
+    // Total RPD menggunakan fungsi ringkasan RPD yang sama.
+    const totalRPD = simbokGetRingkasanRPD(year, month);
+
+    // Total rencana POA.
+    // Semua Bulan = Januari sampai Desember.
+    // Bulan dipilih = hanya bulan tersebut.
+    const totalRencana = yearMasters.reduce(
+      (grandTotal, master) => {
+        if (month) {
+          const poa = simbokGetPoa(master, month);
+          return grandTotal + Number(poa?.totalRencana || 0);
+        }
+
+        return grandTotal + SIMBOK_RPD_MONTHS.reduce(
+          (monthlyTotal, namaBulan, index) => {
+            const poa = simbokGetPoa(master, index + 1);
+
+            return monthlyTotal +
+              Number(poa?.totalRencana || 0);
+          },
+          0
+        );
+      },
       0
     );
 
@@ -6635,8 +7681,41 @@ async function simbokRenderPoaCards() {
       ? (totalRencana / totalPagu) * 100
       : 0;
 
+    // Label dinamis mengikuti filter bulan.
+    const planLabel = document.getElementById(
+      "simbokMonthlySummaryPlanLabel"
+    );
+
+    if (planLabel) {
+      planLabel.textContent = month
+        ? `Total Rencana ${SIMBOK_RPD_MONTHS[month - 1]}`
+        : "Total Rencana Bulanan";
+    }
+
+    // Label dinamis Total RPD mengikuti filter bulan.
+    const rpdLabel = document.getElementById(
+      "simbokMonthlySummaryRPDLabel"
+    );
+
+    if (rpdLabel) {
+      rpdLabel.textContent = month
+        ? `Total RPD ${SIMBOK_RPD_MONTHS[month - 1]}`
+        : "Total RPD";
+    }
+
+    // Tahun anggaran.
+    const yearLabel = document.getElementById(
+      "simbokMonthlyOverviewYear"
+    );
+
+    if (yearLabel) {
+      yearLabel.textContent = `Tahun Anggaran: ${year}`;
+    }
+
+    // Tampilkan ringkasan.
     const summary = {
       simbokMonthlySummaryPagu: totalPagu,
+      simbokMonthlySummaryRPD: totalRPD,
       simbokMonthlySummaryPlan: totalRencana,
       simbokMonthlySummaryRemaining: sisaAnggaran,
       simbokMonthlySummaryPercent: persentase
@@ -6647,13 +7726,13 @@ async function simbokRenderPoaCards() {
       if (!element) return;
 
       element.textContent = id.endsWith("Percent")
-        ? `${value.toFixed(1)}%`
-        : formatRupiah(value);
+        ? `${value.toLocaleString("id-ID", {
+            maximumFractionDigits: 1
+          })}%`
+        : simbokCurrency(value);
     });
 
     // Jumlah kegiatan.
-    const count = document.getElementById("simbokPoaCount");
-
     if (count) {
       count.textContent = `${cards.length} kegiatan`;
     }
@@ -7664,6 +8743,21 @@ function simbokInitPlanning() {
     EVENT LISTENER MODAL POA
   ====================================================== */
 
+  // Buka modal Add POA.
+  simbokAddHandler(
+    document.getElementById("simbokPoaAddButton"),
+    "click",
+    () => {
+      console.log("TES: TOMBOL ADD POA DIKLIK");
+      simbokOpenPoaAddModal();
+    }
+  );
+
+  simbokBindPoaDetailPickerEvents();
+
+  // TAMBAHKAN BARIS INI
+  simbokBindPoaDetailPickerEvents();
+
   // Buka modal dari tombol pada card.
   simbokAddHandler(
     document.getElementById("simbokPoaCardList"),
@@ -7742,6 +8836,13 @@ function simbokInitPlanning() {
     simbokHandlePoaComponentChange
   );
 
+  // Tambah komponen POA secara manual.
+  simbokAddHandler(
+    document.getElementById("simbokPoaAddComponent"),
+    "click",
+    simbokAddManualPoaComponent
+  );
+
   simbokAddHandler(
     document.getElementById("simbokPoaComponentList"),
     "change",
@@ -7756,6 +8857,9 @@ function simbokInitPlanning() {
   );
 
   simbokRenderMasters();
+
+  // Render awal Rencana Bulanan, termasuk ringkasan RPD.
+  simbokRenderPoaCards();
 }
 
 /* Memuat halaman utama modul simBOK. */
