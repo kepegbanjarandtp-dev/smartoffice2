@@ -766,10 +766,13 @@
                       0 detail menu
                     </span>
                   </div>
+                  
+                <div class="simbok-poa-filters">
 
-                  <div class="simbok-poa-filters">
+                  <!-- BARIS PERTAMA: PENCARIAN DAN PERIODE -->
+                  <div class="simbok-poa-filter-row primary">
 
-                    <!-- PENCARIAN -->
+                    <!-- PENCARIAN UMUM -->
                     <label class="simbok-poa-search">
                       <span class="simbok-poa-filter-label">
                         Cari Detail Menu / Jenis Belanja / Pemegang Program
@@ -788,11 +791,9 @@
                       >
                     </label>
 
-                    <!-- FILTER BULAN -->
+                    <!-- PERIODE BULAN -->
                     <label class="simbok-poa-month-filter">
-                      <span class="simbok-poa-filter-label">
-                        Periode Bulan
-                      </span>
+                      <span class="simbok-poa-filter-label">Periode Bulan</span>
 
                       <select id="simbokPoaMonthFilter">
                         <option value="">Semua Bulan</option>
@@ -813,29 +814,12 @@
 
                     <!-- TAHUN ANGGARAN -->
                     <label class="simbok-poa-year-filter">
-                      <span class="simbok-poa-filter-label">
-                        Tahun Anggaran
-                      </span>
+                      <span class="simbok-poa-filter-label">Tahun Anggaran</span>
 
                       <select id="simbokPlanYearMonthly">
                         <option value="2027">2027</option>
                       </select>
                     </label>
-
-                    <!-- CETAK POA -->
-                    <button
-                      type="button"
-                      class="simbok-poa-print-button"
-                      id="simbokPoaPrintButton"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M6 9V3h12v6"/>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-                        <path d="M6 14h12v7H6z"/>
-                        <path d="M18 12h.01"/>
-                      </svg>
-                      Cetak POA
-                    </button>
 
                     <!-- REFRESH -->
                     <button
@@ -849,6 +833,121 @@
                     </button>
 
                   </div>
+
+                  <!-- BARIS KEDUA: FILTER MASTER DATA -->
+                  <div class="simbok-poa-filter-row secondary">
+
+                    <!-- FILTER MENU -->
+                    <label class="simbok-poa-menu-filter">
+                      <span class="simbok-poa-filter-label">Menu</span>
+
+                      <select id="simbokPoaMenuFilter">
+                        <option value="">Semua Menu</option>
+                      </select>
+                    </label>
+
+                    <!-- FILTER RINCIAN MENU -->
+                    <label class="simbok-poa-rincian-filter">
+                      <span class="simbok-poa-filter-label">Rincian Menu</span>
+
+                      <select id="simbokPoaRincianFilter" disabled>
+                        <option value="">Semua Rincian Menu</option>
+                      </select>
+                    </label>
+
+                    <!-- FILTER DETAIL MENU MULTISELECT -->
+                    <div class="simbok-poa-detail-filter">
+
+                      <span class="simbok-poa-filter-label">
+                        Detail Menu
+                      </span>
+
+                      <button
+                        type="button"
+                        class="simbok-poa-detail-trigger"
+                        id="simbokPoaDetailTrigger"
+                        aria-expanded="false"
+                        aria-controls="simbokPoaDetailDropdown"
+                      >
+                        <span id="simbokPoaDetailSelectedLabel">
+                          Semua Detail Menu
+                        </span>
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                      </button>
+
+                      <div
+                        class="simbok-poa-detail-dropdown"
+                        id="simbokPoaDetailDropdown"
+                        hidden
+                      >
+
+                        <!-- PENCARIAN DETAIL MENU -->
+                        <div class="simbok-poa-detail-search">
+                          <input
+                            type="search"
+                            id="simbokPoaDetailSearch"
+                            placeholder="Cari nama Detail Menu..."
+                            autocomplete="off"
+                          >
+                        </div>
+
+                        <!-- PILIH SEMUA -->
+                        <label class="simbok-poa-detail-select-all">
+                          <input
+                            type="checkbox"
+                            id="simbokPoaDetailSelectAll"
+                          >
+                          <span>Pilih semua Detail Menu</span>
+                        </label>
+
+                        <!-- DAFTAR CHECKBOX DIISI JAVASCRIPT -->
+                        <div
+                          class="simbok-poa-detail-options"
+                          id="simbokPoaDetailOptions"
+                        >
+                          <div class="simbok-poa-detail-empty">
+                            Pilih Menu terlebih dahulu.
+                          </div>
+                        </div>
+
+                        <div class="simbok-poa-detail-footer">
+                          <span id="simbokPoaDetailSelectedCount">
+                            0 dipilih
+                          </span>
+
+                          <button
+                            type="button"
+                            id="simbokPoaDetailClear"
+                          >
+                            Reset Pilihan
+                          </button>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <!-- CETAK POA -->
+                    <button
+                      type="button"
+                      class="simbok-poa-print-button"
+                      id="simbokPoaPrintButton"
+                      disabled
+                      title="Pilih bulan terlebih dahulu"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 9V3h12v6"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <path d="M6 14h12v7H6z"/>
+                        <path d="M18 12h.01"/>
+                      </svg>
+                      Cetak POA
+                    </button>
+
+                  </div>
+
                 </div>
 
               </section>
@@ -1527,6 +1626,91 @@
               </footer>
             </form>
           </section>
+
+          <!-- ======================================================
+              MODAL RENCANA BULANAN / POA
+          ====================================================== -->
+          <div class="simbok-modal-backdrop" id="simbokPoaModal" hidden>
+            <section class="simbok-poa-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="simbokPoaModalTitle">
+
+              <header class="simbok-poa-modal-header">
+                <div>
+                  <span class="simbok-plan-eyebrow">PLAN OF ACTION</span>
+                  <h3 id="simbokPoaModalTitle">Rencana Bulanan</h3>
+                  <p id="simbokPoaModalDescription">
+                    Sesuaikan rencana penggunaan dana bulan berjalan.
+                  </p>
+                </div>
+                <button type="button" class="simbok-modal-close"
+                  id="simbokClosePoaModal" aria-label="Tutup">×</button>
+              </header>
+
+              <form id="simbokPoaForm">
+                <div class="simbok-poa-modal-scroll">
+
+                  <section class="simbok-poa-identity">
+                    <div><span>Kode Detail Menu</span><strong id="simbokPoaKode"></strong></div>
+                    <div><span>Nama Detail Menu</span><strong id="simbokPoaNama"></strong></div>
+                    <div><span>Menu</span><strong id="simbokPoaMenu"></strong></div>
+                    <div><span>Rincian Menu</span><strong id="simbokPoaRincian"></strong></div>
+                    <div><span>Pemegang Program</span><strong id="simbokPoaPemegang"></strong></div>
+                    <div><span>Tahun Anggaran</span><strong id="simbokPoaTahun"></strong></div>
+                  </section>
+
+                  <section class="simbok-poa-period">
+                    <label>
+                      Bulan Rencana
+                      <select id="simbokPoaModalMonth" required>
+                        <option value="">Pilih bulan</option>
+                        <option value="1">Januari</option>
+                        <option value="2">Februari</option>
+                        <option value="3">Maret</option>
+                        <option value="4">April</option>
+                        <option value="5">Mei</option>
+                        <option value="6">Juni</option>
+                        <option value="7">Juli</option>
+                        <option value="8">Agustus</option>
+                        <option value="9">September</option>
+                        <option value="10">Oktober</option>
+                        <option value="11">November</option>
+                        <option value="12">Desember</option>
+                      </select>
+                    </label>
+                    <div class="simbok-poa-source" id="simbokPoaSource">
+                      Sumber data: RPD
+                    </div>
+                  </section>
+
+                  <section class="simbok-poa-component-section">
+                    <div class="simbok-poa-component-heading">
+                      <div>
+                        <h4>Rencana Aktual per Jenis Belanja</h4>
+                        <p>Periksa dan sesuaikan volume serta kebutuhan anggaran.</p>
+                      </div>
+                    </div>
+                    <div id="simbokPoaComponentList"></div>
+                  </section>
+                </div>
+
+                <footer class="simbok-poa-modal-footer">
+                  <div class="simbok-poa-total">
+                    <span>Total Rencana Bulanan</span>
+                    <strong id="simbokPoaModalTotal">Rp0</strong>
+                    <small id="simbokPoaModalRemaining">Sisa pagu: Rp0</small>
+                  </div>
+                  <div class="simbok-plan-actions">
+                    <button type="button" class="simbok-plan-button is-ghost"
+                      id="simbokCancelPoaModal">Batal</button>
+                    <button type="submit" class="simbok-plan-button is-primary"
+                      id="simbokSavePoa">Simpan Rencana</button>
+                  </div>
+                </footer>
+              </form>
+            </section>
+          </div>
 
           <!-- ======================================================
               MODAL PENGATURAN KUNCI BULAN RPD
