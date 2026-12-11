@@ -526,7 +526,8 @@ function simbokPopulateDetailMenuOptions() {
   simbokInitDetailMenuCustomSelect();
 }
 
-/* Menginisialisasi custom dropdown Detail Menu. */
+
+/* Menginisialisasi custom dropdown Detail Menu dengan pencarian. */
 function simbokInitDetailMenuCustomSelect() {
   const wrapper = document.getElementById("simbokDetailMenuCustom");
   const select = document.getElementById("simbokMasterDetailMenu");
@@ -537,10 +538,33 @@ function simbokInitDetailMenuCustomSelect() {
     ".simbok-custom-select-trigger"
   );
 
-  const triggerText = trigger.querySelector("span:first-child");
+  const triggerText = trigger?.querySelector("span:first-child");
 
   const optionsBox = wrapper.querySelector(
     ".simbok-custom-select-options"
+  );
+
+  if (!trigger || !triggerText || !optionsBox) return;
+
+  // Area pencarian dan daftar pilihan.
+  optionsBox.innerHTML = `
+    <div class="simbok-detail-search">
+      <input
+        type="search"
+        class="simbok-detail-search-input"
+        placeholder="Cari nama atau kode detail menu..."
+        autocomplete="off"
+      >
+    </div>
+    <div class="simbok-detail-option-list"></div>
+  `;
+
+  const searchInput = optionsBox.querySelector(
+    ".simbok-detail-search-input"
+  );
+
+  const optionList = optionsBox.querySelector(
+    ".simbok-detail-option-list"
   );
 
   // Memperbarui tampilan pilihan aktif.
@@ -552,7 +576,7 @@ function simbokInitDetailMenuCustomSelect() {
 
     trigger.classList.toggle("has-value", !!select.value);
 
-    optionsBox.querySelectorAll(".simbok-custom-option")
+    optionList.querySelectorAll(".simbok-custom-option")
       .forEach(option => {
         option.classList.toggle(
           "active",
@@ -561,8 +585,38 @@ function simbokInitDetailMenuCustomSelect() {
       });
   };
 
-  // Membuat daftar pilihan.
-  optionsBox.innerHTML = "";
+  // Memfilter daftar berdasarkan nama atau kode.
+  const filterOptions = () => {
+    const keyword = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    optionList.querySelectorAll(".simbok-custom-option")
+      .forEach(option => {
+        const match = option.dataset.search.includes(keyword);
+
+        option.hidden = !match;
+
+        if (match) visibleCount++;
+      });
+
+    let emptyMessage = optionList.querySelector(
+      ".simbok-detail-no-result"
+    );
+
+    if (visibleCount === 0) {
+      if (!emptyMessage) {
+        emptyMessage = document.createElement("div");
+        emptyMessage.className = "simbok-detail-no-result";
+        emptyMessage.textContent = "Detail menu tidak ditemukan.";
+        optionList.appendChild(emptyMessage);
+      }
+    } else {
+      emptyMessage?.remove();
+    }
+  };
+
+  // Membuat daftar pilihan dari select yang sudah ada.
+  optionList.innerHTML = "";
 
   Array.from(select.options).forEach(option => {
     const button = document.createElement("button");
@@ -571,6 +625,9 @@ function simbokInitDetailMenuCustomSelect() {
     button.className = "simbok-custom-option";
     button.textContent = option.textContent;
     button.dataset.value = option.value;
+    button.dataset.search = (
+      option.textContent + " " + option.value
+    ).toLowerCase();
 
     button.addEventListener("click", () => {
       select.value = option.value;
@@ -584,10 +641,16 @@ function simbokInitDetailMenuCustomSelect() {
 
       optionsBox.hidden = true;
       trigger.setAttribute("aria-expanded", "false");
+
+      searchInput.value = "";
+      filterOptions();
     });
 
-    optionsBox.appendChild(button);
+    optionList.appendChild(button);
   });
+
+  // Event pencarian.
+  searchInput.addEventListener("input", filterOptions);
 
   // Membuka dan menutup dropdown.
   trigger.onclick = () => {
@@ -599,13 +662,25 @@ function simbokInitDetailMenuCustomSelect() {
       "aria-expanded",
       String(!isOpen)
     );
+
+    if (!isOpen) {
+      searchInput.value = "";
+      filterOptions();
+
+      requestAnimationFrame(() => searchInput.focus());
+    }
   };
 
-  // Sinkronisasi jika nilai select berubah dari JavaScript.
-  select.addEventListener("change", updateDisplay);
+  // Sinkronisasi perubahan dari JavaScript.
+  if (select.dataset.customDisplayBound !== "true") {
+    select.addEventListener("change", updateDisplay);
+    select.dataset.customDisplayBound = "true";
+  }
 
+  filterOptions();
   updateDisplay();
 }
+
 
 /* Mengisi identitas otomatis berdasarkan Detail Menu terpilih. */
 function simbokUpdateDetailMenuSnapshot() {
@@ -4828,7 +4903,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         width="${Math.max(8, barStep - 14).toFixed(1)}"
         height="${Math.max(0, barHeight).toFixed(1)}"
         rx="3"
-        fill="#2563eb"
+        fill="#93C5FD"
       >
         <title>${escape(month)}: ${escape(simbokFormatPrintCurrency(value))}</title>
       </rect>
@@ -4944,7 +5019,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     return `
       <rect
         x="${x}"
-        y="${132 - height}"
+        y="${116 - height}"
         width="31"
         height="${height}"
         rx="3"
@@ -4955,7 +5030,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
       <text
         x="${x + 15.5}"
-        y="${132 - height - 7}"
+        y="${109 - height}"
         text-anchor="middle"
         font-size="8"
         font-weight="bold"
@@ -4964,7 +5039,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
       <text
         x="${x + 15.5}"
-        y="148"
+        y="134"
         text-anchor="middle"
       >
         ${["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][index]}
@@ -4975,18 +5050,19 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const volumeChart = `
     <svg
       class="chart-svg"
-      viewBox="0 0 700 158"
+      viewBox="0 0 700 140"
       role="img"
-      aria-label="Grafik volume kegiatan bulanan"
+      aria-label="Grafik volume kebutuhan petugas per bulan"
     >
-      <line x1="24" y1="132" x2="674" y2="132" stroke="#94a3b8"/>
+      <line
+        x1="24"
+        y1="116"
+        x2="674"
+        y2="116"
+        stroke="#94a3b8"
+      />
 
       ${volumeBars}
-
-      <text x="24" y="14" class="axis-label">
-        Akumulasi volume komponen per bulan
-      </text>
-
     </svg>
   `;
 
