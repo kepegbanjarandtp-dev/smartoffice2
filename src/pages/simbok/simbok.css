@@ -7221,26 +7221,98 @@ body.simbok-modal-open {
 /* HEADER */
 .simbok-poa-modal-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  padding: 20px 24px;
+  gap: 12px;
+  padding: 11px 20px;
+  min-height: 72px;
   border-bottom: 1px solid #e9eef5;
-  background: #fff;
+  flex-shrink: 0;
 }
 
 .simbok-poa-modal-header h3 {
-  margin: 5px 0;
-  color: #102653;
-  font-size: 22px;
-  font-weight: 850;
+  margin: 3px 0;
+  color: #172b4d;
+  font-size: 17px;
+  line-height: 1.3;
 }
 
 .simbok-poa-modal-header p {
   margin: 0;
   color: #718198;
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.simbok-poa-modal-header .simbok-plan-eyebrow {
+  font-size: 9px;
+}
+
+.simbok-poa-modal-header .simbok-modal-close {
+  flex-shrink: 0;
+}
+
+/* RINGKASAN DETAIL MENU - STICKY */
+.simbok-poa-master-summary {
+  position: sticky;
+  top: -16px;
+  z-index: 20;
+  flex-shrink: 0;
+  margin: -16px 0 15px;
+  padding: 12px 14px;
+  border: 1px solid #dce8f7;
+  border-radius: 0 0 11px 11px;
+  background: #f5f9ff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.simbok-poa-master-summary-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.simbok-poa-master-summary-title span {
+  color: #4774b5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+
+.simbok-poa-master-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e3ebf5;
+}
+
+.simbok-poa-master-summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.simbok-poa-master-summary-grid span {
+  color: #718198;
+  font-size: 10px;
+}
+
+.simbok-poa-master-summary-grid strong {
+  color: #203b60;
+  font-size: 13px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+#simbokPoaSummaryStatus.is-negative strong {
+  color: #c62828;
+}
+
+#simbokPoaSummaryStatus.is-positive strong {
+  color: #16834b;
 }
 
 /* AREA SCROLL */
@@ -8697,12 +8769,15 @@ body.simbok-modal-open {
 ====================================================== */
 
 
-/* Header komponen POA */
+/* ======================================================
+   HEADER KOMPONEN POA
+====================================================== */
 
 .simbok-poa-month-detail-heading {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
   margin-bottom: 16px;
   padding-bottom: 13px;
@@ -8716,6 +8791,8 @@ body.simbok-modal-open {
   gap: 9px;
   margin: 0;
   cursor: pointer;
+  flex: 1;
+  min-width: 0;
 }
 
 .simbok-poa-component-toggle input[type="checkbox"] {
@@ -8732,12 +8809,181 @@ body.simbok-modal-open {
   font-weight: 750;
 }
 
-
 .simbok-poa-account-code {
   color: #718198;
   font-size: 10px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+
+/* ======================================================
+   RINGKASAN ANGGARAN KOMPONEN POA
+====================================================== */
+
+.simbok-poa-budget-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: -5px 0 15px;
+  padding: 12px;
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+  background: #f7f9fc;
+}
+
+.simbok-poa-budget-summary > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.simbok-poa-budget-summary span {
+  color: #718198;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.simbok-poa-budget-summary strong {
+  color: #203b60;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.simbok-poa-budget-summary .is-safe strong {
+  color: #16834b;
+}
+
+.simbok-poa-budget-summary .is-over strong {
+  color: #c62828;
+}
+
+.simbok-poa-budget-summary .is-neutral strong {
+  color: #64748b;
+}
+
+
+/* ======================================================
+   BADGE SISA PAGU KOMPONEN
+====================================================== */
+
+.simbok-poa-budget-balance {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.simbok-poa-budget-balance.is-safe {
+  background: #e8f7ee;
+  color: #16834b;
+}
+
+.simbok-poa-budget-balance.is-over {
+  background: #feecec;
+  color: #c62828;
+}
+
+.simbok-poa-budget-balance.is-neutral {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+
+/* ======================================================
+   STATUS KOMPONEN MELEBIHI PAGU
+====================================================== */
+
+.simbok-poa-rpd-component.is-over-budget {
+  border-color: #ef9a9a;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.08);
+}
+
+
+/* ======================================================
+   PERINGATAN KELEBIHAN PAGU
+====================================================== */
+
+.simbok-poa-budget-alert {
+  margin-bottom: 13px;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #991b1b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.simbok-poa-budget-alert > strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.simbok-poa-budget-alert ul {
+  margin: 6px 0;
+  padding-left: 19px;
+}
+
+.simbok-poa-budget-alert li {
+  margin-bottom: 3px;
+}
+
+.simbok-poa-budget-alert > span {
+  display: block;
+  margin-top: 7px;
+  font-weight: 650;
+}
+
+
+/* ======================================================
+   TOMBOL SIMPAN POA
+====================================================== */
+
+#simbokSavePoa:disabled,
+#simbokSavePoa.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ======================================================
+   RESPONSIVE MOBILE
+====================================================== */
+
+@media (max-width: 640px) {
+  .simbok-poa-month-detail-heading {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .simbok-poa-budget-balance {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-budget-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 11px;
+  }
+
+  .simbok-poa-budget-summary > div:last-child {
+    grid-column: 1 / -1;
+    padding-top: 9px;
+    border-top: 1px solid #e5eaf1;
+  }
 }
 
 /* ======================================================
