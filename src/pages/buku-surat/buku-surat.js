@@ -7536,11 +7536,27 @@ function smartofficeRenderFormSuratKeluar(data = null){
                                     ▾
                                 </span>
                             </button>
-
+                            
                             <div
                                 id="smartofficeSuratKeluarKlasifikasiOptions"
                                 class="smartoffice-suratkeluar-custom-select-options"
-                            ></div>
+                            >
+                                <!-- PENCARIAN KODE / NAMA KLASIFIKASI -->
+                                <div class="smartoffice-klasifikasi-search">
+                                    <input
+                                        type="text"
+                                        id="smartofficeSuratKeluarKlasifikasiSearch"
+                                        placeholder="Cari kode atau klasifikasi..."
+                                        autocomplete="off"
+                                    >
+                                </div>
+
+                                <!-- DAFTAR HASIL KLASIFIKASI -->
+                                <div
+                                    id="smartofficeSuratKeluarKlasifikasiList"
+                                ></div>
+                            </div>
+
                         </div>
 
                         <input
@@ -8879,23 +8895,78 @@ function smartofficeRenderMasterSuratKeluar(){
             "smartofficeSuratKeluarKodeSurat"
         );
 
-    /* ==================================================
-       RENDER PILIHAN KLASIFIKASI
-    ================================================== */
-    if(
-        klasifikasiOptions &&
-        masterSurat &&
-        Array.isArray(masterSurat.klasifikasi)
-    ){
-        klasifikasiOptions.innerHTML = "";
+    // Elemen pencarian dan daftar klasifikasi
+    const klasifikasiSearch =
+        document.getElementById(
+            "smartofficeSuratKeluarKlasifikasiSearch"
+        );
 
-        masterSurat.klasifikasi.forEach(item => {
+    const klasifikasiList =
+        document.getElementById(
+            "smartofficeSuratKeluarKlasifikasiList"
+        );
+    
+    /* ==================================================
+    RENDER PILIHAN KLASIFIKASI
+    DENGAN PENCARIAN KODE DAN NAMA
+    ================================================== */
+    function renderPilihanKlasifikasi(keyword = ""){
+
+        if(!klasifikasiList){
+            return;
+        }
+
+        const search =
+            String(keyword || "")
+                .trim()
+                .toLowerCase();
+
+        const daftar =
+            Array.isArray(masterSurat?.klasifikasi)
+                ? masterSurat.klasifikasi
+                : [];
+
+        // Filter berdasarkan kode atau nama klasifikasi
+        const filtered =
+            daftar.filter(item => {
+
+                const kode =
+                    String(item.kode || "")
+                        .toLowerCase();
+
+                const nama =
+                    String(item.klasifikasi || "")
+                        .toLowerCase();
+
+                return (
+                    kode.includes(search) ||
+                    nama.includes(search)
+                );
+            });
+
+        klasifikasiList.innerHTML = "";
+
+        // Tampilkan pesan jika hasil tidak ditemukan
+        if(!filtered.length){
+
+            klasifikasiList.innerHTML = `
+                <div class="smartoffice-suratkeluar-custom-select-option">
+                    Klasifikasi tidak ditemukan
+                </div>
+            `;
+
+            return;
+        }
+
+        filtered.forEach(item => {
+
             const option =
                 document.createElement("div");
 
             option.className =
                 "smartoffice-suratkeluar-custom-select-option";
 
+            // Nama klasifikasi sudah mengandung kode di depannya
             option.textContent =
                 item.klasifikasi || "";
 
@@ -8905,9 +8976,15 @@ function smartofficeRenderMasterSuratKeluar(){
             option.dataset.kode =
                 item.kode || "";
 
-            /* ==================================================
-               KETIKA KLASIFIKASI DIPILIH
-            ================================================== */
+            // Tandai klasifikasi yang sedang dipilih
+            if(
+                klasifikasiHidden?.value ===
+                item.klasifikasi
+            ){
+                option.classList.add("active");
+            }
+
+            // Proses ketika klasifikasi dipilih
             option.onclick = function(){
 
                 const value =
@@ -8916,50 +8993,58 @@ function smartofficeRenderMasterSuratKeluar(){
                 const kode =
                     this.dataset.kode || "";
 
-                /* SIMPAN KLASIFIKASI */
+                // Simpan klasifikasi
                 if(klasifikasiHidden){
-                    klasifikasiHidden.value =
-                        value;
+                    klasifikasiHidden.value = value;
                 }
 
-                /* TAMPILKAN KLASIFIKASI */
+                // Tampilkan nama klasifikasi
                 if(klasifikasiText){
                     klasifikasiText.textContent =
-                        value ||
-                        "-- Pilih Klasifikasi --";
+                        value || "-- Pilih Klasifikasi --";
                 }
 
-                /* OTOMATIS ISI KODE SURAT */
+                // Kode surat tetap terisi otomatis
                 if(kodeField){
-                    kodeField.value =
-                        kode;
+                    kodeField.value = kode;
                 }
 
-                /* TUTUP DROPDOWN */
-                klasifikasiOptions.classList.remove(
-                    "show"
-                );
+                // Tutup dropdown
+                klasifikasiOptions.classList.remove("show");
 
-                /* HAPUS ACTIVE */
-                klasifikasiOptions
+                // Tandai pilihan aktif
+                klasifikasiList
                     .querySelectorAll(".active")
                     .forEach(el => {
-                        el.classList.remove(
-                            "active"
-                        );
+                        el.classList.remove("active");
                     });
 
-                /* ACTIVE PILIHAN */
-                this.classList.add(
-                    "active"
-                );
+                this.classList.add("active");
             };
 
-            klasifikasiOptions.appendChild(
-                option
-            );
+            klasifikasiList.appendChild(option);
         });
     }
+
+    // Render awal seluruh klasifikasi
+    renderPilihanKlasifikasi();
+
+    // Event pencarian
+    if(klasifikasiSearch){
+
+        klasifikasiSearch.oninput = function(){
+
+            renderPilihanKlasifikasi(
+                this.value
+            );
+        };
+
+        // Mencegah klik pada input menutup dropdown
+        klasifikasiSearch.onclick = function(event){
+            event.stopPropagation();
+        };
+    }
+
 
     /* ==================================================
        BUKA / TUTUP DROPDOWN
@@ -8972,9 +9057,21 @@ function smartofficeRenderMasterSuratKeluar(){
                 if(!klasifikasiOptions){
                     return;
                 }
-                klasifikasiOptions.classList.toggle(
-                    "show"
-                );
+                // Buka / tutup dropdown klasifikasi
+                const isOpen =
+                    klasifikasiOptions.classList.toggle("show");
+
+                // Saat dibuka, tampilkan kembali seluruh daftar
+                if(isOpen){
+
+                    if(klasifikasiSearch){
+                        klasifikasiSearch.value = "";
+                    }
+
+                    renderPilihanKlasifikasi();
+
+                    klasifikasiSearch?.focus();
+                }
             };
     }
 

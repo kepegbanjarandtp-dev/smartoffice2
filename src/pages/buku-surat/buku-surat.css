@@ -4698,6 +4698,41 @@
 }
 
 /* ======================================================
+   SEARCH KLASIFIKASI SURAT — STICKY
+   Search tetap terlihat saat daftar digulir
+====================================================== */
+
+.smartoffice-klasifikasi-search {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 6px 8px;
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf4;
+}
+
+/* Input pencarian */
+.smartoffice-klasifikasi-search input {
+    width: 100%;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+/* Fokus pencarian */
+.smartoffice-klasifikasi-search input:focus {
+    border-color: #5b8fe0;
+    box-shadow: 0 0 0 2px rgba(47, 111, 211, 0.08);
+}
+
+
+/* ======================================================
    UPLOAD FILE SURAT KELUAR
 ====================================================== */
 .smartoffice-suratkeluar-upload-box{
@@ -5078,6 +5113,28 @@
     .smartoffice-suratkeluar-custom-select-option {
         padding: 8px 10px;
         font-size: 10px;
+    }
+
+    .smartoffice-klasifikasi-search {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 7px 8px;
+        background: #ffffff;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .smartoffice-klasifikasi-search input {
+        width: 100%;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .smartoffice-klasifikasi-search input:focus {
+        border-color: #5b8fe0;
+        box-shadow: 0 0 0 2px rgba(47, 111, 211, 0.08);
     }
 
     /* ==================================================
