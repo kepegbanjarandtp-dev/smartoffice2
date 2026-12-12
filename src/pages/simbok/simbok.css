@@ -5762,16 +5762,21 @@ body.simbok-modal-open {
 
 
 
+
 /* ======================================================
-   FIX FINAL — MODAL KUNCI BULAN RPD
+   FIX FINAL — MODAL KUNCI BULAN RPD & POA
+   Satu desain untuk dua modal yang berbeda.
+   Fungsi JavaScript dan ID masing-masing tetap terpisah.
 ====================================================== */
 
-#simbokRpdLockModal {
+/* BACKDROP / LAPISAN MODAL */
+
+:is(#simbokRpdLockModal, #simbokPoaLockModal) {
   position: fixed !important;
   inset: 0 !important;
   z-index: 20000 !important;
 
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: center;
 
@@ -5789,14 +5794,18 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
-#simbokRpdLockModal[hidden] {
+/* Pastikan modal yang hidden benar-benar tidak tampil. */
+:is(#simbokRpdLockModal, #simbokPoaLockModal)[hidden] {
   display: none !important;
 }
 
 
-/* KOTAK MODAL */
+/* ======================================================
+   KOTAK MODAL
+====================================================== */
 
-#simbokRpdLockModal .simbok-rpd-lock-dialog {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-dialog {
   position: relative;
 
   width: 100% !important;
@@ -5820,9 +5829,12 @@ body.simbok-modal-open {
 }
 
 
-/* HEADER */
+/* ======================================================
+   HEADER
+====================================================== */
 
-#simbokRpdLockModal .simbok-rpd-lock-header {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-header {
   display: flex !important;
   align-items: center;
   gap: 13px;
@@ -5832,7 +5844,8 @@ body.simbok-modal-open {
   background: #ffffff;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-icon {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-icon {
   width: 44px !important;
   height: 44px !important;
   min-width: 44px !important;
@@ -5846,7 +5859,8 @@ body.simbok-modal-open {
   color: #2563eb;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-icon svg {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-icon svg {
   display: block !important;
   width: 21px !important;
   height: 21px !important;
@@ -5858,20 +5872,23 @@ body.simbok-modal-open {
   stroke-width: 1.8;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-header h3 {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-header h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
   color: #24364f;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-header p {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-header p {
   margin: 4px 0 0;
   font-size: 11px;
   color: #8490a1;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-close {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-close {
   margin-left: auto;
   width: 34px;
   height: 34px;
@@ -5889,7 +5906,8 @@ body.simbok-modal-open {
   cursor: pointer;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-close span {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-close span {
   display: block;
   font-family: Arial, sans-serif;
   font-size: 19px;
@@ -5899,15 +5917,19 @@ body.simbok-modal-open {
 }
 
 
-/* ISI MODAL */
+/* ======================================================
+   ISI MODAL
+====================================================== */
 
-#simbokRpdLockModal .simbok-rpd-lock-content {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-content {
   padding: 20px 22px !important;
   overflow-y: auto;
   background: #ffffff;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-label {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-label {
   display: block;
   margin-bottom: 7px;
   font-size: 12px;
@@ -5915,7 +5937,9 @@ body.simbok-modal-open {
   color: #334155;
 }
 
-#simbokRpdLockModal #simbokRpdLockAction {
+/* Dropdown tindakan untuk RPD dan POA. */
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+:is(#simbokRpdLockAction, #simbokPoaLockAction) {
   display: block;
   width: 100%;
   min-height: 42px;
@@ -5931,9 +5955,12 @@ body.simbok-modal-open {
 }
 
 
-/* PILIHAN BULAN */
+/* ======================================================
+   HEADER PILIHAN BULAN
+====================================================== */
 
-#simbokRpdLockModal .simbok-rpd-lock-selection-header {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-selection-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -5941,20 +5968,24 @@ body.simbok-modal-open {
   margin: 22px 0 12px;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-selection-header strong {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-selection-header strong {
   display: block;
   font-size: 13px;
   color: #24364f;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-selection-header small {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-selection-header small {
   display: block;
   margin-top: 4px;
   color: #8490a1;
   font-size: 10px;
 }
 
-#simbokRpdLockModal #simbokRpdLockSelectAll {
+/* Tombol Pilih Semua untuk RPD dan POA. */
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+:is(#simbokRpdLockSelectAll, #simbokPoaLockSelectAll) {
   padding: 8px 12px;
   border: 1px solid #bfdbfe;
   border-radius: 8px;
@@ -5965,13 +5996,20 @@ body.simbok-modal-open {
   cursor: pointer;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month-grid {
+
+/* ======================================================
+   GRID PILIHAN BULAN
+====================================================== */
+
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month {
   display: flex !important;
   align-items: center;
   gap: 9px;
@@ -5986,19 +6024,22 @@ body.simbok-modal-open {
   cursor: pointer;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month:has(input:checked) {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month:has(input:checked) {
   border-color: #60a5fa;
   background: #eff6ff;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month input {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month input {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
   accent-color: #2563eb;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month-number {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month-number {
   width: 27px;
   height: 27px;
   flex: 0 0 27px;
@@ -6013,7 +6054,8 @@ body.simbok-modal-open {
   font-weight: 800;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month-name {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month-name {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -6021,53 +6063,68 @@ body.simbok-modal-open {
   gap: 3px;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month-name strong {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month-name strong {
   font-size: 11px;
   color: #334155;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-month-name small {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-month-name small {
   font-size: 9px;
   color: #8490a1;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-status {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-status {
   font-size: 9px;
   font-weight: 750;
   white-space: nowrap;
 }
 
-#simbokRpdLockModal .is-locked {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.is-locked {
   color: #dc2626;
 }
 
-#simbokRpdLockModal .is-open {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.is-open {
   color: #059669;
 }
 
-#simbokRpdLockModal .is-disabled {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.is-disabled {
   opacity: .5;
   cursor: not-allowed;
 }
 
 
-/* INFORMASI */
+/* ======================================================
+   INFORMASI
+====================================================== */
 
-#simbokRpdLockModal .simbok-rpd-lock-info {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-info {
   margin-top: 16px;
   padding: 12px;
+
   border: 1px solid #bfdbfe;
   border-radius: 9px;
+
   background: #eff6ff;
   color: #1d4ed8;
+
   font-size: 11px;
   line-height: 1.6;
 }
 
 
-/* FOOTER */
+/* ======================================================
+   FOOTER
+====================================================== */
 
-#simbokRpdLockModal .simbok-rpd-lock-footer {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-footer {
   display: flex !important;
   justify-content: flex-end;
   gap: 9px;
@@ -6077,68 +6134,85 @@ body.simbok-modal-open {
   background: #ffffff;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-footer button {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-footer button {
   min-height: 39px;
   padding: 0 16px;
   border-radius: 9px;
+
   font: inherit;
   font-size: 11px;
   font-weight: 750;
+
   cursor: pointer;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-cancel {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-cancel {
   border: 1px solid #dce4ef;
   background: #ffffff;
   color: #475569;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-confirm {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-confirm {
   border: 1px solid #2563eb;
   background: #2563eb;
   color: #ffffff;
 }
 
-#simbokRpdLockModal .simbok-rpd-lock-confirm:disabled {
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-confirm:disabled {
   opacity: .45;
   cursor: not-allowed;
 }
 
 
-/* MOBILE */
+/* ======================================================
+   RESPONSIVE MOBILE
+====================================================== */
 
 @media (max-width: 600px) {
-  #simbokRpdLockModal {
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal) {
     padding: 12px !important;
   }
 
-  #simbokRpdLockModal .simbok-rpd-lock-dialog {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-dialog {
     max-height: 92dvh !important;
     border-radius: 14px;
   }
 
-  #simbokRpdLockModal .simbok-rpd-lock-header,
-  #simbokRpdLockModal .simbok-rpd-lock-content {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-header,
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-content {
     padding: 15px !important;
   }
 
-  #simbokRpdLockModal .simbok-rpd-lock-month-grid {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month-grid {
     gap: 7px;
   }
 
-  #simbokRpdLockModal .simbok-rpd-lock-month {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month {
     gap: 6px;
     padding: 8px;
   }
 
-  #simbokRpdLockModal .simbok-rpd-lock-status {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-status {
     display: none;
   }
 
-  #simbokRpdLockModal .simbok-rpd-lock-footer {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-footer {
     padding: 12px 15px;
   }
 }
+
 
 
 
@@ -6532,6 +6606,60 @@ body.simbok-modal-open {
   white-space: nowrap;
 }
 
+
+/* ============================================================
+   SIMBOK POA — AKSI HEADER DAFTAR RENCANA BULANAN
+   ============================================================ */
+
+/* Menyatukan jumlah detail menu dan tombol kunci di sisi kanan */
+.simbok-poa-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Tombol pengaturan kunci bulan POA */
+.simbok-poa-lock-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d7e3f5;
+  border-radius: 9px;
+  background: #f4f8ff;
+  color: #245db4;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease,
+    box-shadow 150ms ease, transform 150ms ease;
+}
+
+.simbok-poa-lock-button:hover {
+  border-color: #93b8f5;
+  background: #eaf2ff;
+  box-shadow: 0 3px 9px rgba(37, 99, 235, 0.10);
+}
+
+.simbok-poa-lock-button:active {
+  transform: translateY(1px);
+}
+
+.simbok-poa-lock-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.18);
+  outline-offset: 2px;
+}
+
+/* Pastikan atribut hidden tetap menyembunyikan tombol */
+.simbok-poa-lock-button[hidden] {
+  display: none !important;
+}
 
 
 

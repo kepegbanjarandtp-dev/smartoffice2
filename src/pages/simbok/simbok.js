@@ -2808,10 +2808,25 @@ function simbokUpdateSummary() {
   const recapYear = Number(
     document.getElementById("simbokPlanYearRecap")?.value || 2027
   );
-
+  
+  // Mengambil seluruh master berdasarkan tahun anggaran.
   const masterList = simbokMasters.filter(master =>
     Number(master.tahunAnggaran) === masterYear
   );
+
+  // Mengambil pilihan filter menu pada Tab Master Detail Menu.
+  const selectedMasterMenu =
+    document.getElementById("simbokMasterMenuFilter")?.value || "";
+
+  // Jika menu dipilih, perhitungan Total Pagu hanya menggunakan
+  // Detail Menu yang termasuk dalam menu tersebut.
+  // Jika Semua Menu dipilih, seluruh master tetap dihitung.
+  const masterPaguList = selectedMasterMenu
+    ? masterList.filter(master =>
+        master.kodeMenu === selectedMasterMenu
+      )
+    : masterList;
+
   const monthlyList = simbokMasters.filter(master =>
     Number(master.tahunAnggaran) === monthlyYear
   );
@@ -2824,7 +2839,8 @@ function simbokUpdateSummary() {
     0
   );
 
-  const masterPagu = sumPagu(masterList);
+  // Total Pagu mengikuti filter menu, tanpa mengubah KPI lainnya.
+  const masterPagu = sumPagu(masterPaguList);
   const monthlyPagu = sumPagu(monthlyList);
   const recapPagu = sumPagu(recapList);
 
@@ -5758,6 +5774,301 @@ function simbokGetPoaDocumentId(master) {
 
   return `POA_${year}_${master.kodeDetailMenu}`;
 }
+  
+
+/* ======================================================
+   SIMBOK — STATUS KUNCI BULAN POA
+   Collection dan dokumen terpisah dari penguncian RPD.
+====================================================== */
+
+// Collection khusus status kunci bulan POA.
+const SIMBOK_COLLECTION_POA_LOCK = "simbok_poa_kunci_bulan";
+
+// Cache status penguncian POA.
+let simbokPoaLockRecords = [];
+let simbokPoaLockLoaded = false;
+let simbokPoaLockLoadPromise = null;
+
+
+/* Membentuk ID dokumen kunci berdasarkan tahun anggaran. */
+function simbokGetPoaLockDocumentId(year) {
+  const tahun = Number(year);
+
+  if (!Number.isInteger(tahun)) return "";
+
+  return `POA_LOCK_${tahun}`;
+}
+
+
+/* Memuat status penguncian bulan POA dari Firestore. */
+async function simbokLoadPoaLock(forceRefresh = false) {
+  if (simbokPoaLockLoaded && !forceRefresh) {
+    return simbokPoaLockRecords;
+  }
+
+  if (simbokPoaLockLoadPromise) {
+    return simbokPoaLockLoadPromise;
+  }
+
+  simbokPoaLockLoadPromise = (async () => {
+    try {
+      simbokPoaLockRecords = await simbokGetCollection(
+        SIMBOK_COLLECTION_POA_LOCK
+      );
+
+      simbokPoaLockLoaded = true;
+
+      return simbokPoaLockRecords;
+
+    } catch (error) {
+      simbokPoaLockLoaded = false;
+      throw error;
+
+    } finally {
+      simbokPoaLockLoadPromise = null;
+    }
+  })();
+
+  return simbokPoaLockLoadPromise;
+}
+
+
+/* Mengambil dokumen penguncian untuk tahun tertentu. */
+function simbokGetPoaLockRecord(year) {
+  const documentId = simbokGetPoaLockDocumentId(year);
+
+  if (!documentId) return null;
+
+  return simbokPoaLockRecords.find(item =>
+    item.id === documentId
+  ) || null;
+}
+
+
+/* Memeriksa apakah bulan POA sedang terkunci. */
+function simbokIsPoaMonthLocked(year, month) {
+  const monthNumber = Number(month);
+  const monthName = SIMBOK_RPD_MONTHS[monthNumber - 1];
+
+  if (!monthName) return false;
+
+  const record = simbokGetPoaLockRecord(year);
+
+  return record?.statusBulan?.[monthName]?.locked === true;
+}
+
+
+/* Menyimpan status kunci atau buka kunci bulan POA. */
+async function simbokSetPoaMonthLock(months, locked, year) {
+
+  // Pastikan hanya SUPERADMIN yang dapat mengelola penguncian.
+  if (!simbokIsSuperAdmin()) {
+    simbokShowFeedback(
+      "Hanya SUPERADMIN yang dapat mengelola kunci bulan POA.",
+      "warning"
+    );
+    return false;
+  }
+
+  const tahun = Number(year);
+
+  if (
+    !Number.isInteger(tahun) ||
+    !Array.isArray(months) ||
+    !months.length
+  ) {
+    return false;
+  }
+
+  try {
+    await simbokLoadPoaLock();
+
+    const documentId = simbokGetPoaLockDocumentId(tahun);
+    const existing = simbokGetPoaLockRecord(tahun);
+    const session = simbokGetSessionUser();
+
+    // Identitas pengguna yang melakukan perubahan.
+    const actor = {
+      nip: String(session.nip || ""),
+      nama: String(session.nama || ""),
+      role: String(session.role || "")
+    };
+
+    // Pertahankan status bulan lain yang tidak diubah.
+    const statusBulan = {
+      ...(existing?.statusBulan || {})
+    };
+
+    // Perbarui bulan yang dipilih.
+    months.forEach(month => {
+      if (!SIMBOK_RPD_MONTHS.includes(month)) return;
+
+      statusBulan[month] = locked
+        ? {
+            locked: true,
+            lockedAt: new Date(),
+            lockedBy: actor
+          }
+        : {
+            locked: false,
+            unlockedAt: new Date(),
+            unlockedBy: actor
+          };
+    });
+
+    // Simpan ke collection khusus penguncian POA.
+    await setDoc(
+      doc(
+        smartofficeFirestore,
+        SIMBOK_COLLECTION_POA_LOCK,
+        documentId
+      ),
+      {
+        tahunAnggaran: tahun,
+        statusBulan,
+        updatedAt: serverTimestamp(),
+        updatedBy: actor
+      },
+      { merge: true }
+    );
+
+    // Perbarui cache lokal agar tampilan langsung mengikuti data terbaru.
+    const updatedRecord = {
+      id: documentId,
+      tahunAnggaran: tahun,
+      statusBulan
+    };
+
+    const index = simbokPoaLockRecords.findIndex(item =>
+      item.id === documentId
+    );
+
+    if (index >= 0) {
+      simbokPoaLockRecords[index] = updatedRecord;
+    } else {
+      simbokPoaLockRecords.push(updatedRecord);
+    }
+
+    simbokPoaLockLoaded = true;
+
+    return true;
+
+  } catch (error) {
+    console.error(
+      "Gagal menyimpan status kunci POA:",
+      error
+    );
+
+    simbokShowFeedback(
+      "Status kunci POA gagal disimpan. Periksa koneksi dan izin Firestore.",
+      "error"
+    );
+
+    return false;
+  }
+}
+
+
+/* ======================================================
+   SIMBOK — RENDER MODAL KUNCI BULAN POA
+====================================================== */
+
+/* Menampilkan 12 bulan beserta status pengunciannya. */
+function simbokRenderPoaLockChoices() {
+  const list = document.getElementById("simbokPoaLockMonthList");
+  const action = document.getElementById("simbokPoaLockAction");
+  const info = document.getElementById("simbokPoaLockInfo");
+
+  if (!list || !action) return;
+
+  const year = Number(
+    document.getElementById("simbokPoaLockModal")?.dataset.year || 0
+  );
+
+  const record = simbokGetPoaLockRecord(year);
+  const isLocking = action.value === "lock";
+
+  list.innerHTML = SIMBOK_RPD_MONTHS.map((month, index) => {
+
+    // Status bulan berdasarkan data Firestore.
+    const locked =
+      record?.statusBulan?.[month]?.locked === true;
+
+    // Bulan hanya dapat dipilih jika statusnya sesuai tindakan.
+    const available = isLocking ? !locked : locked;
+
+    return `
+      <label class="simbok-rpd-lock-month ${!available ? "is-disabled" : ""}">
+
+        <input
+          type="checkbox"
+          value="${simbokEscape(month)}"
+          data-poa-lock-month
+          ${available ? "" : "disabled"}
+        >
+
+        <span class="simbok-rpd-lock-month-number">
+          ${String(index + 1).padStart(2, "0")}
+        </span>
+
+        <span class="simbok-rpd-lock-month-name">
+          <strong>${simbokEscape(month)}</strong>
+          <small>${locked ? "Terkunci" : "Terbuka"}</small>
+        </span>
+
+        <span class="simbok-rpd-lock-status ${locked ? "is-locked" : "is-open"}">
+          ${locked ? "Terkunci" : "Terbuka"}
+        </span>
+
+      </label>
+    `;
+  }).join("");
+
+  if (info) {
+    info.textContent = isLocking
+      ? "Centang bulan yang akan dikunci. Data POA tetap tersimpan."
+      : "Centang bulan yang akan dibuka kembali agar dapat diedit.";
+  }
+
+  simbokUpdatePoaLockCount();
+}
+
+
+/* Memperbarui jumlah bulan yang dipilih. */
+function simbokUpdatePoaLockCount() {
+  const list = document.getElementById("simbokPoaLockMonthList");
+  const count = document.getElementById("simbokPoaLockCount");
+  const confirmButton = document.getElementById("simbokConfirmPoaLock");
+
+  if (!list) return;
+
+  const selected = list.querySelectorAll(
+    "[data-poa-lock-month]:checked"
+  ).length;
+
+  const available = list.querySelectorAll(
+    "[data-poa-lock-month]:not(:disabled)"
+  ).length;
+
+  if (count) {
+    count.textContent = `${selected} dari ${available} bulan dipilih`;
+  }
+
+  if (confirmButton) {
+    confirmButton.disabled = selected === 0;
+  }
+}
+
+
+/* Menutup modal pengaturan kunci bulan POA. */
+function simbokClosePoaLockModal() {
+  const modal = document.getElementById("simbokPoaLockModal");
+
+  if (modal) {
+    modal.hidden = true;
+  }
+}
+
 
 /* Memuat seluruh dokumen POA ke cache. */
 async function simbokLoadPoa(forceRefresh = false) {
@@ -5942,7 +6253,25 @@ async function simbokOpenPoaAddModal() {
     return;
   }
 
-  try {
+    try {
+    // Pastikan status kunci POA sudah dimuat dari Firestore.
+    if (!simbokPoaLockLoaded) {
+      await simbokLoadPoaLock();
+    }
+
+    // Bulan terkunci tidak boleh membuat POA baru.
+    if (simbokIsPoaMonthLocked(year, month)) {
+      await simbokShowFeedbackModal({
+        type: "warning",
+        title: "Bulan Rencana Terkunci",
+        message:
+          `Rencana Bulanan ${SIMBOK_RPD_MONTHS[month - 1]} ${year} ` +
+          "sudah dikunci. POA baru tidak dapat ditambahkan."
+      });
+
+      return;
+    }
+
     if (!simbokRPDLoaded) {
       await simbokLoadRPD();
     }
@@ -6526,22 +6855,66 @@ async function simbokLoadPoaModalMonth(month) {
     if (!simbokRPDLoaded) await simbokLoadRPD();
     if (!simbokPoaLoaded) await simbokLoadPoa();
 
+    
+    // Bentuk data POA untuk bulan yang sedang dipilih.
     const result = simbokBuildPoaDraft(master, month);
 
     simbokPoaCurrentSource = result.source;
     simbokPoaDraftComponents = result.components;
 
+    // Pastikan status kunci POA tersedia sebelum menentukan hak edit.
+    if (!simbokPoaLockLoaded) {
+      await simbokLoadPoaLock();
+    }
+
+    const year = Number(master.tahunAnggaran || 0);
+    const monthLocked = simbokIsPoaMonthLocked(year, month);
+
+    // Hak edit tetap mengikuti hak akses pengguna dan status kunci bulan.
+    const canManage = simbokCanManageRPD(master);
+    const readOnly = !canManage || monthLocked;
+
+    const modal = document.getElementById("simbokPoaModal");
+    const saveButton = document.getElementById("simbokSavePoa");
+    const addButton = document.getElementById("simbokPoaAddComponent");
+
+    if (modal) {
+      modal.dataset.mode = readOnly ? "view" : "edit";
+    }
+
+    if (saveButton) {
+      saveButton.hidden = readOnly;
+      saveButton.disabled = readOnly;
+    }
+
+    if (addButton) {
+      addButton.hidden = readOnly;
+      addButton.disabled = readOnly;
+    }
+
+    // Tampilkan informasi sumber data dan status kunci bulan.
     const sourceLabel = document.getElementById("simbokPoaSource");
 
     if (sourceLabel) {
-      sourceLabel.textContent =
-        result.source === "poa"
-          ? "Sumber data: POA tersimpan"
-          : result.source === "rpd"
-            ? "Sumber data: Baseline RPD bulan " +
-              SIMBOK_RPD_MONTHS[month - 1]
-            : "Sumber data: Belum ada RPD";
+      if (monthLocked && result.source === "poa") {
+        sourceLabel.textContent =
+          `Bulan ${SIMBOK_RPD_MONTHS[month - 1]} terkunci — ` +
+          "POA tersimpan hanya dapat dilihat.";
+      } else if (monthLocked) {
+        sourceLabel.textContent =
+          `Bulan ${SIMBOK_RPD_MONTHS[month - 1]} terkunci — ` +
+          "POA baru tidak dapat ditambahkan.";
+      } else {
+        sourceLabel.textContent =
+          result.source === "poa"
+            ? "Sumber data: POA tersimpan"
+            : result.source === "rpd"
+              ? "Sumber data: Baseline RPD bulan " +
+                SIMBOK_RPD_MONTHS[month - 1]
+              : "Sumber data: Belum ada RPD";
+      }
     }
+
 
     simbokRenderPoaComponents();
     simbokUpdatePoaModalTotal();
@@ -7508,7 +7881,6 @@ function simbokGetPoaComponentOverages(master, month) {
    SIMBOK — POA: SIMPAN KE FIRESTORE
 ====================================================== */
 
-
 async function simbokSavePoa(event) {
   event.preventDefault();
 
@@ -7528,6 +7900,39 @@ async function simbokSavePoa(event) {
       title: "Akses Ditolak",
       message: "Anda tidak memiliki akses untuk mengubah POA ini."
     });
+    return;
+  }
+
+  // Periksa ulang status kunci langsung sebelum menyimpan.
+  // Ini mencegah penyimpanan jika bulan dikunci setelah modal dibuka.
+  if (!simbokPoaLockLoaded) {
+    await simbokLoadPoaLock();
+  }
+
+  if (
+    simbokIsPoaMonthLocked(
+      Number(master.tahunAnggaran),
+      month
+    )
+  ) {
+    // Ubah modal menjadi read-only jika status bulan sudah terkunci.
+    if (modal) {
+      modal.dataset.mode = "view";
+    }
+
+    if (saveButton) {
+      saveButton.hidden = true;
+      saveButton.disabled = true;
+    }
+
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Bulan Rencana Terkunci",
+      message:
+        `POA bulan ${SIMBOK_RPD_MONTHS[month - 1]} sudah dikunci. ` +
+        "Perubahan tidak dapat disimpan."
+    });
+
     return;
   }
 
@@ -9159,6 +9564,170 @@ function simbokInitPlanning() {
   /* ======================================================
     EVENT LISTENER POA
   ====================================================== */
+  
+  /* ======================================================
+    EVENT LISTENER MODAL KUNCI BULAN POA
+    Seluruh event hanya dipasang saat modul Planning diinisialisasi.
+    Fitur ini khusus SUPERADMIN dan terpisah dari kunci RPD.
+  ====================================================== */
+
+  // Tombol untuk membuka modal pengaturan kunci bulan POA.
+  simbokAddHandler(
+    document.getElementById("simbokPoaOpenLockModal"),
+    "click",
+    async () => {
+    if (!simbokIsSuperAdmin()) {
+      simbokShowFeedback(
+        "Hanya SUPERADMIN yang dapat mengelola kunci bulan POA.",
+        "warning"
+      );
+      return;
+    }
+
+    const modal = document.getElementById("simbokPoaLockModal");
+    // Mengambil tahun dari filter Tahun Anggaran Rencana Bulanan.
+    const yearSelect = document.getElementById("simbokPlanYearMonthly");
+    const year = Number(yearSelect?.value || new Date().getFullYear());
+
+    if (!modal) return;
+
+    modal.dataset.year = String(year);
+    modal.hidden = false;
+
+    try {
+      await simbokLoadPoaLock(true);
+      simbokRenderPoaLockChoices();
+    } catch (error) {
+      console.error("Gagal memuat status kunci POA:", error);
+      simbokShowFeedback(
+        "Gagal memuat status kunci bulan POA.",
+        "error"
+      );
+    }
+  });
+
+  // Tombol tutup modal.
+  simbokAddHandler(
+    document.getElementById("simbokClosePoaLockModal"),
+    "click",
+    () => simbokClosePoaLockModal()
+  );
+
+  // Tombol batal.
+  simbokAddHandler(
+    document.getElementById("simbokCancelPoaLock"),
+    "click",
+    () => simbokClosePoaLockModal()
+  );
+
+  // Menutup modal ketika backdrop diklik.
+  simbokAddHandler(
+    document.getElementById("simbokPoaLockModal"),
+    "click",
+    (event) => {
+      if (event.target?.id === "simbokPoaLockModal") {
+        simbokClosePoaLockModal();
+      }
+    }
+  );
+
+  // Memperbarui daftar bulan ketika tindakan diubah.
+  simbokAddHandler(
+    document.getElementById("simbokPoaLockAction"),
+    "change",
+    () => simbokRenderPoaLockChoices()
+  );
+
+  // Memperbarui jumlah bulan yang dipilih.
+  simbokAddHandler(
+    document.getElementById("simbokPoaLockMonthList"),
+    "change",
+    () => simbokUpdatePoaLockCount()
+  );
+
+  // Memilih atau membatalkan semua bulan.
+  simbokAddHandler(
+    document.getElementById("simbokPoaLockSelectAll"),
+    "click",
+    () => {
+      const list = document.getElementById("simbokPoaLockMonthList");
+      if (!list) return;
+
+      const checkboxes = [
+        ...list.querySelectorAll("[data-poa-lock-month]:not(:disabled)")
+      ];
+
+      const allChecked =
+        checkboxes.length > 0 &&
+        checkboxes.every((checkbox) => checkbox.checked);
+
+      checkboxes.forEach((checkbox) => {
+        checkbox.checked = !allChecked;
+      });
+
+      simbokUpdatePoaLockCount();
+    }
+  );
+
+  // Menyimpan perubahan status kunci bulan POA.
+  simbokAddHandler(
+    document.getElementById("simbokConfirmPoaLock"),
+    "click",
+    async () => {
+      const modal = document.getElementById("simbokPoaLockModal");
+      const action = document.getElementById("simbokPoaLockAction");
+      const list = document.getElementById("simbokPoaLockMonthList");
+      const confirmButton = document.getElementById("simbokConfirmPoaLock");
+
+      if (!modal || !action || !list) return;
+
+      const year = Number(modal.dataset.year || 0);
+      const locked = action.value === "lock";
+
+      const selectedMonths = [
+        ...list.querySelectorAll("[data-poa-lock-month]:checked")
+      ].map((checkbox) => checkbox.value);
+
+      if (!selectedMonths.length) {
+        simbokShowFeedback("Pilih minimal satu bulan.", "warning");
+        return;
+      }
+
+      if (confirmButton) confirmButton.disabled = true;
+
+      try {
+        const success = await simbokSetPoaMonthLock(
+          selectedMonths,
+          locked,
+          year
+        );
+
+        if (success) {
+          simbokShowFeedback(
+            locked
+              ? "Bulan POA berhasil dikunci."
+              : "Kunci bulan POA berhasil dibuka.",
+            "success"
+          );
+
+          await simbokLoadPoaLock(true);
+          simbokRenderPoaLockChoices();
+        }
+      } catch (error) {
+        console.error("Gagal memperbarui kunci POA:", error);
+      } finally {
+        simbokUpdatePoaLockCount();
+      }
+    }
+  );
+
+  // Tombol pengaturan kunci POA hanya terlihat oleh SUPERADMIN.
+  const poaLockButton = document.getElementById("simbokPoaOpenLockModal");
+
+  if (poaLockButton) {
+    poaLockButton.hidden = !simbokIsSuperAdmin();
+  }
+
 
   // Isi filter Menu dan Rincian Menu.
   simbokPopulatePoaMenuFilter();
