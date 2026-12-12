@@ -3800,6 +3800,17 @@ async function simbokOpenRPDModal(master, forceReadOnly = false) {
     document.getElementById("simbokRpdNama").value =
       master.namaDetailMenu || "";
 
+    // Definisi Operasional diambil dari Master Detail Menu.
+    // Field hanya ditampilkan dan tidak diedit melalui formulir RPD.
+    const definisiOperasional = document.getElementById(
+      "simbokRpdDefinisi"
+    );
+
+    if (definisiOperasional) {
+      definisiOperasional.value =
+        master.definisiOperasional || "";
+    }
+
     document.getElementById("simbokRpdPemegang").value =
       master.namaPemegangProgram || "";
 
@@ -6303,7 +6314,11 @@ async function simbokOpenPoaAddModal() {
     );
 
     if (monthSelect) {
+      // Mengisi bulan sesuai filter yang dipilih.
       monthSelect.value = String(month);
+
+      // Mengunci pilihan bulan pada mode tambah POA.
+      monthSelect.disabled = true;
     }
 
     const monthName = SIMBOK_RPD_MONTHS[month - 1];
@@ -6402,6 +6417,9 @@ async function simbokOpenPoaModal(master, month = 0) {
   const monthSelect = document.getElementById("simbokPoaModalMonth");
 
   if (!modal || !monthSelect) return;
+
+  // Mengaktifkan pilihan bulan kembali pada mode edit.
+  monthSelect.disabled = false;
 
   simbokPoaEditingMaster = master;
 

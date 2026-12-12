@@ -1897,6 +1897,7 @@ body.simbok-modal-open {
   gap: 15px;
   min-height: 82px;
   padding: 14px 16px;
+  margin-bottom: 12px;
   border: 1px solid #dce8fb;
   border-radius: 14px;
   border-color: #cfe0ff;
@@ -1956,6 +1957,7 @@ body.simbok-modal-open {
 .simbok-rpd-overview {
   margin: 0 0 18px;
   padding: 18px;
+  margin-top: 0;
   border: 1px solid #e2eaf5;
   border-radius: 16px;
   background: #fff;
@@ -4691,7 +4693,7 @@ body.simbok-modal-open {
 }
 
 .simbok-rpd-year-control input {
-  width: 120px;
+   width: 80px;
   height: 42px;
   padding: 0 12px;
   border: 1px solid #dbe3ef;
@@ -6371,6 +6373,7 @@ body.simbok-modal-open {
   gap: 15px;
   min-height: 82px;
   padding: 14px 16px;
+  margin-bottom: 12px;
   border: 1px solid #cfe0ff;
   border-radius: 14px;
   background: linear-gradient(105deg, #ffffff 0%, #edf5ff 100%);
@@ -6426,7 +6429,7 @@ body.simbok-modal-open {
 /* RINGKASAN ANGGARAN */
 
 .simbok-poa-overview {
-  margin-top: 2px;
+  margin-top: 0px;
   padding: 15px;
   border: 1px solid #e2eaf5;
   border-radius: 14px;
@@ -8002,19 +8005,25 @@ body.simbok-modal-open {
 ====================================================== */
 
 #simbokPoaPickerSection {
-  margin-top: 8px;
+  margin-top: 0px;
 }
 
+/* Kartu Tahun Anggaran dan Bulan */
 #simbokPoaPickerSection > .simbok-poa-period {
-  margin: 0 0 18px;
-  padding: 13px 15px;
+  margin: 0 0 10px;
+  padding: 12px 14px;
   border: 1px solid #e5edf8;
   border-radius: 12px;
   background: #f8fbff;
 }
 
+/* Header Pilih Detail Menu */
 #simbokPoaPickerSection > .simbok-poa-component-heading {
-  margin-bottom: 12px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #e5edf8;
+  border-radius: 10px;
+  background: #f5f8fe;
 }
 
 /* Kolom pencarian */
@@ -8160,6 +8169,22 @@ body.simbok-modal-open {
 #simbokPoaModal .simbok-poa-period-panel >
 .simbok-poa-section-title {
   min-width: 0;
+}
+
+/* Memperkecil field Tahun Anggaran pada editor POA */
+#simbokPoaModal .simbok-poa-period-panel input#simbokPoaEditorYear {
+  width: 100px;
+  max-width: 100px;
+}
+
+/* Menggeser field Bulan Rencana mendekati Tahun Anggaran */
+#simbokPoaModal .simbok-poa-period-panel > label:nth-of-type(2) {
+  transform: translateX(-25px);
+}
+
+/* Menggeser informasi sumber data mendekati Bulan Rencana */
+#simbokPoaModal .simbok-poa-period-panel .simbok-poa-source {
+  transform: translateX(-25px);
 }
 
 #simbokPoaModal .simbok-poa-period-panel > label {
