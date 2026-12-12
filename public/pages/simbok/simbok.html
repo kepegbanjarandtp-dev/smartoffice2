@@ -760,6 +760,7 @@
                 <!-- FILTER DAN PENCARIAN POA -->
                 <div class="simbok-poa-toolbar">
 
+                  <!-- HEADER DAFTAR RENCANA BULANAN POA -->
                   <div class="simbok-poa-list-title">
                     <div>
                       <h3>Daftar Rencana Bulanan</h3>
@@ -769,9 +770,23 @@
                       </p>
                     </div>
 
-                    <span class="simbok-poa-count" id="simbokPoaCount">
-                      0 detail menu
-                    </span>
+                    <div class="simbok-poa-list-actions">
+                      <!-- Jumlah detail menu tetap ditampilkan -->
+                      <span class="simbok-poa-count" id="simbokPoaCount">
+                        0 detail menu
+                      </span>
+
+                      <!-- Tombol untuk membuka pengaturan kunci bulan POA -->
+                      <button
+                        type="button"
+                        class="simbok-poa-lock-button"
+                        id="simbokPoaOpenLockModal"
+                        hidden
+                      >
+                        <span aria-hidden="true">🔒</span>
+                        <span>Kunci Bulan</span>
+                      </button>
+                    </div>
                   </div>
                   
                 <div class="simbok-poa-filters">
@@ -1706,6 +1721,123 @@
             </section>
           </div>
 
+        </div>
+
+        <!-- ======================================================
+            MODAL PENGATURAN KUNCI BULAN POA
+            Terpisah sepenuhnya dari modal Kunci RPD.
+        ====================================================== -->
+        <div
+          class="simbok-rpd-lock-backdrop"
+          id="simbokPoaLockModal"
+          hidden
+        >
+          <section
+            class="simbok-rpd-lock-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="simbokPoaLockTitle"
+          >
+
+            <!-- Header modal kunci POA -->
+            <header class="simbok-rpd-lock-header">
+              <div class="simbok-rpd-lock-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="10" width="16" height="11" rx="2"/>
+                  <path d="M8 10V7a4 4 0 0 1 8 0"/>
+                </svg>
+              </div>
+
+              <div>
+                <h3 id="simbokPoaLockTitle">
+                  Pengaturan Kunci Bulan
+                </h3>
+                <p id="simbokPoaLockSubtitle">
+                  Atur status penguncian Rencana Bulanan (POA).
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="simbok-rpd-lock-close"
+                id="simbokClosePoaLockModal"
+                aria-label="Tutup"
+              >
+                <span>×</span>
+              </button>
+            </header>
+
+            <!-- Konten pengaturan kunci -->
+            <div class="simbok-rpd-lock-content">
+
+              <label
+                class="simbok-rpd-lock-label"
+                for="simbokPoaLockAction"
+              >
+                Tindakan
+              </label>
+
+              <select id="simbokPoaLockAction">
+                <option value="lock">Kunci Bulan</option>
+                <option value="unlock">Buka Kunci Bulan</option>
+              </select>
+
+              <!-- Pilihan bulan -->
+              <div class="simbok-rpd-lock-selection-header">
+                <div>
+                  <strong>Pilih Bulan</strong>
+                  <small id="simbokPoaLockCount">
+                    0 bulan dipilih
+                  </small>
+                </div>
+
+                <button
+                  type="button"
+                  id="simbokPoaLockSelectAll"
+                >
+                  Pilih Semua
+                </button>
+              </div>
+
+              <!-- Checklist 12 bulan -->
+              <div
+                class="simbok-rpd-lock-month-grid"
+                id="simbokPoaLockMonthList"
+              ></div>
+
+              <!-- Informasi tindakan -->
+              <div
+                class="simbok-rpd-lock-info"
+                id="simbokPoaLockInfo"
+              >
+                Pilih bulan yang ingin dikunci.
+              </div>
+
+            </div>
+
+            <!-- Tombol tindakan -->
+            <footer class="simbok-rpd-lock-footer">
+
+              <button
+                type="button"
+                class="simbok-rpd-lock-cancel"
+                id="simbokCancelPoaLock"
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                class="simbok-rpd-lock-confirm"
+                id="simbokConfirmPoaLock"
+                disabled
+              >
+                Konfirmasi
+              </button>
+
+            </footer>
+
+          </section>
         </div>
 
         <!-- ======================================================
