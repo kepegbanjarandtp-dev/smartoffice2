@@ -8515,6 +8515,11 @@ async function simbokRenderPoaCards() {
       await simbokLoadRPD();
     }
 
+    // Pastikan data POA sudah dimuat sebelum kartu dirender.
+    if (!simbokPoaLoaded) {
+      await simbokLoadPoa();
+    }
+
     const year = Number(
       document.getElementById("simbokPlanYearMonthly")?.value || 0
     );
@@ -8777,12 +8782,38 @@ async function simbokRenderPoaCards() {
       `;
 
       return;
-    }
-
-    // Render kartu.
+    }   
+        
+    // Render kartu POA mengikuti desain mockup premium.
     wrap.innerHTML = cards.map(item => {
       const master = item.master;
 
+      // Menghitung ringkasan anggaran per Detail Menu.
+      const totalPagu = Number(master.totalPagu || 0);
+      const totalRencana = Number(item.totalPoa || 0);
+      const sisaPagu = totalPagu - totalRencana;
+
+      const persentase = totalPagu > 0
+        ? (totalRencana / totalPagu) * 100
+        : 0;
+
+      // Menentukan warna persentase berdasarkan capaian rencana.
+      const percentageLevel =
+        persentase < 50
+          ? "is-low"
+          : persentase < 90
+            ? "is-medium"
+            : "is-high";
+
+      // Menentukan label identitas berdasarkan status kepegawaian.
+      const statusKepegawaian =
+        master.statusKepegawaianPemegangProgram ||
+        simbokGetStatusPemegangProgram(master);
+
+      const labelIdentitas =
+        simbokGetLabelIdentitas(statusKepegawaian);
+      
+      // Membentuk indikator POA Januari sampai Desember menggunakan SVG.
       const monthIndicators = item.monthly.map(data => {
         const isActive = month === data.month;
 
@@ -8800,126 +8831,317 @@ async function simbokRenderPoaCards() {
             aria-pressed="${isActive}"
             title="${data.exists
               ? `Edit POA ${data.name}`
-              : `Buat POA ${data.name}`}"
-          >
+              : `Buat POA ${data.name}`}">
+
             <span class="simbok-poa-chip-name">
               ${data.name.slice(0, 3)}
             </span>
 
             <span class="simbok-poa-chip-icon">
-              <i class="fa-solid ${
-                data.exists ? "fa-check" : "fa-plus"
-              }"></i>
+              ${data.exists
+                ? `<svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6"
+                      fill="none" stroke="currentColor"
+                      stroke-width="3" stroke-linecap="round"
+                      stroke-linejoin="round"/>
+                  </svg>`
+                : `<svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"
+                      fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>`
+              }
             </span>
           </button>
         `;
       }).join("");
 
+
       return `
         <article class="simbok-poa-card">
 
-          <div class="simbok-poa-card-header">
-            <div class="simbok-poa-card-identity">
-              <span class="simbok-poa-card-code">
-                ${master.kodeDetailMenu || "-"}
-              </span>
+          <!-- BAGIAN KIRI KARTU -->
+          <div class="simbok-poa-card-main">
 
-              <h3>${master.namaDetailMenu || "-"}</h3>
+            <!-- Identitas kegiatan -->
+            <div class="simbok-poa-card-header">
 
-              <p class="simbok-poa-card-parent">
-                ${master.namaMenu || ""}
-                ${master.namaRincianMenu
-                  ? `<span>/</span> ${master.namaRincianMenu}`
-                  : ""}
-              </p>
+              <div class="simbok-poa-card-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    width="29" height="29" aria-hidden="true">
+                  <path d="m12 3 9 5-9 5-9-5 9-5Z"></path>
+                  <path d="m3 12 9 5 9-5"></path>
+                  <path d="m3 16 9 5 9-5"></path>
+                </svg>
+              </div>
+
+              <div class="simbok-poa-card-identity">
+
+                <h3>
+                  ${master.namaDetailMenu || "-"}
+                </h3>
+
+                <span class="simbok-poa-card-year">
+                  TA ${master.tahunAnggaran || "-"}
+                </span>
+
+              </div>
+             
             </div>
 
-            <span class="simbok-poa-saved-status ${
-              item.completedMonths > 0
-                ? "is-saved"
-                : "is-empty"
-            }">
-              <i class="fa-solid ${
-                item.completedMonths > 0
-                  ? "fa-circle-check"
-                  : "fa-circle-minus"
-              }"></i>
+            <!-- Informasi Menu dan pemegang program -->
+            <div class="simbok-poa-card-meta">
 
-              ${item.completedMonths}/12 bulan
-            </span>
+              <div class="simbok-poa-meta-row">
+                <span class="simbok-poa-meta-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 12 9 5 9-5"/>
+                    <path d="m3 16 9 5 9-5"/>
+                  </svg>
+                </span>
+
+                <span class="simbok-poa-meta-label">
+                  Menu
+                </span>
+
+                <strong>
+                  ${master.namaMenu || "-"}
+                </strong>
+              </div>
+
+              <div class="simbok-poa-meta-row">
+                <span class="simbok-poa-meta-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 6h11M9 12h11M9 18h11"/>
+                    <circle cx="4" cy="6" r="1"/>
+                    <circle cx="4" cy="12" r="1"/>
+                    <circle cx="4" cy="18" r="1"/>
+                  </svg>
+                </span>
+
+                <span class="simbok-poa-meta-label">
+                  Rincian Menu
+                </span>
+
+                <strong>
+                  ${master.namaRincianMenu || "-"}
+                </strong>
+              </div>
+
+              <div class="simbok-poa-meta-row">
+                <span class="simbok-poa-meta-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+                  </svg>
+                </span>
+
+                <span class="simbok-poa-meta-label">
+                  Pemegang Program
+                </span>
+
+                <strong>
+                  ${master.namaPemegangProgram || "-"}
+                </strong>
+              </div>
+
+              <div class="simbok-poa-meta-row">
+                <span class="simbok-poa-meta-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <circle cx="9" cy="10" r="2"/>
+                    <path d="M6 16c.5-1.5 1.5-2 3-2s2.5.5 3 2M15 9h3M15 13h3M15 17h3"/>
+                  </svg>
+                </span>
+
+                <span class="simbok-poa-meta-label">
+                  ${labelIdentitas}
+                </span>
+
+                <strong class="simbok-poa-meta-nip">
+                  ${master.nipPemegangProgram || "-"}
+                </strong>
+              </div>
+
+            </div>
+
+            <!-- Kode Detail Menu dan status 12 bulan -->
+            <div class="simbok-poa-card-bottom">
+
+              <div class="simbok-poa-card-code-box">
+
+                <span class="simbok-poa-section-label">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17"/>
+                  </svg>
+                  Kode Detail Menu
+                </span>
+
+                <strong>
+                  ${master.kodeDetailMenu || "-"}
+                </strong>
+
+              </div>
+
+              <div class="simbok-poa-card-month-area">
+
+                <div class="simbok-poa-month-heading">
+                  <strong class="simbok-poa-section-label">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16" rx="2"/>
+                      <path d="M16 3v4M8 3v4M3 10h18"/>
+                      <path d="m8 15 2.5 2.5L16 12"/>
+                    </svg>
+                    Status POA per Bulan
+                  </strong>
+
+                  <span class="simbok-poa-saved-status ${
+                    item.completedMonths > 0
+                      ? "is-saved"
+                      : "is-empty"
+                  }">
+                    <i class="fa-solid ${
+                      item.completedMonths > 0
+                        ? "fa-circle-check"
+                        : "fa-circle-minus"
+                    }"></i>
+                    ${item.completedMonths}/12 Bulan
+                  </span>
+                </div>
+
+                <div class="simbok-poa-month-status">
+                  ${monthIndicators}
+                </div>
+
+              </div>
+
+            </div>
+
           </div>
 
-          <div class="simbok-poa-card-info">
-            <div class="simbok-poa-info-item">
-              <span>Pemegang Program</span>
-              <strong>
-                ${master.namaPemegangProgram || "-"}
-              </strong>
-            </div>
+          <!-- BAGIAN KANAN: RINGKASAN ANGGARAN -->
+          <div class="simbok-poa-card-summary">
 
-            <div class="simbok-poa-info-item">
-              <span>NIP</span>
-              <strong>
-                ${master.nipPemegangProgram || "-"}
-              </strong>
-            </div>
-          </div>
+            <div class="simbok-poa-summary-item">
 
-          <div class="simbok-poa-card-total">
-            <div>
               <span>
-                ${month
-                  ? `Total Rencana ${SIMBOK_RPD_MONTHS[month - 1]}`
-                  : "Total Rencana Tahunan"}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6.5h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2v-10Z"/>
+                  <path d="M3 8V5a2 2 0 0 1 2-2h13"/>
+                  <path d="M16 12h5v4h-5a2 2 0 0 1 0-4Z"/>
+                  <circle cx="16.5" cy="14" r=".5"/>
+                </svg>
+                Total Pagu
               </span>
 
               <strong>
-                ${item.totalPoa > 0
-                  ? formatRupiah(item.totalPoa)
-                  : "Rp0"}
+                ${formatRupiah(totalPagu)}
               </strong>
+
             </div>
 
-            <div class="simbok-poa-card-pagu">
-              <span>Total Pagu</span>
+            <div class="simbok-poa-summary-item">
+
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2"/>
+                  <path d="M16 3v4M8 3v4M3 10h18"/>
+                  <path d="m8 15 2.5 2.5L16 12"/>
+                </svg>
+                Total Rencana ${
+                  month ? SIMBOK_RPD_MONTHS[month - 1] : "Tahunan"
+                }
+              </span>
+
               <strong>
-                ${formatRupiah(master.totalPagu)}
+                ${formatRupiah(totalRencana)}
               </strong>
-            </div>
-          </div>
 
-          <div class="simbok-poa-month-section">
-            <div class="simbok-poa-month-heading">
-              <strong>Status POA per Bulan</strong>
-              ${month
-                ? `<span>Filter: ${SIMBOK_RPD_MONTHS[month - 1]}</span>`
-                : `<span>Januari – Desember</span>`
-              }
             </div>
 
-            <div class="simbok-poa-month-status">
-              ${monthIndicators}
+            <div class="simbok-poa-summary-item simbok-poa-summary-progress">
+
+              <div class="simbok-poa-progress-heading">
+                <span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="5"/>
+                    <circle cx="12" cy="12" r="1"/>
+                    <path d="m14 10 7-7M16 3h5v5"/>
+                  </svg>
+                  Persentase Rencana
+                </span>
+
+                <strong class="simbok-poa-summary-percent ${percentageLevel}">
+                  ${persentase.toLocaleString("id-ID", {
+                    maximumFractionDigits: 1
+                  })}%
+                </strong>
+              </div>
+
+              <div class="simbok-poa-progress-track ${percentageLevel}">
+                <span style="width: ${
+                  Math.min(Math.max(persentase, 0), 100)
+                }%"></span>
+              </div>
+
             </div>
 
-            <div class="simbok-poa-month-legend">
+            <div class="simbok-poa-summary-item simbok-poa-summary-remaining">
+
               <span>
-                <i class="fa-solid fa-check"></i>
-                Sudah dibuat
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6.5h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2v-10Z"/>
+                  <path d="M3 8V5a2 2 0 0 1 2-2h13"/>
+                  <path d="M16 12h5v4h-5a2 2 0 0 1 0-4Z"/>
+                  <circle cx="16.5" cy="14" r=".5"/>
+                </svg>
+                Sisa Pagu
               </span>
 
-              <span>
-                <i class="fa-solid fa-plus"></i>
-                Belum dibuat
-              </span>
+              <strong>
+                ${formatRupiah(sisaPagu)}
+              </strong>
 
-              ${month
-                ? `<span class="is-highlighted">
-                    <i class="fa-solid fa-circle-dot"></i>
-                    Bulan terpilih
-                  </span>`
-                : ""
-              }
             </div>
+
+            <!-- Tombol tindakan kartu -->
+            <div class="simbok-poa-card-actions">
+
+              <button
+                type="button"
+                class="simbok-poa-action-edit"
+                data-poa-open="${master.firestoreId}"
+                data-poa-month="${month || 0}">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+                </svg>
+                Edit POA
+
+              </button>
+
+              <button
+                type="button"
+                class="simbok-poa-action-view"
+                data-poa-open="${master.firestoreId}"
+                data-poa-month="${month || 0}">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                Lihat Detail
+
+              </button>
+
+            </div>
+
           </div>
 
         </article>

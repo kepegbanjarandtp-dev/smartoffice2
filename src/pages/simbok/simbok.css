@@ -712,50 +712,221 @@
   font-size: 20px;
 }
 
-.simbok-plan-actions {
-  justify-content: flex-end;
-}
 
+/* ============================================================
+   SIMBOK PLAN BUTTON — PREMIUM
+============================================================ */
+
+/* Dasar tombol. */
 .simbok-plan-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 9px 14px;
+  gap: 8px;
+
+  min-height: 43px;
+  padding: 9px 15px;
+  overflow: hidden;
+
   border: 1px solid transparent;
   border-radius: 10px;
-  font: inherit;
+
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+
   cursor: pointer;
-  transition: background .15s ease,border-color .15s ease;
+  isolation: isolate;
+  box-sizing: border-box;
+
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease;
+}
+
+/* SVG tombol jika tersedia. */
+.simbok-plan-button svg {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Efek kilau premium. */
+.simbok-plan-button::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  left: -120%;
+
+  width: 75%;
+  height: 100%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, .28),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+  transition: left 550ms ease;
+}
+
+
+/* ============================================================
+   PRIMARY — PREMIUM BLUE
+============================================================ */
+
+.simbok-plan-button.is-primary {
+  border-color: #1765e9;
+
+  background: linear-gradient(
+    110deg,
+    #2678f5 0%,
+    #1558df 55%,
+    #1748bd 100%
+  );
+
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(37, 99, 235, .18);
+}
+
+.simbok-plan-button.is-primary:hover:not(:disabled) {
+  border-color: #1765e9;
+
+  background: linear-gradient(
+    110deg,
+    #3989ff 0%,
+    #2167ed 55%,
+    #1b50cc 100%
+  );
+
+  color: #ffffff;
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
+}
+
+.simbok-plan-button.is-primary:hover:not(:disabled)::before {
+  left: 140%;
+}
+
+
+/* ============================================================
+   SECONDARY — PREMIUM OUTLINE BLUE
+============================================================ */
+
+.simbok-plan-button.is-secondary {
+  border-color: #1765d8;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f0f6ff 100%
+  );
+
+  color: #1765d8;
+  box-shadow: 0 3px 9px rgba(37, 99, 235, .09);
+}
+
+.simbok-plan-button.is-secondary:hover:not(:disabled) {
+  border-color: #1765d8;
+
+  background: linear-gradient(
+    145deg,
+    #edf5ff 0%,
+    #dceaff 100%
+  );
+
+  color: #1558c9;
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 15px rgba(37, 99, 235, .15);
+}
+
+.simbok-plan-button.is-secondary:hover:not(:disabled)::before {
+  left: 140%;
+}
+
+
+/* ============================================================
+   GHOST — PREMIUM SLATE
+============================================================ */
+
+.simbok-plan-button.is-ghost {
+  border-color: #cbd5e1;
+
+  background: linear-gradient(
+    145deg,
+    #e2e8f0 0%,
+    #cbd5e1 100%
+  );
+
+  color: #334155;
+  box-shadow: 0 3px 8px rgba(51, 65, 85, .12);
+}
+
+.simbok-plan-button.is-ghost:hover:not(:disabled) {
+  border-color: #94a3b8;
+
+  background: linear-gradient(
+    145deg,
+    #cbd5e1 0%,
+    #b6c4d5 100%
+  );
+
+  color: #1e293b;
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 14px rgba(51, 65, 85, .18);
+}
+
+.simbok-plan-button.is-ghost:hover:not(:disabled)::before {
+  left: 140%;
+}
+
+
+/* ============================================================
+   ACTIVE, DISABLED, DAN FOCUS
+============================================================ */
+
+.simbok-plan-button:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
 }
 
 .simbok-plan-button:disabled {
   opacity: .45;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
-.simbok-plan-button.is-primary {
-  background: #2563eb;
-  color: #fff;
+.simbok-plan-button:disabled::before {
+  display: none;
 }
 
-.simbok-plan-button.is-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+.simbok-plan-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .2);
+  outline-offset: 3px;
 }
 
-.simbok-plan-button.is-secondary {
-  border-color: #dbe5f5;
-  background: #f5f8ff;
-  color: #2458ad;
-}
-
-.simbok-plan-button.is-ghost {
-  border-color: #e2e8f0;
-  background: #fff;
-  color: #64748b;
-}
 
 .simbok-plan-list-head {
   align-items: center;
@@ -4072,74 +4243,232 @@ body.simbok-modal-open {
   margin-top: 2px;
 }
 
-/* TOMBOL RPD */
+
+/* ============================================================
+   TOMBOL RPD — PREMIUM BLUE & OUTLINE
+   ============================================================ */
 
 .simbok-rpd-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
+  min-width: 0;
 }
 
+/* Dasar kedua tombol. */
 .simbok-rpd-edit-button,
 .simbok-rpd-view-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
+
   flex: 1 1 0;
   min-width: 0;
-  min-height: 42px;
+  min-height: 47px;
   padding: 0 10px;
+  overflow: hidden;
+
   border-radius: 10px;
+
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+
   cursor: pointer;
-  transition: .15s ease;
+  box-sizing: border-box;
+  isolation: isolate;
+
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease;
 }
 
+/* SVG kedua tombol. */
+.simbok-rpd-edit-button svg,
+.simbok-rpd-view-button svg {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* ============================================================
+   EDIT RPD — PREMIUM BLUE
+   ============================================================ */
+
 .simbok-rpd-edit-button {
-  border: 1px solid #bfd7ff;
-  background: #eff6ff;
-  color: #1765dc;
+  border: 1px solid #1765e9;
+
+  background: linear-gradient(
+    110deg,
+    #2678f5 0%,
+    #1558df 55%,
+    #1748bd 100%
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 4px 11px rgba(37, 99, 235, .18);
+}
+
+/* Efek kilau Edit RPD. */
+.simbok-rpd-edit-button::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  left: -120%;
+
+  width: 75%;
+  height: 100%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, .28),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+  transition: left 550ms ease;
 }
 
 .simbok-rpd-edit-button:hover:not(:disabled) {
-  border-color: #1768eb;
-  background: #1768eb;
-  color: #fff;
-  transform: translateY(-1px);
+  border-color: #1765e9;
+
+  background: linear-gradient(
+    110deg,
+    #3989ff 0%,
+    #2167ed 55%,
+    #1b50cc 100%
+  );
+
+  color: #ffffff;
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
 }
 
-.simbok-rpd-edit-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+.simbok-rpd-edit-button:hover:not(:disabled)::before {
+  left: 140%;
 }
+
+.simbok-rpd-edit-button:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
+  box-shadow: 0 3px 7px rgba(37, 99, 235, .2);
+}
+
+/* Edit RPD disabled. */
+.simbok-rpd-edit-button:disabled {
+  border-color: #cbd5e1;
+  background: linear-gradient(
+    110deg,
+    #cbd5e1,
+    #94a3b8
+  );
+  color: #ffffff;
+
+  opacity: .55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.simbok-rpd-edit-button:disabled::before {
+  display: none;
+}
+
+
+/* ============================================================
+   LIHAT DETAIL — PREMIUM OUTLINE
+   ============================================================ */
 
 .simbok-rpd-view-button {
-  border: 1px solid #dbe5f2;
-  background: #fff;
-  color: #475569;
+  border: 1px solid #1765d8;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f0f6ff 100%
+  );
+
+  color: #1765d8;
+
+  box-shadow: 0 3px 9px rgba(37, 99, 235, .09);
+}
+
+/* Efek kilau Lihat Detail. */
+.simbok-rpd-view-button::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  left: -120%;
+
+  width: 75%;
+  height: 100%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(37, 99, 235, .10),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+  transition: left 550ms ease;
 }
 
 .simbok-rpd-view-button:hover {
-  border-color: #94a3b8;
-  background: #f1f5f9;
-  color: #1e293b;
-  transform: translateY(-1px);
+  border-color: #1765d8;
+
+  background: linear-gradient(
+    145deg,
+    #edf5ff 0%,
+    #dceaff 100%
+  );
+
+  color: #1558c9;
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 15px rgba(37, 99, 235, .15);
 }
 
-.simbok-rpd-edit-button svg,
-.simbok-rpd-view-button svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.simbok-rpd-view-button:hover::before {
+  left: 140%;
+}
+
+.simbok-rpd-view-button:active {
+  transform: translateY(0) scale(.98);
+}
+
+
+/* ============================================================
+   FOCUS KEYBOARD
+   ============================================================ */
+
+.simbok-rpd-edit-button:focus-visible,
+.simbok-rpd-view-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .2);
+  outline-offset: 3px;
 }
 
 
@@ -7271,33 +7600,6 @@ body.simbok-modal-open {
   overflow-wrap: anywhere;
 }
 
-.simbok-poa-card-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.simbok-poa-card-actions button {
-  flex: 1;
-  min-width: 0;
-  min-height: 36px;
-  border: 1px solid #d8e5f7;
-  border-radius: 9px;
-  background: #f4f8ff;
-  color: #245db4;
-  font: inherit;
-  font-size: 10px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.simbok-poa-card-actions button.primary {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #fff;
-}
-
-
-
 
 /* ============================================================
    SIMBOK POA — MODAL BACKDROP KHUSUS
@@ -8554,145 +8856,139 @@ body.simbok-modal-open {
 
 
 
-/* ======================================================
-   SIMBOK — KARTU RENCANA BULANAN POA
-   FULL FIX LAYOUT
-   Memperbaiki konflik CSS grid kartu versi lama.
-====================================================== */
 
-/* ======================================================
-   DAFTAR KARTU
-====================================================== */
+
+
+
+/* =========================================================
+   SIMBOK — POA CARD
+   FINAL IMPLEMENTATION — MOCKUP MATCH
+========================================================= */
 
 .simbok-poa-card-list {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: 100%;
   min-width: 0;
-  box-sizing: border-box;
 }
 
-/* ======================================================
-   KARTU UTAMA
-   display:block penting untuk menonaktifkan grid lama
-   yang menggunakan kolom ikon, isi, dan total pagu.
-====================================================== */
-
+/* Kartu utama: area informasi dan panel anggaran. */
 .simbok-poa-card {
-  display: block !important;
+  display: grid;
+  grid-template-columns: minmax(0, 2.55fr) minmax(320px, 1fr);
+  align-items: stretch;
+  gap: 20px;
+
   width: 100%;
   min-width: 0;
-  box-sizing: border-box;
-
   padding: 18px;
-  border: 1px solid #e5eaf2;
-  border-radius: 16px;
 
+  border: 1px solid #dce3eb;
+  border-radius: 17px;
   background: #fff;
-  box-shadow: 0 3px 12px rgba(15, 35, 70, .045);
+  box-shadow: 0 4px 14px rgba(15, 35, 70, .045);
 
-  transition:
-    border-color .2s ease,
-    box-shadow .2s ease;
+  box-sizing: border-box;
+  transition: box-shadow .2s ease, border-color .2s ease;
 }
 
 .simbok-poa-card:hover {
-  border-color: #cbd9ee;
-  box-shadow: 0 8px 24px rgba(15, 35, 70, .075);
+  border-color: #c7d6e8;
+  box-shadow: 0 8px 22px rgba(15, 35, 70, .075);
 }
 
-
-/* ======================================================
-   HEADER KARTU
-====================================================== */
-
-.simbok-poa-card-header {
-  display: flex !important;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-
+/* AREA KIRI */
+.simbok-poa-card-main {
+  display: flex;
+  flex-direction: column;
+  align-content: initial;
+  justify-content: flex-start;
   gap: 16px;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
 
-  padding-bottom: 15px;
-  border-bottom: 1px solid #edf1f6;
+  min-width: 0;
+}
+
+/* HEADER */
+.simbok-poa-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8edf4;
+}
+
+.simbok-poa-card-icon {
+  display: flex;
+  flex: 0 0 58px;
+  align-items: center;
+  justify-content: center;
+
+  width: 58px;
+  height: 58px;
+
+  border: 1px solid #d6e5fb;
+  border-radius: 13px;
+  background: #eaf2ff;
+  color: #1765d8;
+
+  font-size: 25px;
 }
 
 .simbok-poa-card-identity {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+
   min-width: 0;
 }
 
-.simbok-poa-card-code {
+.simbok-poa-card-identity h3 {
+  margin: 0;
+  color: #102044;
+  font-size: 18px;
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.simbok-poa-card-year {
   display: inline-flex;
   align-items: center;
+  padding: 5px 11px;
 
-  padding: 4px 8px;
-  border-radius: 6px;
+  border: 1px solid #bce8ce;
+  border-radius: 20px;
+  background: #e9f9ef;
+  color: #16834b;
 
-  background: #eff5ff;
-  color: #2563eb;
-
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: .35px;
+  white-space: nowrap;
 }
-
-.simbok-poa-card-header h3 {
-  margin: 9px 0 5px;
-
-  color: #172b4d;
-  font-size: 13px;
-  line-height: 1.55;
-  font-weight: 800;
-
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-.simbok-poa-card-parent {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-
-  gap: 5px;
-  margin: 0;
-
-  color: #8793a5;
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-.simbok-poa-card-parent span {
-  color: #c0c9d5;
-}
-
-
-/* ======================================================
-   STATUS JUMLAH BULAN
-====================================================== */
 
 .simbok-poa-saved-status {
   display: inline-flex;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
 
-  padding: 6px 9px;
-  border-radius: 20px;
+  padding: 8px 12px;
+  border-radius: 22px;
 
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 800;
   white-space: nowrap;
 }
 
 .simbok-poa-saved-status.is-saved {
-  background: #ecfdf3;
-  color: #16834b;
+  background: #e6f9ed;
+  color: #087b3b;
 }
 
 .simbok-poa-saved-status.is-empty {
@@ -8700,174 +8996,227 @@ body.simbok-modal-open {
   color: #8491a3;
 }
 
-
-/* ======================================================
-   INFORMASI PEMEGANG PROGRAM
-====================================================== */
-
-.simbok-poa-card-info {
-  display: grid !important;
-  grid-template-columns:
-    minmax(0, 1.2fr)
-    minmax(0, 1fr);
-
-  gap: 16px;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-
-  padding: 15px 0;
-}
-
-.simbok-poa-info-item {
+/* INFORMASI MASTER */
+.simbok-poa-card-meta {
   display: grid;
-  align-content: start;
   gap: 5px;
-  min-width: 0;
-}
-
-.simbok-poa-info-item span {
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.simbok-poa-info-item strong {
-  color: #475569;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.5;
-
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-
-/* ======================================================
-   TOTAL RENCANA DAN TOTAL PAGU
-====================================================== */
-
-.simbok-poa-card-total {
-  display: grid !important;
-  grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, .8fr);
-
-  gap: 12px;
   width: 100%;
   min-width: 0;
-  box-sizing: border-box;
-
-  padding: 13px 14px;
-
-  border: 1px solid #e8eef8;
-  border-radius: 11px;
-
-  background: #f7f9fd;
 }
 
-.simbok-poa-card-total > div {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-}
-
-.simbok-poa-card-total span {
-  color: #8491a3;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.simbok-poa-card-total strong {
-  color: #174ea6;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.5;
-
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-.simbok-poa-card-pagu strong {
-  color: #475569;
-}
-
-
-/* ======================================================
-   STATUS POA PER BULAN
-====================================================== */
-
-.simbok-poa-month-section {
-  width: 100%;
-  min-width: 0;
-  margin-top: 16px;
-}
-
-.simbok-poa-month-heading {
+.simbok-poa-meta-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 11px;
 
-  gap: 8px;
-  margin-bottom: 11px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 12px;
+
+  border-radius: 7px;
+  background: #f0f4fb;
+  color: #243650;
+
+  font-size: 12px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.simbok-poa-meta-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  color: #1765d8;
+  font-size: 15px;
+}
+
+/* Ikon SVG pada informasi Menu, Rincian, Pemegang Program, dan NIP. */
+.simbok-poa-meta-icon svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #1765d8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.simbok-poa-meta-label {
+  flex: 0 0 185px;
+  width: 185px;
+  min-width: 185px;
+
+  color: #243650;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.simbok-poa-meta-row strong {
+  flex: 1;
+  min-width: 0;
+
+  color: #172b4d;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.45;
+
+  overflow-wrap: anywhere;
+}
+
+.simbok-poa-meta-nip {
+  color: #172b4d;
+  font-size: 12px;
+}
+
+/* KODE DAN STATUS BULAN */
+.simbok-poa-card-bottom {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+
+  min-width: 0;
+  margin-top: 5px;
+  padding-top: 14px;
+
+  border-top: 1px solid #e8edf4;
+}
+
+.simbok-poa-card-code-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+
+  min-width: 0;
+  padding-right: 17px;
+
+  border-right: 1px solid #e1e7ef;
+}
+
+.simbok-poa-card-code-box span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #243650;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.simbok-poa-card-code-box span i {
+  color: #1765d8;
+}
+
+.simbok-poa-card-code-box strong {
+  display: block;
+  padding: 11px 7px;
+
+  border-radius: 10px;
+  background: #e5efff;
+  color: #1556ae;
+
+  font-size: 17px;
+  font-weight: 850;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.simbok-poa-card-month-area {
+  min-width: 0;
+}
+
+/* Judul status dan badge dalam satu baris. */
+.simbok-poa-month-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .simbok-poa-month-heading strong {
-  color: #34445c;
-  font-size: 11px;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 850;
 }
 
-.simbok-poa-month-heading > span {
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 600;
+.simbok-poa-month-heading strong i {
+  color: #1765d8;
+  font-size: 16px;
 }
 
+/* Badge 1/12 tepat di sebelah judul. */
+.simbok-poa-month-heading .simbok-poa-saved-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
 
-/* GRID BULAN */
+/* Ikon SVG untuk judul Kode Detail Menu dan Status POA. */
+.simbok-poa-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.simbok-poa-section-label svg {
+  display: block;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+
+  fill: none;
+  stroke: #1765d8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .simbok-poa-month-status {
-  display: grid !important;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
   width: 100%;
   min-width: 0;
 }
 
 .simbok-poa-month-chip {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 5px;
 
-  gap: 3px;
   min-width: 0;
-  min-height: 34px;
-  box-sizing: border-box;
+  min-height: 60px;
+  padding: 6px 2px;
 
-  padding: 6px 7px;
+  border: 1px solid #dce2e9;
+  border-radius: 9px;
 
-  border: 1px solid #e5eaf1;
-  border-radius: 8px;
-
-  background: #fff;
-  color: #7b8798;
-
+  background: #f8fafc;
+  color: #26364d;
   font-family: inherit;
   cursor: pointer;
 
-  transition:
-    background .18s ease,
-    border-color .18s ease,
-    color .18s ease,
-    box-shadow .18s ease;
+  transition: background .18s ease, border-color .18s ease;
 }
 
 .simbok-poa-chip-name {
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .simbok-poa-chip-icon {
@@ -8875,201 +9224,759 @@ body.simbok-modal-open {
   align-items: center;
   justify-content: center;
 
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  font-size: 8px;
+
+  background: #e2e8f0;
+  color: #8b98a9;
+  font-size: 10px;
 }
 
-
-/* POA SUDAH TERSIMPAN */
-
 .simbok-poa-month-chip.is-saved {
-  border-color: #bce8ce;
-  background: #effaf3;
-  color: #16834b;
+  border-color: #16a34a;
+  background: #eaf9ef;
+  color: #087b3b;
 }
 
 .simbok-poa-month-chip.is-saved .simbok-poa-chip-icon {
-  background: #d5f3df;
-  color: #16834b;
+  background: #16a34a;
+  color: #fff;
 }
 
-
-/* BELUM ADA POA */
-
 .simbok-poa-month-chip.is-empty {
-  border-color: #e5eaf1;
+  border-color: #dce2e9;
   background: #f8fafc;
-  color: #9aa5b4;
+  color: #34445c;
 }
 
 .simbok-poa-month-chip.is-empty .simbok-poa-chip-icon {
-  background: #edf1f5;
+  background: #dce2e9;
   color: #8793a5;
 }
-
-
-/* BULAN YANG SEDANG DIFILTER */
 
 .simbok-poa-month-chip.is-active {
   border: 2px solid #2563eb;
   background: #eaf2ff;
   color: #174ea6;
-
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .08);
 }
 
-.simbok-poa-month-chip.is-active .simbok-poa-chip-icon {
+/* Ikon SVG status bulan. */
+.simbok-poa-chip-icon svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+/* POA terisi: hijau, termasuk saat bulan dipilih. */
+.simbok-poa-month-chip.is-saved,
+.simbok-poa-month-chip.is-saved.is-active {
+  border: 2px solid #16a34a;
+  background: #e8f9ee;
+  color: #087b3b;
+}
+
+.simbok-poa-month-chip.is-saved .simbok-poa-chip-icon,
+.simbok-poa-month-chip.is-saved.is-active .simbok-poa-chip-icon {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* POA belum terisi: abu-abu. */
+.simbok-poa-month-chip.is-empty {
+  border: 1px solid #dce2e9;
+  background: #f8fafc;
+  color: #34445c;
+}
+
+.simbok-poa-month-chip.is-empty .simbok-poa-chip-icon {
+  background: #e2e8f0;
+  color: #94a3b8;
+}
+
+/* Bulan kosong yang dipilih: biru. */
+.simbok-poa-month-chip.is-empty.is-active {
+  border: 2px solid #2563eb;
+  background: #eaf2ff;
+  color: #174ea6;
+}
+
+.simbok-poa-month-chip.is-empty.is-active .simbok-poa-chip-icon {
   background: #2563eb;
-  color: #fff;
+  color: #ffffff;
 }
 
-.simbok-poa-month-chip:hover {
+/* Hover tidak mengubah status warna bulan tersimpan. */
+.simbok-poa-month-chip.is-saved:hover {
+  border-color: #16a34a;
+  background: #e8f9ee;
+  color: #087b3b;
+}
+
+.simbok-poa-month-chip.is-empty:hover {
   border-color: #8db4f2;
   background: #edf4ff;
   color: #1d4ed8;
 }
 
 .simbok-poa-month-chip:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, .25);
+  outline: 3px solid rgba(37, 99, 235, .2);
   outline-offset: 2px;
 }
 
 
-/* ======================================================
-   KETERANGAN STATUS
-====================================================== */
+/* =========================================================
+   PANEL KANAN — RINGKASAN ANGGARAN POA
+   FINAL — SVG, PROPORSI, DAN TOMBOL
+========================================================= */
 
-.simbok-poa-month-legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-
-  gap: 12px;
-  margin-top: 11px;
-}
-
-.simbok-poa-month-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-
-  color: #8491a3;
-  font-size: 9px;
-  font-weight: 600;
-}
-
-.simbok-poa-month-legend span:first-child i {
-  color: #16834b;
-}
-
-.simbok-poa-month-legend span:nth-child(2) i {
-  color: #9aa5b4;
-}
-
-.simbok-poa-month-legend .is-highlighted i {
-  color: #2563eb;
-}
-
-
-/* ======================================================
-   EMPTY STATE
-====================================================== */
-
-.simbok-poa-empty {
+/* PANEL HIJAU UTAMA */
+.simbok-poa-card-summary {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 0;
+
+  width: 100%;
+  min-width: 0;
+  padding: 16px 19px;
+
+  border: 1px solid #d2efdc;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #f0fbf4 0%,
+    #e5f9ec 100%
+  );
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   ITEM RINGKASAN: TOTAL PAGU, TOTAL RENCANA, SISA PAGU
+========================================================= */
+
+.simbok-poa-card-summary .simbok-poa-summary-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 61px;
+  padding: 12px 0;
+
+  border: 0;
+  border-bottom: 1px solid rgba(22, 131, 75, .14);
+  background: transparent;
+
+  box-sizing: border-box;
+}
+
+/* Label dan ikon SVG. */
+.simbok-poa-card-summary .simbok-poa-summary-item > span {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+
+  color: #243650;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+/* Ukuran dan warna ikon SVG pada ringkasan. */
+.simbok-poa-card-summary .simbok-poa-summary-item > span svg {
+  display: block;
+  flex: 0 0 23px;
+
+  width: 23px;
+  height: 23px;
+
+  fill: none;
+  stroke: #16834b;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nominal anggaran. */
+.simbok-poa-card-summary .simbok-poa-summary-item > strong {
+  flex: 0 0 auto;
+
+  color: #087b3b;
+  font-size: 19px;
+  font-weight: 850;
+  line-height: 1.35;
+  text-align: right;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   PERSENTASE RENCANA
+========================================================= */
+
+.simbok-poa-card-summary .simbok-poa-summary-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 11px;
+
+  min-height: 96px;
+  padding: 12px 0;
+
+  border-bottom: 1px solid rgba(22, 131, 75, .14);
+}
+
+/* Baris label persentase dan nilainya. */
+.simbok-poa-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Label dan ikon SVG persentase. */
+.simbok-poa-progress-heading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #243650;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* Ikon SVG persentase. */
+.simbok-poa-progress-heading > span svg {
+  display: block;
+  flex: 0 0 23px;
+
+  width: 23px;
+  height: 23px;
+
+  fill: none;
+  stroke: #16834b;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nilai persentase. */
+.simbok-poa-progress-heading .simbok-poa-summary-percent {
+  color: #087b3b;
+  font-size: 20px;
+  font-weight: 850;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Latar progress bar. */
+.simbok-poa-progress-track {
+  width: 100%;
+  height: 11px;
+
+  overflow: hidden;
+  border-radius: 20px;
+
+  background: #dce9e1;
+}
+
+/* Progress aktual. */
+.simbok-poa-progress-track > span {
+  display: block;
+
+  height: 100%;
+  border-radius: inherit;
+
+  background: linear-gradient(
+    90deg,
+    #16a34a 0%,
+    #22c55e 100%
+  );
+
+  transition: width .4s ease;
+}
+
+/* LEVEL PERSENTASE RENCANA POA */
+
+/* Merah: di bawah 50%. */
+.simbok-poa-summary-percent.is-low {
+  color: #dc2626 !important;
+}
+
+.simbok-poa-progress-track.is-low > span {
+  background: #dc2626;
+}
+
+/* Oranye: 50% sampai kurang dari 90%. */
+.simbok-poa-summary-percent.is-medium {
+  color: #ea8500 !important;
+}
+
+.simbok-poa-progress-track.is-medium > span {
+  background: #f59e0b;
+}
+
+/* Hijau: 90% ke atas. */
+.simbok-poa-summary-percent.is-high {
+  color: #15803d !important;
+}
+
+.simbok-poa-progress-track.is-high > span {
+  background: #16a34a;
+}
+
+
+/* =========================================================
+   SISA PAGU
+========================================================= */
+
+.simbok-poa-card-summary .simbok-poa-summary-remaining {
+  border-bottom: 0;
+}
+
+
+
+
+/* ============================================================
+   TOMBOL EDIT POA & LIHAT DETAIL — PREMIUM
+   ============================================================ */
+
+.simbok-poa-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+}
+
+/* Dasar kedua tombol. */
+.simbok-poa-card-actions button {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
 
-  gap: 9px;
-  min-height: 190px;
   width: 100%;
+  min-width: 0;
+  min-height: 47px;
+  padding: 0 10px;
+  overflow: hidden;
+
+  border-radius: 10px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+
+  cursor: pointer;
   box-sizing: border-box;
 
-  padding: 25px;
-
-  border: 1px dashed #d6e0ee;
-  border-radius: 14px;
-
-  background: #fbfdff;
-  color: #64748b;
-
-  text-align: center;
-  grid-column: 1 / -1;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease;
 }
 
-.simbok-poa-empty-icon {
-  color: #94a3b8;
-  font-size: 27px;
+/* SVG tombol. */
+.simbok-poa-card-actions button svg {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+  flex: 0 0 19px;
+
+  width: 19px;
+  height: 19px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.simbok-poa-empty strong {
-  color: #334155;
-  font-size: 13px;
-}
-
-.simbok-poa-empty p {
-  max-width: 420px;
-  margin: 0;
-
-  color: #8491a3;
-  font-size: 11px;
-  line-height: 1.7;
+/* Teks tombol tetap di atas efek kilau. */
+.simbok-poa-card-actions button {
+  isolation: isolate;
 }
 
 
-/* ======================================================
-   RESPONSIVE TABLET
-====================================================== */
+/* ============================================================
+   EDIT POA — PREMIUM BLUE
+   ============================================================ */
 
-@media (max-width: 900px) {
+.simbok-poa-card-actions button.simbok-poa-action-edit {
+  border: 1px solid #1765e9;
 
-  .simbok-poa-card-list {
-    grid-template-columns: minmax(0, 1fr);
+  background: linear-gradient(
+    110deg,
+    #2678f5 0%,
+    #1558df 55%,
+    #1748bd 100%
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 4px 11px rgba(37, 99, 235, .18);
+}
+
+/* Efek kilau tombol Edit POA. */
+.simbok-poa-action-edit::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  left: -120%;
+
+  width: 75%;
+  height: 100%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, .28),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+  transition: left 550ms ease;
+}
+
+.simbok-poa-card-actions button.simbok-poa-action-edit:hover {
+  border-color: #1765e9;
+
+  background: linear-gradient(
+    110deg,
+    #3989ff 0%,
+    #2167ed 55%,
+    #1b50cc 100%
+  );
+
+  color: #ffffff;
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
+}
+
+.simbok-poa-action-edit:hover::before {
+  left: 140%;
+}
+
+.simbok-poa-card-actions button.simbok-poa-action-edit:active {
+  transform: translateY(0) scale(.98);
+  box-shadow: 0 3px 7px rgba(37, 99, 235, .2);
+}
+
+
+/* ============================================================
+   LIHAT DETAIL — PREMIUM OUTLINE
+   ============================================================ */
+
+.simbok-poa-card-actions button.simbok-poa-action-view {
+  border: 1px solid #1765d8;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f0f6ff 100%
+  );
+
+  color: #1765d8;
+
+  box-shadow: 0 3px 9px rgba(37, 99, 235, .09);
+}
+
+/* Efek kilau tombol Lihat Detail. */
+.simbok-poa-action-view::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  left: -120%;
+
+  width: 75%;
+  height: 100%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(37, 99, 235, .10),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+  transition: left 550ms ease;
+}
+
+.simbok-poa-card-actions button.simbok-poa-action-view:hover {
+  border-color: #1765d8;
+
+  background: linear-gradient(
+    145deg,
+    #edf5ff 0%,
+    #dceaff 100%
+  );
+
+  color: #1558c9;
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 15px rgba(37, 99, 235, .15);
+}
+
+.simbok-poa-action-view:hover::before {
+  left: 140%;
+}
+
+.simbok-poa-card-actions button.simbok-poa-action-view:active {
+  transform: translateY(0) scale(.98);
+}
+
+
+/* ============================================================
+   FOCUS KEYBOARD
+   ============================================================ */
+
+.simbok-poa-card-actions button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .2);
+  outline-offset: 3px;
+}
+
+
+/* ============================================================
+   RESPONSIVE MOBILE
+   ============================================================ */
+
+@media (max-width: 560px) {
+  .simbok-poa-card-actions {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .simbok-poa-card-actions button {
+    min-height: 43px;
+    gap: 6px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-card-actions button svg {
+    flex-basis: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+
+
+/* =========================================================
+   RESPONSIVE MOBILE
+========================================================= */
+
+@media (max-width: 560px) {
+
+  .simbok-poa-card-summary {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item {
+    min-height: 53px;
+    padding: 10px 0;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item > span {
+    font-size: 11px;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item > span svg {
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item > strong {
+    font-size: 15px;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-progress {
+    min-height: 80px;
+  }
+
+  .simbok-poa-progress-heading > span {
+    font-size: 11px;
+  }
+
+  .simbok-poa-progress-heading > span svg {
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .simbok-poa-progress-heading .simbok-poa-summary-percent {
+    font-size: 17px;
+  }
+
+  .simbok-poa-card-actions {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .simbok-poa-card-actions button {
+    min-height: 42px;
+    gap: 5px;
+    padding: 8px 5px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-card-actions button svg {
+    flex-basis: 16px;
+    width: 16px;
+    height: 16px;
   }
 
 }
 
-
-/* ======================================================
-   RESPONSIVE MOBILE
-====================================================== */
-
-@media (max-width: 520px) {
-
+/* RESPONSIVE DESKTOP KECIL */
+@media (max-width: 1150px) {
   .simbok-poa-card {
+    grid-template-columns: minmax(0, 1.8fr) minmax(285px, 1fr);
+    gap: 14px;
     padding: 14px;
   }
 
+  .simbok-poa-card-bottom {
+    grid-template-columns: 175px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .simbok-poa-meta-label {
+    flex-basis: 145px;
+    width: 145px;
+    min-width: 145px;
+  }
+
+  .simbok-poa-month-status {
+    gap: 3px;
+  }
+
+  .simbok-poa-month-chip {
+    min-height: 52px;
+  }
+
+  .simbok-poa-chip-name {
+    font-size: 10px;
+  }
+}
+
+/* TABLET */
+@media (max-width: 850px) {
+  .simbok-poa-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .simbok-poa-card-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-progress,
+  .simbok-poa-card-actions {
+    grid-column: 1 / -1;
+  }
+
+  .simbok-poa-card-bottom {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .simbok-poa-month-status {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE */
+@media (max-width: 560px) {
+  .simbok-poa-card {
+    gap: 14px;
+    padding: 12px;
+    border-radius: 13px;
+  }
+
   .simbok-poa-card-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 9px;
   }
 
-  .simbok-poa-saved-status {
-    align-self: flex-start;
+  .simbok-poa-card-icon {
+    flex-basis: 45px;
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
   }
 
-  .simbok-poa-card-info {
+  .simbok-poa-card-identity h3 {
+    font-size: 14px;
+  }
+
+  .simbok-poa-saved-status {
+    margin-left: auto;
+    font-size: 10px;
+  }
+
+  .simbok-poa-meta-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .simbok-poa-meta-label {
+    flex-basis: 110px;
+    width: 110px;
+    min-width: 110px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-meta-row strong {
+    font-size: 10px;
+  }
+
+  .simbok-poa-card-bottom {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
-  .simbok-poa-card-total {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-
-    gap: 10px;
-    padding: 12px;
+  .simbok-poa-card-code-box {
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid #e1e7ef;
   }
 
-  .simbok-poa-card-total strong {
-    font-size: 11px;
+  .simbok-poa-card-code-box strong {
+    max-width: 240px;
   }
 
   .simbok-poa-month-status {
@@ -9077,32 +9984,48 @@ body.simbok-modal-open {
     gap: 6px;
   }
 
-  .simbok-poa-month-legend {
-    gap: 9px;
+  .simbok-poa-month-chip {
+    min-height: 48px;
   }
 
+  .simbok-poa-card-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 13px;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item {
+    padding: 10px 0;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item > strong {
+    font-size: 13px;
+  }
+
+  .simbok-poa-card-actions button {
+    min-height: 42px;
+    font-size: 10px;
+  }
 }
 
-
-/* ======================================================
-   RESPONSIVE HP KECIL
-====================================================== */
-
+/* HP SANGAT KECIL */
 @media (max-width: 360px) {
-
-  .simbok-poa-card {
-    padding: 11px;
-  }
-
-  .simbok-poa-card-total {
+  .simbok-poa-card-summary {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .simbok-poa-month-status {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .simbok-poa-card-summary .simbok-poa-summary-progress,
+  .simbok-poa-card-actions {
+    grid-column: auto;
   }
 
+  .simbok-poa-card-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
+
+
+
+
 
 
 
