@@ -829,17 +829,49 @@
                         <option value="">Semua Menu</option>
                       </select>
                     </label>
-
-                    <!-- RINCIAN MENU -->
-                    <label class="simbok-poa-rincian-filter">
+                    
+                    <!-- RINCIAN MENU CUSTOM DROPDOWN -->
+                    <div class="simbok-poa-rincian-filter">
                       <span class="simbok-poa-filter-label">Rincian Menu</span>
-                      <select id="simbokPoaRincianFilter" disabled>
+
+                      <!-- Select internal untuk mempertahankan kompatibilitas filter lama. -->
+                      <select id="simbokPoaRincianFilter" class="simbok-poa-rincian-native">
                         <option value="">Semua Rincian Menu</option>
                       </select>
-                    </label>                    
+
+                      <!-- Tombol dropdown yang terlihat oleh pengguna. -->
+                      <div class="simbok-poa-rincian-custom">
+                        <button
+                          type="button"
+                          id="simbokPoaRincianTrigger"
+                          class="simbok-poa-rincian-trigger"
+                          aria-expanded="false"
+                          aria-controls="simbokPoaRincianDropdown"
+                        >
+                          <span id="simbokPoaRincianSelected">
+                            Semua Rincian Menu
+                          </span>
+
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                          </svg>
+                        </button>
+
+                        <!-- Daftar pilihan Rincian Menu. -->
+                        <div
+                          id="simbokPoaRincianDropdown"
+                          class="simbok-poa-rincian-dropdown"
+                          hidden
+                        >
+                          <div
+                            id="simbokPoaRincianOptions"
+                            class="simbok-poa-rincian-options"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>                    
 
                   </div>
-
 
                   <!-- BARIS 2 -->
                   <div class="simbok-poa-filter-row secondary">                   
