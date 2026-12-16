@@ -9525,19 +9525,20 @@ function smartofficeCloseBukaLockSuratKeluarModal(){
    GAS SUCCESS ATAU FIRESTORE BERUBAH
 ====================================================== */
 function smartofficeWaitBukaLockSuratKeluar(
-    nomor,
+    firestoreId,
     rowIndex,
     nip,
     role
 ){
-    const targetNomor =
-        String(nomor || "").trim();
+    // Gunakan ID dokumen Firestore, bukan nomor surat.
+    const targetFirestoreId =
+        String(firestoreId || "").trim();
 
     return new Promise((resolve, reject) => {
 
-        if(!targetNomor){
+        if(!targetFirestoreId){
             reject(new Error(
-                "Nomor dokumen Surat Keluar tidak ditemukan."
+                "ID dokumen Firestore Surat Keluar tidak ditemukan."
             ));
             return;
         }
@@ -9573,7 +9574,7 @@ function smartofficeWaitBukaLockSuratKeluar(
         try{
             watcher =
                 smartofficeWatchSubmitSuratKeluarFirestore(
-                    targetNomor,
+                    targetFirestoreId,
                     "DRAFT"
                 );
 
@@ -9710,12 +9711,13 @@ async function smartofficeConfirmBukaLockSuratKeluar(){
                 String(rowIndex)
         );
 
-    const targetNomor =
-        String(targetSurat?.nomor || "").trim();
+    // Ambil ID dokumen Firestore untuk proses Buka Lock.
+    const targetFirestoreId =
+        String(targetSurat?.firestoreId || "").trim();
 
-    if(!targetNomor){
+    if(!targetFirestoreId){
         smartofficeShowToast(
-            "Nomor dokumen Surat Keluar tidak ditemukan. Muat ulang data lalu coba lagi.",
+            "ID dokumen Firestore Surat Keluar tidak ditemukan. Muat ulang data lalu coba lagi.",
             "error"
         );
         return;
@@ -9731,13 +9733,13 @@ async function smartofficeConfirmBukaLockSuratKeluar(){
 
         console.log(
             "MULAI BUKA LOCK SURAT KELUAR:",
-            targetNomor
+            targetFirestoreId
         );
 
         /* TUNGGU SUMBER YANG BERHASIL LEBIH DAHULU */
         const result =
             await smartofficeWaitBukaLockSuratKeluar(
-                targetNomor,
+                targetFirestoreId,
                 rowIndex,
                 nip,
                 role
@@ -9747,7 +9749,7 @@ async function smartofficeConfirmBukaLockSuratKeluar(){
 
         console.log(
             "BUKA LOCK SURAT KELUAR BERHASIL:",
-            targetNomor,
+            targetFirestoreId,
             result
         );
 
@@ -9849,15 +9851,16 @@ async function smartofficeConfirmBukaLockSuratKeluar(){
    WAIT SUBMIT SURAT KELUAR
    GAS SUKSES ATAU FIRESTORE BERUBAH: YANG DULUAN MENANG
 ========================================================== */
-function smartofficeWaitSubmitSuratKeluar(nomor, payload){
+function smartofficeWaitSubmitSuratKeluar(firestoreId, payload){
 
-    const targetNomor = String(nomor || "").trim();
+    const targetFirestoreId =
+        String(firestoreId || "").trim();
 
     return new Promise((resolve, reject) => {
 
-        if(!targetNomor){
+        if(!targetFirestoreId){
             reject(new Error(
-                "Nomor dokumen Surat Keluar tidak ditemukan."
+                "ID dokumen Firestore Surat Keluar tidak ditemukan."
             ));
             return;
         }
@@ -9911,19 +9914,19 @@ function smartofficeWaitSubmitSuratKeluar(nomor, payload){
         try{
             watcher =
                 smartofficeWatchSubmitSuratKeluarFirestore(
-                    targetNomor
+                    targetFirestoreId
                 );
 
             console.log(
                 "[WATCH SUBMIT SURAT KELUAR] WATCHER DIPASANG:",
-                targetNomor
+                targetFirestoreId
             );
 
             watcher.promise
                 .then(firestoreResult => {
                     console.log(
                         "[WATCH SUBMIT SURAT KELUAR] FIRESTORE BERUBAH:",
-                        targetNomor,
+                        targetFirestoreId,
                         firestoreResult
                     );
                     finish({
@@ -9937,7 +9940,7 @@ function smartofficeWaitSubmitSuratKeluar(nomor, payload){
 
                     console.warn(
                         "[WATCH SUBMIT SURAT KELUAR] WATCHER ERROR:",
-                        targetNomor,
+                        targetFirestoreId,
                         error
                     );
                 });
@@ -10149,18 +10152,19 @@ async function smartofficeSubmitSuratKeluar(event){
                     String(rowIndex)
             );
 
-        const targetNomor =
-            String(targetSurat?.nomor || "").trim();
+        // Ambil ID dokumen Firestore, bukan nomor surat.
+        const targetFirestoreId =
+            String(targetSurat?.firestoreId || "").trim();
 
-        if(!targetNomor){
+        if(!targetFirestoreId){
             throw new Error(
-                "Nomor dokumen Surat Keluar tidak ditemukan. Muat ulang data lalu coba lagi."
+                "ID dokumen Firestore Surat Keluar tidak ditemukan. Muat ulang data lalu coba lagi."
             );
         }
 
         /* TUNGGU GAS SUCCESS ATAU FIRESTORE BERUBAH */
         await smartofficeWaitSubmitSuratKeluar(
-            targetNomor,
+            targetFirestoreId,
             payload
         );
 
