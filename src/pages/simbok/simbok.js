@@ -6410,7 +6410,11 @@ async function simbokOpenPoaAddModal() {
 }
 
 /* Membuka modal POA yang sudah tersimpan untuk diedit atau dilihat. */
-async function simbokOpenPoaModal(master, month = 0) {
+async function simbokOpenPoaModal(
+  master,
+  month = 0,
+  requestedMode = "edit"
+) {
   if (!master) return;
 
   const modal = document.getElementById("simbokPoaModal");
@@ -6422,24 +6426,35 @@ async function simbokOpenPoaModal(master, month = 0) {
   monthSelect.disabled = false;
 
   simbokPoaEditingMaster = master;
+  
+  // Mengisi identitas Detail Menu sesuai ID yang tersedia di HTML.
+  const identity = {
+    simbokPoaKode: master.kodeDetailMenu || "-",
+    simbokPoaNama: master.namaDetailMenu || "-",
+    simbokPoaKodeMenu: master.kodeMenu || "-",
+    simbokPoaNamaMenu: master.namaMenu || "-",
+    simbokPoaKodeRincianMenu: master.kodeRincianMenu || "-",
+    simbokPoaNamaRincianMenu: master.namaRincianMenu || "-",
+    simbokPoaPemegang: master.namaPemegangProgram || "-"
+  };
 
-  document.getElementById("simbokPoaKode").textContent =
-    master.kodeDetailMenu || "-";
+  // Mengisi elemen hanya jika ID tersedia di HTML.
+  Object.entries(identity).forEach(([id, value]) => {
+    const element = document.getElementById(id);
 
-  document.getElementById("simbokPoaNama").textContent =
-    master.namaDetailMenu || "-";
+    if (element) {
+      element.textContent = value;
+    } else {
+      console.warn(`[simBOK] Elemen ${id} tidak ditemukan di HTML.`);
+    }
+  });
 
-  document.getElementById("simbokPoaMenu").textContent =
-    master.namaMenu || "-";
+  // Mengisi Tahun Anggaran pada input editor POA.
+  const yearInput = document.getElementById("simbokPoaEditorYear");
 
-  document.getElementById("simbokPoaRincian").textContent =
-    master.namaRincianMenu || "-";
-
-  document.getElementById("simbokPoaPemegang").textContent =
-    master.namaPemegangProgram || "-";
-
-  document.getElementById("simbokPoaTahun").textContent =
-    String(master.tahunAnggaran || "-");
+  if (yearInput) {
+    yearInput.value = String(master.tahunAnggaran || "");
+  }
 
   const initialMonth = Number(
     month || simbokGetPoaSelectedMonth() || 0
@@ -6450,13 +6465,42 @@ async function simbokOpenPoaModal(master, month = 0) {
       ? String(initialMonth)
       : "";
 
+  // Mode lihat detail selalu read-only.
+  // Mode edit tetap harus memenuhi hak akses pengguna.
   const canManage = simbokCanManageRPD(master);
 
-  modal.dataset.mode = canManage ? "edit" : "view";
+  const readOnly =
+    requestedMode === "view" || !canManage;
+
+  modal.dataset.mode = readOnly ? "view" : "edit";
 
   const saveButton = document.getElementById("simbokSavePoa");
-  if (saveButton) saveButton.hidden = !canManage;
 
+  if (saveButton) {
+    saveButton.hidden = readOnly;
+    saveButton.disabled = readOnly;
+  }
+
+  // Sembunyikan pemilih Detail Menu karena pengguna membuka
+  // POA yang sudah ada melalui tombol Edit atau Lihat Detail.
+  const pickerSection = document.getElementById(
+    "simbokPoaPickerSection"
+  );
+
+  if (pickerSection) {
+    pickerSection.hidden = true;
+  }
+
+  // Tampilkan editor POA agar seluruh isi modal terlihat.
+  const editorSection = document.getElementById(
+    "simbokPoaEditorSection"
+  );
+
+  if (editorSection) {
+    editorSection.hidden = false;
+  }
+
+  // Tampilkan modal setelah editor siap.
   modal.hidden = false;
 
   if (monthSelect.value) {
@@ -6886,25 +6930,35 @@ async function simbokLoadPoaModalMonth(month) {
     }
 
     const year = Number(master.tahunAnggaran || 0);
-    const monthLocked = simbokIsPoaMonthLocked(year, month);
+    const monthLocked = simbokIsPoaMonthLocked(year, month);    
 
-    // Hak edit tetap mengikuti hak akses pengguna dan status kunci bulan.
-    const canManage = simbokCanManageRPD(master);
-    const readOnly = !canManage || monthLocked;
-
+    // Ambil elemen modal dan tombol terlebih dahulu.
     const modal = document.getElementById("simbokPoaModal");
     const saveButton = document.getElementById("simbokSavePoa");
     const addButton = document.getElementById("simbokPoaAddComponent");
 
+    // Periksa hak akses pengguna.
+    const canManage = simbokCanManageRPD(master);
+
+    // Pertahankan mode lihat detail jika modal dibuka melalui tombol Lihat Detail.
+    const requestedView = modal?.dataset.mode === "view";
+
+    // Mode hanya bisa diedit jika pengguna berhak dan bulan tidak terkunci.
+    const readOnly =
+      requestedView || !canManage || monthLocked;
+
+    // Terapkan mode ke modal.
     if (modal) {
       modal.dataset.mode = readOnly ? "view" : "edit";
     }
 
+    // Atur tombol simpan.
     if (saveButton) {
       saveButton.hidden = readOnly;
       saveButton.disabled = readOnly;
     }
 
+    // Atur tombol tambah komponen.
     if (addButton) {
       addButton.hidden = readOnly;
       addButton.disabled = readOnly;
@@ -8318,7 +8372,8 @@ function simbokPopulatePoaMenuFilter() {
   simbokPopulatePoaRincianFilter();
 }
 
-/* Mengisi pilihan Rincian Menu berdasarkan Menu terpilih. */
+
+/* Mengisi Rincian Menu sesuai Menu yang dipilih. */
 function simbokPopulatePoaRincianFilter() {
   const select = document.getElementById("simbokPoaRincianFilter");
   if (!select) return;
@@ -8329,15 +8384,19 @@ function simbokPopulatePoaRincianFilter() {
 
   const previousValue = select.value;
 
+  // Aktifkan filter hanya jika Menu sudah dipilih.
+  select.disabled = !selectedMenu;
+
   const rincianList = SIMBOK_REF.rincian
     .filter(item => {
       const menuCode = String(item["KODE MENU"] || "");
       const status = String(item.STATUS || "").toUpperCase();
 
-      const menuMatch = !selectedMenu || menuCode === selectedMenu;
-      const statusMatch = !status || status === "AKTIF";
-
-      return menuMatch && statusMatch;
+      return (
+        selectedMenu &&
+        menuCode === selectedMenu &&
+        (!status || status === "AKTIF")
+      );
     })
     .filter((item, index, array) => {
       const code = String(item["KODE RINCIAN MENU"] || "");
@@ -8359,11 +8418,101 @@ function simbokPopulatePoaRincianFilter() {
     select.appendChild(option);
   });
 
-  // Pertahankan pilihan lama jika masih tersedia.
+  // Pertahankan pilihan jika masih sesuai dengan Menu.
   select.value = Array.from(select.options).some(option =>
     option.value === previousValue
   ) ? previousValue : "";
+
+  // Sinkronkan pilihan custom dropdown setelah daftar diperbarui.
+  simbokRenderPoaRincianCustomOptions();
 }
+
+
+
+/* Menampilkan pilihan Rincian Menu pada custom dropdown. */
+function simbokRenderPoaRincianCustomOptions() {
+  const select = document.getElementById("simbokPoaRincianFilter");
+  const wrap = document.getElementById("simbokPoaRincianOptions");
+  const selectedLabel = document.getElementById("simbokPoaRincianSelected");
+
+  if (!select || !wrap || !selectedLabel) return;
+
+  const selectedOption = select.options[select.selectedIndex];
+
+  selectedLabel.textContent =
+    selectedOption?.textContent || "Semua Rincian Menu";
+
+  // Membuat daftar pilihan berdasarkan option pada select internal.
+  wrap.innerHTML = "";
+
+  Array.from(select.options).forEach(option => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "simbok-poa-rincian-option";
+    button.textContent = option.textContent;
+    button.dataset.value = option.value;
+
+    if (option.value === select.value) {
+      button.classList.add("active");
+    }
+
+    wrap.appendChild(button);
+  });
+}
+
+
+/* Memasang interaksi custom dropdown Rincian Menu. */
+function simbokBindPoaRincianCustomEvents() {
+  const select = document.getElementById("simbokPoaRincianFilter");
+  const trigger = document.getElementById("simbokPoaRincianTrigger");
+  const dropdown = document.getElementById("simbokPoaRincianDropdown");
+  const options = document.getElementById("simbokPoaRincianOptions");
+
+  if (!select || !trigger || !dropdown || !options) return;
+
+  // Buka atau tutup dropdown.
+  simbokAddHandler(trigger, "click", () => {
+    if (select.disabled) return;
+
+    dropdown.hidden = !dropdown.hidden;
+
+    trigger.setAttribute(
+      "aria-expanded",
+      String(!dropdown.hidden)
+    );
+  });
+
+  // Memilih Rincian Menu.
+  simbokAddHandler(options, "click", event => {
+    const button = event.target.closest("[data-value]");
+    if (!button) return;
+
+    select.value = button.dataset.value;
+
+    // Perbarui label dan daftar pilihan.
+    simbokRenderPoaRincianCustomOptions();
+
+    // Tutup dropdown.
+    dropdown.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+
+    // Jalankan event change agar filter lama tetap bekerja.
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  // Menutup dropdown ketika klik di luar komponen.
+  simbokAddHandler(document, "click", event => {
+    const container = trigger.closest(".simbok-poa-rincian-filter");
+
+    if (container && !container.contains(event.target)) {
+      dropdown.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+
 
 /* Memperbarui label jumlah Detail Menu yang dipilih. */
 function simbokUpdatePoaDetailSelectedLabel() {
@@ -8409,7 +8558,7 @@ function simbokUpdatePoaDetailSelectedLabel() {
 }
 
 
-/* Menampilkan pilihan Detail Menu berdasarkan filter. */
+/* Menampilkan Detail Menu sesuai tahun, bulan, Menu, dan Rincian Menu. */
 function simbokRenderPoaDetailOptions() {
   const wrap = document.getElementById("simbokPoaDetailOptions");
   const searchInput = document.getElementById("simbokPoaDetailSearch");
@@ -8417,6 +8566,8 @@ function simbokRenderPoaDetailOptions() {
   if (!wrap) return;
 
   const year = simbokGetPoaSelectedYear();
+
+  const month = simbokGetPoaSelectedMonth();
 
   const selectedMenu = String(
     document.getElementById("simbokPoaMenuFilter")?.value || ""
@@ -8431,16 +8582,33 @@ function simbokRenderPoaDetailOptions() {
     .toLowerCase();
 
   const details = simbokMasters.filter(master => {
+    // Filter tahun anggaran.
     const yearMatch = Number(master.tahunAnggaran) === year;
 
+    // Filter Menu.
     const menuMatch =
       !selectedMenu ||
       String(master.kodeMenu || "") === selectedMenu;
 
+    // Filter Rincian Menu.
     const rincianMatch =
       !selectedRincian ||
       String(master.kodeRincianMenu || "") === selectedRincian;
 
+    // Filter kegiatan berdasarkan RPD bulan terpilih.
+    let monthMatch = true;
+
+    if (month) {
+      const baseline = simbokGetPoaBaseline(master, month);
+
+      monthMatch = Boolean(
+        baseline?.komponenRPD?.some(component =>
+          component.dataRPD?.digunakan === true
+        )
+      );
+    }
+
+    // Pencarian nama dan kode Detail Menu.
     const searchText = [
       master.kodeDetailMenu,
       master.namaDetailMenu,
@@ -8448,16 +8616,19 @@ function simbokRenderPoaDetailOptions() {
       master.namaRincianMenu
     ].join(" ").toLowerCase();
 
-    return yearMatch &&
+    return (
+      yearMatch &&
       menuMatch &&
       rincianMatch &&
-      (!keyword || searchText.includes(keyword));
+      monthMatch &&
+      (!keyword || searchText.includes(keyword))
+    );
   });
 
   if (!details.length) {
     wrap.innerHTML = `
       <div class="simbok-plan-empty">
-        Tidak ada Detail Menu yang sesuai dengan filter.
+        Tidak ada Detail Menu dengan kegiatan pada bulan terpilih.
       </div>
     `;
 
@@ -8488,8 +8659,6 @@ function simbokRenderPoaDetailOptions() {
 
   simbokUpdatePoaDetailSelectedLabel();
 }
-
-
 
 
 /* Render daftar kegiatan Master dengan status POA per bulan. */
@@ -8758,31 +8927,72 @@ async function simbokRenderPoaCards() {
     if (count) {
       count.textContent = `${cards.length} kegiatan`;
     }
-
-    // Tampilan kosong.
+    
+    // Tampilan kosong premium ketika tidak ada kartu POA.
     if (!cards.length) {
       wrap.innerHTML = `
         <div class="simbok-poa-empty">
+
+          <!-- Ilustrasi dokumen POA menggunakan SVG. -->
           <div class="simbok-poa-empty-icon">
-            <i class="fa-regular fa-calendar-xmark"></i>
+            <svg
+              viewBox="0 0 120 100"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect
+                x="25" y="13" width="58" height="72" rx="9"
+                fill="#EAF2FF"
+                stroke="#BBD3FA"
+                stroke-width="2"
+              />
+
+              <rect x="37" y="29" width="34" height="5" rx="2.5"
+                fill="#93B8F5"/>
+
+              <rect x="37" y="41" width="25" height="4" rx="2"
+                fill="#C0D5F5"/>
+
+              <rect x="37" y="51" width="31" height="4" rx="2"
+                fill="#C0D5F5"/>
+
+              <rect x="37" y="61" width="19" height="4" rx="2"
+                fill="#C0D5F5"/>
+
+              <circle cx="82" cy="70" r="20"
+                fill="#E9F8F0"
+                stroke="#B7E8CC"
+                stroke-width="2"/>
+
+              <path d="M82 60V80M72 70H92"
+                stroke="#22A06B"
+                stroke-width="4"
+                stroke-linecap="round"/>
+
+              <circle cx="25" cy="76" r="5" fill="#D9E8FF"/>
+              <circle cx="103" cy="27" r="5" fill="#D7F3E5"/>
+            </svg>
           </div>
 
-          <strong>
+          <!-- Judul tetap mengikuti bulan yang dipilih. -->
+          <strong class="simbok-poa-empty-title">
             ${month
               ? `Belum ada POA ${SIMBOK_RPD_MONTHS[month - 1]}`
               : "Tidak ada kegiatan yang ditemukan"}
           </strong>
 
-          <p>
+          <!-- Keterangan tetap mengikuti kondisi filter. -->
+          <p class="simbok-poa-empty-description">
             ${month
               ? "Hanya kegiatan dengan POA tersimpan dan total rencana lebih dari Rp0 yang ditampilkan pada filter bulan ini."
               : "Coba ubah kata pencarian atau pilihan filter Anda."}
           </p>
+
         </div>
       `;
 
       return;
-    }   
+    }  
         
     // Render kartu POA mengikuti desain mockup premium.
     wrap.innerHTML = cards.map(item => {
@@ -9116,7 +9326,8 @@ async function simbokRenderPoaCards() {
                 type="button"
                 class="simbok-poa-action-edit"
                 data-poa-open="${master.firestoreId}"
-                data-poa-month="${month || 0}">
+                data-poa-month="${month || 0}"
+                data-poa-mode="edit">
 
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 20h9"/>
@@ -9130,7 +9341,8 @@ async function simbokRenderPoaCards() {
                 type="button"
                 class="simbok-poa-action-view"
                 data-poa-open="${master.firestoreId}"
-                data-poa-month="${month || 0}">
+                data-poa-month="${month || 0}"
+                data-poa-mode="view">
 
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
@@ -9158,6 +9370,591 @@ async function simbokRenderPoaCards() {
     `;
   }
 }
+
+
+
+/* ======================================================
+   SIMBOK — CETAK POA PREMIUM
+   Sumber data: Master dan collection simbok_poa_bulanan
+====================================================== */
+
+/* Membentuk HTML dokumen cetak POA. */
+function simbokGeneratePoaPrintHTML(records, month, year) {
+  const monthName = SIMBOK_RPD_MONTHS[month - 1];
+
+  const escape = value => simbokEscape(String(value ?? "-"));
+
+  const formatRupiah = value =>
+    "Rp " + new Intl.NumberFormat("id-ID").format(
+      Number(value || 0)
+    );
+
+  // Kelompokkan data berdasarkan Menu.
+  const grouped = new Map();
+
+  records.forEach(record => {
+    const key = String(record.master.kodeMenu || "LAINNYA");
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        namaMenu: record.master.namaMenu || "MENU TANPA NAMA",
+        records: [],
+        total: 0
+      });
+    }
+
+    const group = grouped.get(key);
+
+    group.records.push(record);
+    // Menggunakan totalRencana yang sudah tersimpan.
+    group.total += Number(record.poa.totalRencana || 0);
+  });
+
+  let nomor = 0;
+  let grandTotal = 0;
+
+  const tableRows = [];
+
+  // Urutkan Menu berdasarkan kode Menu.
+  [...grouped.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0], "id"))
+    .forEach(([kodeMenu, group]) => {
+
+      // Baris judul Menu.
+      tableRows.push(`
+        <tr class="menu-heading">
+          <td colspan="13">
+            ${escape(kodeMenu)} — ${escape(group.namaMenu)}
+          </td>
+        </tr>
+      `);
+
+      // Urutkan Detail Menu dalam setiap Menu.
+      group.records.sort((a, b) =>
+        String(a.master.kodeDetailMenu || "").localeCompare(
+          String(b.master.kodeDetailMenu || ""),
+          "id"
+        )
+      );
+
+      group.records.forEach(record => {
+        const master = record.master;
+        const poa = record.poa;
+
+        const actuals = Array.isArray(poa.rencanaAktual)
+          ? poa.rencanaAktual
+          : [];
+
+        const components = Array.isArray(poa.komponenRPD)
+          ? poa.komponenRPD
+          : [];
+
+        // Pasangkan data komponen dengan nilai aktual berdasarkan key.
+        const activeComponents = components.map(component => {
+          const actual = actuals.find(item =>
+            String(item.key) === String(component.key)
+          );
+
+          return { component, actual };
+        }).filter(item =>
+          item.actual && item.actual.digunakan === true
+        );
+        
+        // Satu Detail Menu dihitung sebagai satu kegiatan.
+        // Kolom identitas kegiatan digabung menggunakan rowspan.
+        if (activeComponents.length > 0) {
+          nomor += 1;
+
+          const rowSpan = activeComponents.length;
+
+          activeComponents.forEach(({ component, actual }, index) => {
+            // Volume diuraikan dari data aktual POA.
+            const volume = [
+              `${actual.jumlahOrang ?? component.jumlahOrang ?? 0} ${component.satuanOrang || "orang"}`,
+              `${actual.jumlahLokasi ?? 0} ${component.satuanLokasi || "lokasi"}`,
+              `${actual.frekuensi ?? 0} ${component.satuanFrekuensi || "kali"}`
+            ].join(" × ");
+
+            const hargaSatuan = Number(actual.hargaSatuan || 0);
+            const totalBelanja = Number(actual.jumlah || 0);
+
+            // Kolom identitas hanya dicetak pada baris pertama,
+            // kemudian digabung secara vertikal mengikuti jumlah belanja.
+            const identityCells = index === 0 ? `
+              <td class="center" rowspan="${rowSpan}">${nomor}</td>
+              <td rowspan="${rowSpan}">${escape(master.namaMenu)}</td>
+              <td rowspan="${rowSpan}">${escape(master.namaRincianMenu)}</td>
+              <td rowspan="${rowSpan}">${escape(master.namaDetailMenu)}</td>
+              <td rowspan="${rowSpan}">${escape(poa.definisiOperasional || master.definisiOperasional)}</td>
+              <td rowspan="${rowSpan}">${escape(poa.lokasiPelaksanaan)}</td>
+              <td rowspan="${rowSpan}">${escape(poa.tenagaPelaksana)}</td>
+            ` : "";
+
+            tableRows.push(`
+              <tr class="component-row">
+                ${identityCells}
+                <td>${escape(component.jenisBelanja)}</td>
+                <td class="volume">${escape(volume)}</td>
+                <td class="number">${formatRupiah(hargaSatuan)}</td>
+                <td class="number">${formatRupiah(totalBelanja)}</td>
+                <td></td>
+                <td></td>
+              </tr>
+            `);
+          });
+        }
+      });
+
+      // Baris jumlah per Menu.
+      tableRows.push(`
+        <tr class="menu-total">
+          <td colspan="9">
+            JUMLAH ${escape(group.namaMenu)}
+          </td>
+          <td colspan="2" class="number">
+            ${formatRupiah(group.total)}
+          </td>
+          <td colspan="2"></td>
+        </tr>
+      `);
+
+      grandTotal += group.total;
+    });
+
+  return `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>POA ${escape(monthName)} ${year}</title>
+
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    margin: 0;
+    font-size: 9px;
+    background: #fff;
+  }
+
+  .document {
+    width: 100%;
+  }
+
+  .document-header {
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #1e3a5f;
+  }
+
+  .document-header .eyebrow {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #64748b;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .document-header h1 {
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin: 0;
+    color: #17365d;
+    font-weight: 800;
+  }
+
+  .document-header .period {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 7px;
+  }
+
+  .table-wrap {
+    width: 100%;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  th {
+    background: #17365d;
+    color: #fff;
+    border: 1px solid #b8c5d6;
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 8px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+
+  td {
+    border: 1px solid #aab6c5;
+    padding: 6px 4px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .number {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .volume {
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 8px;
+  }
+
+  .menu-heading td {
+    background: #ffeb00;
+    color: #172033;
+    font-weight: 800;
+    text-align: center;
+    font-size: 10px;
+    padding: 7px;
+    text-transform: uppercase;
+    border: 1px solid #b59b00;
+  }
+
+  .menu-total td {
+    background: #f6b58b;
+    color: #40220e;
+    font-weight: 800;
+    padding: 7px 5px;
+    border: 1px solid #c98b62;
+  }
+
+  .grand-total td {
+    background: #17365d;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 9px 6px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+  }
+
+  /* Menengahkan identitas kegiatan yang digabung secara vertikal. */
+  .component-row td[rowspan] {
+    vertical-align: middle;
+  }
+
+  /* Tata letak tanda tangan dua kolom di bawah tabel POA. */
+  .signature-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 28px;
+    width: 100%;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .signature-box {
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .signature-box p {
+    margin: 2px 0;
+  }
+
+  .signature-role {
+    font-weight: 700;
+  }
+
+  .signature-space {
+    height: 65px;
+  }
+
+  .signature-name {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  @media print {
+    .signature-section {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+
+  .print-footer {
+    width: 100%;
+    margin-top: 8px;
+    margin-bottom: 18px;
+    text-align: left;
+    font-size: 8px;
+    color: #64748b;
+  }
+
+  .print-button {
+    display: block;
+    margin: 18px auto;
+    padding: 10px 24px;
+    background: #17365d;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  @media print {
+    .print-button {
+      display: none;
+    }
+
+    body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="document">
+
+  <header class="document-header">
+    <div class="eyebrow">Dokumen Rencana Kegiatan Bantuan Operasional Kesehatan - Puskesmas Nambo</div>
+    <h1>PLAN OF ACTION (POA)</h1>
+    <div class="period">Bulan ${escape(monthName)} ${year}</div>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      
+      <colgroup>
+        <col style="width:3%">
+        <col style="width:9%">
+        <col style="width:9%">
+        <col style="width:10%">
+        <col style="width:12%">
+        <col style="width:7%">
+        <col style="width:8%">
+        <col style="width:8%">
+        <col style="width:13%">
+        <col style="width:6%">
+        <col style="width:7%">
+        <col style="width:4%">
+        <col style="width:4%">
+      </colgroup>
+
+      <thead>
+        <tr>
+          <th>NO</th>
+          <th>MENU</th>
+          <th>RINCIAN MENU</th>
+          <th>DETAIL MENU</th>
+          <th>DEFINISI OPERASIONAL</th>
+          <th>LOKASI</th>
+          <th>TENAGA PELAKSANA</th>
+          <th>JENIS BELANJA</th>
+          <th>VOLUME</th>
+          <th>HARGA SATUAN</th>
+          <th>TOTAL BELANJA</th>
+          <th>PARAF</th>
+          <th>OUTPUT</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${
+          tableRows.length
+            ? tableRows.join("")
+            : `<tr><td colspan="13" class="empty">
+                Belum ada data POA tersimpan untuk periode ini.
+              </td></tr>`
+        }
+
+        ${
+          tableRows.length
+            ? `
+              <tr class="grand-total">
+                <td colspan="9">TOTAL KESELURUHAN</td>
+                <td colspan="2" class="number">
+                  ${formatRupiah(grandTotal)}
+                </td>
+                <td colspan="2"></td>
+              </tr>
+            `
+            : ""
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Keterangan penerbitan otomatis dokumen -->
+  <div class="print-footer">
+    Dokumen ini diterbitkan secara otomatis melalui Aplikasi simNambo
+    <span>· ${escape(monthName)} ${year}</span>
+  </div>
+
+  <!-- Blok tanda tangan dokumen POA -->
+  <div class="signature-section">
+
+    <div class="signature-box">
+      <p>Mengetahui,</p>
+      <p class="signature-role">Kepala Puskesmas Nambo</p>
+
+      <div class="signature-space"></div>
+
+      <p class="signature-name">(........................................)</p>
+      <p>NIP. ........................................</p>
+    </div>
+
+    <div class="signature-box">
+      <p>Pengelola BOK,</p>
+      <p class="signature-role">&nbsp;</p>
+
+      <div class="signature-space"></div>
+
+      <p class="signature-name">(........................................)</p>
+      <p>NIP. ........................................</p>
+    </div>
+
+  </div>  
+
+</div>
+
+<button class="print-button" onclick="window.print()">
+  Cetak / Simpan PDF
+</button>
+
+</body>
+</html>
+  `;
+}
+
+
+/* Membuka dokumen cetak POA bulan terpilih. */
+function simbokPrintPoa() {
+  const month = simbokGetPoaSelectedMonth();
+  const year = simbokGetPoaSelectedYear();
+
+  if (!month) {
+    simbokShowFeedbackModal({
+      type: "warning",
+      title: "Pilih Bulan",
+      message: "Pilih bulan terlebih dahulu sebelum mencetak POA."
+    });
+    return;
+  }
+
+  // Buka jendela cetak langsung dari interaksi tombol.
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    simbokShowFeedbackModal({
+      type: "error",
+      title: "Popup Diblokir",
+      message: "Izinkan popup browser untuk mencetak POA."
+    });
+    return;
+  }
+
+  // Ambil Master sesuai tahun dan filter yang sedang dipilih.
+  const selectedMenu = String(
+    document.getElementById("simbokPoaMenuFilter")?.value || ""
+  );
+
+  const selectedRincian = String(
+    document.getElementById("simbokPoaRincianFilter")?.value || ""
+  );
+
+  const keyword = String(
+    document.getElementById("simbokPoaSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const masters = simbokMasters.filter(master => {
+    if (Number(master.tahunAnggaran) !== year) return false;
+
+    if (
+      selectedMenu &&
+      String(master.kodeMenu || "") !== selectedMenu
+    ) return false;
+
+    if (
+      selectedRincian &&
+      String(master.kodeRincianMenu || "") !== selectedRincian
+    ) return false;
+
+    if (
+      simbokPoaSelectedDetails.size > 0 &&
+      !simbokPoaSelectedDetails.has(String(master.firestoreId))
+    ) return false;
+
+    const searchable = [
+      master.kodeDetailMenu,
+      master.namaDetailMenu,
+      master.namaMenu,
+      master.namaRincianMenu
+    ].join(" ").toLowerCase();
+
+    return !keyword || searchable.includes(keyword);
+  });
+
+  // Ambil POA tersimpan pada bulan terpilih.
+  const records = masters.map(master => ({
+    master,
+    poa: simbokGetPoa(master, month)
+  })).filter(record =>
+    Boolean(record.poa)
+  );
+
+  const html = simbokGeneratePoaPrintHTML(
+    records,
+    month,
+    year
+  );
+
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+
+  // Tunggu dokumen selesai dirender sebelum membuka dialog cetak.
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+  };
+}
+
 
 
 
@@ -9982,11 +10779,15 @@ function simbokInitPlanning() {
     simbokRenderPoaCards
   );
 
-  // Filter bulan.
+  // Filter bulan memperbarui daftar Detail Menu dan kartu POA.
   simbokAddHandler(
     document.getElementById("simbokPoaMonthFilter"),
     "change",
-    simbokRenderPoaCards
+    () => {
+      simbokPoaSelectedDetails.clear();
+      simbokRenderPoaDetailOptions();
+      simbokRenderPoaCards();
+    }
   );
 
   // Filter tahun.
@@ -10022,6 +10823,12 @@ function simbokInitPlanning() {
       simbokRenderPoaCards();
     }
   );
+
+  // Mengaktifkan interaksi custom dropdown Rincian Menu.
+  simbokBindPoaRincianCustomEvents();
+
+  // Menampilkan pilihan awal.
+  simbokRenderPoaRincianCustomOptions();
 
   // Buka dropdown Detail Menu.
   simbokAddHandler(
@@ -10140,6 +10947,12 @@ function simbokInitPlanning() {
     }
   );
 
+  // Menjalankan cetak POA sesuai bulan dan tahun yang dipilih.
+  simbokAddHandler(
+    document.getElementById("simbokPoaPrintButton"),
+    "click",
+    simbokPrintPoa
+  );
 
 
   /* ======================================================
@@ -10161,7 +10974,7 @@ function simbokInitPlanning() {
   // TAMBAHKAN BARIS INI
   simbokBindPoaDetailPickerEvents();
 
-  // Buka modal dari tombol pada card.
+  // Membuka modal POA berdasarkan tombol Edit atau Lihat Detail.
   simbokAddHandler(
     document.getElementById("simbokPoaCardList"),
     "click",
@@ -10175,10 +10988,11 @@ function simbokInitPlanning() {
 
       if (!master) return;
 
-      simbokOpenPoaModal(
-        master,
-        Number(button.dataset.poaMonth || 0)
-      );
+      const month = Number(button.dataset.poaMonth || 0);
+      const mode = button.dataset.poaMode || "edit";
+
+      // Mode view selalu read-only; mode edit tetap mengikuti hak akses.
+      simbokOpenPoaModal(master, month, mode);
     }
   );
 
