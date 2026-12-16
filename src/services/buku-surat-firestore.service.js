@@ -377,6 +377,12 @@ export async function smartofficeGetSuratKeluarFirestore(
                         rowIndex:
                             data.rowIndex || 0,
 
+                        // ID asli dokumen Firestore, contoh: 2026_0001.
+                        // Dipakai khusus untuk kebutuhan watcher.
+                        firestoreId:
+                            docSnapshot.id,
+
+                        // Nomor surat tetap dipertahankan untuk tampilan frontend.
                         nomor:
                             data.nomor ||
                             docSnapshot.id,
@@ -486,12 +492,14 @@ export async function smartofficeGetSuratKeluarFirestore(
    DEFAULT: DETEKSI PERUBAHAN DATA
    expectedStatus: OPSIONAL, MIS. "DRAFT"
 ===================================================== */
+// Memantau perubahan dokumen Surat Keluar berdasarkan ID Firestore.
 export function smartofficeWatchSubmitSuratKeluarFirestore(
-    nomor,
+    firestoreId,
     expectedStatus = ""
 ){
-    const targetNomor =
-        String(nomor || "").trim();
+    // Pastikan ID dokumen Firestore yang digunakan.
+    const targetFirestoreId =
+        String(firestoreId || "").trim();
 
     const targetStatus =
         String(expectedStatus || "")
@@ -543,9 +551,10 @@ export function smartofficeWatchSubmitSuratKeluarFirestore(
         stop();
     }
 
-    if(!targetNomor){
+    // Tolak pemasangan watcher jika ID dokumen tidak tersedia.
+    if(!targetFirestoreId){
         const error = new Error(
-            "Nomor dokumen Surat Keluar wajib diisi."
+            "ID dokumen Firestore Surat Keluar wajib diisi."
         );
 
         initialized = true;
@@ -559,10 +568,11 @@ export function smartofficeWatchSubmitSuratKeluarFirestore(
         };
     }
 
+    // Pantau dokumen berdasarkan ID tahun_nomor.
     const targetRef = doc(
         smartofficeFirestore,
         "suratKeluar",
-        targetNomor
+        targetFirestoreId
     );
 
     unsubscribeSnapshot = onSnapshot(
@@ -620,8 +630,7 @@ export function smartofficeWatchSubmitSuratKeluarFirestore(
 
             resolveChange({
                 success: true,
-                source: "firestore",
-                nomor: targetNomor,
+                source: "firestore",                
                 firestoreId: snapshot.id,
                 data: currentData
             });
