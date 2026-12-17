@@ -80,7 +80,11 @@ const smartofficeModules = {
         import("../pages/profil-puskesmas/profil-puskesmas.js"),
 
     simbok: () =>
-        import("../pages/simbok/simbok.js")
+        import("../pages/simbok/simbok.js"),
+
+    // Modul Data Pajak
+    "data-pajak": () =>
+        import("../pages/data-pajak/data-pajak.js")
 };
 
 
