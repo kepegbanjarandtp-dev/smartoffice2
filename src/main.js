@@ -27,6 +27,7 @@ import "./pages/pusat-dokumen/penomoran-sk.css";
 import "./pages/smartspd-blud/smartspd-blud.css";
 import "./pages/pengelolaan-spd/pengelolaan-spd.css";
 import "./pages/profil-puskesmas/profil-puskesmas.css";
+import "./pages/data-pajak/data-pajak.css";
 import "./pages/simbok/simbok.css";
 
 
