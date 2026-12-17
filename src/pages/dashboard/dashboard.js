@@ -1196,6 +1196,32 @@ function smartofficeInitDashboardMenu(){
     }
 
     /* ======================================================
+       MENU DATA PAJAK
+    ====================================================== */
+    const dataPajakMenu = document.getElementById(
+        "smartofficeDataPajakMenuCard"
+    );
+
+    if (dataPajakMenu) {
+        const handler = async function () {
+
+            // Mencegah navigasi jika dashboard sudah dihancurkan.
+            if (smartofficeDashboardDestroyed) {
+                return;
+            }
+
+            // Membuka halaman Data Pajak.
+            await smartofficeNavigate("data-pajak");
+        };
+
+        dataPajakMenu.addEventListener("click", handler);
+
+        smartofficeDashboardMenuHandlers[
+            "smartofficeDataPajakMenuCard"
+        ] = handler;
+    }
+
+    /* ======================================================
        MENU DALAM PENGEMBANGAN
     ====================================================== */
     const menuPengembangan = [
@@ -1241,14 +1267,7 @@ function smartofficeInitDashboardMenu(){
             message:
                 "Fitur Jurnal Apel sedang dalam pengembangan."
         },
-
-        {
-            id:
-                "smartofficeDataPajakMenuCard",
-            message:
-                "Fitur Data Pajak sedang dalam pengembangan."
-        },
-        
+          
         {
             id:
                 "smartofficeSPDBOKMenuCard",
