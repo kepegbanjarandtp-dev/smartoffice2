@@ -5,7 +5,8 @@ import {
     getDocs,
     query,
     where,
-    onSnapshot
+    onSnapshot,
+    updateDoc
 } from "firebase/firestore";
 
 import {
@@ -382,6 +383,10 @@ export async function smartofficeGetSuratKeluarFirestore(
                         firestoreId:
                             docSnapshot.id,
 
+                        // Data Surat Tugas jika sudah pernah dibuat.
+                        suratTugas:
+                            data.suratTugas || null,
+
                         // Nomor surat tetap dipertahankan untuk tampilan frontend.
                         nomor:
                             data.nomor ||
@@ -648,4 +653,53 @@ export function smartofficeWatchSubmitSuratKeluarFirestore(
         promise,
         unsubscribe: stop
     };
+}
+
+
+/* =====================================================
+   SIMPAN SURAT TUGAS
+   Menyimpan data sebagai properti suratTugas
+   pada dokumen suratKeluar yang sudah ada.
+===================================================== */
+export async function smartofficeSaveSuratTugasFirestore(
+    firestoreId,
+    suratTugas
+){
+
+    try{
+
+        // Validasi ID dokumen Surat Keluar.
+        if(!firestoreId){
+            throw new Error("ID Surat Keluar tidak ditemukan.");
+        }
+
+        // Referensi dokumen Surat Keluar yang sudah ada.
+        const suratRef = doc(
+            smartofficeFirestore,
+            "suratKeluar",
+            String(firestoreId)
+        );
+
+        // Simpan data Surat Tugas sebagai satu properti.
+        await updateDoc(suratRef, {
+            suratTugas: {
+                ...suratTugas,
+                updatedAt: new Date().toISOString()
+            }
+        });
+
+        return {
+            success: true,
+            message: "Surat Tugas berhasil disimpan."
+        };
+
+    }catch(error){
+
+        console.error(
+            "Simpan Surat Tugas Firestore Error:",
+            error
+        );
+
+        throw error;
+    }
 }
