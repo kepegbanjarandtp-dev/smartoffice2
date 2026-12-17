@@ -35,7 +35,8 @@ import {
     smartofficeGetMasterSuratFirestore,
     smartofficeGetSuratMasukFirestore,
     smartofficeGetSuratKeluarFirestore,
-    smartofficeWatchSubmitSuratKeluarFirestore
+    smartofficeWatchSubmitSuratKeluarFirestore,
+    smartofficeSaveSuratTugasFirestore
 } from "../../services/buku-surat-firestore.service.js";
 
 // --- UTILS ---
@@ -46,8 +47,10 @@ import {
     smartofficeGenerateLaporanSuratKeluar
 } from "../../utils/print.js";
 
+// Mengambil data seluruh pegawai dari Firestore untuk form Surat Tugas.
 import {
-    smartofficeGetKapusFromFirestore
+    smartofficeGetKapusFromFirestore,
+    smartofficeGetAllPegawaiFromFirestore
 } from "../../services/pegawai-firestore.service.js";
 
 
@@ -116,6 +119,22 @@ let smartofficeBukuSuratPageInstance = 0;
 let smartofficeBukuSuratDisposisiTimer = null;
 let smartofficeBukuSuratInlineTimer = null;
 let smartofficeBukuSuratDisposisiOutsideClickHandler = null;
+
+/* ======================================================
+   GLOBAL STATE SURAT TUGAS
+====================================================== */
+
+// Menyimpan data pegawai setelah pertama kali dimuat.
+let smartofficeSuratTugasPegawaiData = null;
+
+// Menyimpan referensi Surat Keluar yang sedang diproses.
+let smartofficeSuratTugasReferensi = null;
+
+// Menyimpan daftar pegawai yang dipilih untuk Surat Tugas.
+let smartofficeSuratTugasPegawaiSelected = [];
+
+// Mencegah penyimpanan Surat Tugas berulang.
+let smartofficeSuratTugasIsSubmitting = false;
 
 
 /* ============================================================================
@@ -7167,7 +7186,59 @@ function renderSuratKeluar(){
                         <span>Buka Lock</span>
                     </button>
                 `;
-            }
+            }            
+
+            /* ==========================================
+               ACTION SURAT TUGAS
+               Hanya untuk klasifikasi:
+               800.1.11.1 - Surat Perintah Dinas/Surat Tugas
+            ========================================== */
+
+            // Normalisasi klasifikasi agar aman terhadap spasi.
+            const klasifikasiSurat = String(
+                item.klasifikasi || ""
+            )
+            .trim()
+            .replace(/\s+/g, " ");
+
+            // Klasifikasi yang diizinkan untuk Surat Tugas.
+            const isKlasifikasiSuratTugas =
+                klasifikasiSurat ===
+                "800.1.11.1 - Surat Perintah Dinas/Surat Tugas";
+
+            // Tombol hanya muncul untuk klasifikasi tersebut.
+            const suratTugasButton =
+                canView && isKlasifikasiSuratTugas
+                    ? `
+                        <button
+                            type="button"
+                            class="
+                                smartoffice-suratkeluar-card-action
+                                smartoffice-suratkeluar-action-edit
+                            "
+                            data-action="buat-surat-tugas"
+                            data-firestore-id="${String(item.firestoreId || "")}"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M6 2h9l3 3v17H6z"/>
+                                <path d="M14 2v4h4"/>
+                                <path d="M9 12h6"/>
+                                <path d="M9 16h6"/>
+                            </svg>
+
+                            <span>
+                                ${item.suratTugas ? "Lihat Surat Tugas" : "Buat Surat Tugas"}
+                            </span>
+                        </button>
+                    `
+                    : "";
 
             /*
              * FOOTER
@@ -7175,8 +7246,12 @@ function renderSuratKeluar(){
              * USER / role lain pada LOCK:
              * hanya Lihat Surat
              */
+            // Menentukan layout footer berdasarkan jumlah aksi yang tersedia.
+            const hasFooterAction =
+                Boolean(actionButton || suratTugasButton);
+
             const footerClass =
-                actionButton
+                hasFooterAction
                     ? "smartoffice-suratkeluar-card-footer"
                     : "smartoffice-suratkeluar-card-footer smartoffice-suratkeluar-card-footer-single";
 
@@ -7434,11 +7509,46 @@ function renderSuratKeluar(){
                             ""
                         }
                         ${actionButton}
+
+                        ${suratTugasButton}
                     </div>
                 </div>
             `;
         }).join("");
 }
+
+
+/* ======================================================
+   EVENT LISTENER TOMBOL SURAT TUGAS
+   Mengambil ID Surat Keluar dari data attribute.
+====================================================== */
+document
+    .getElementById("smartofficeSuratKeluarList")
+    ?.addEventListener("click", function(event) {
+
+        const button = event.target.closest(
+            '[data-action="buat-surat-tugas"]'
+        );
+
+        if (!button) return;
+
+        const firestoreId = button.dataset.firestoreId;
+
+        // Cari data dari array yang sudah tersedia.
+        const item = suratKeluarViewData.find(
+            surat => String(surat.firestoreId || "") === firestoreId
+        );
+
+        if (!item) {
+            smartofficeShowToast(
+                "Data Surat Keluar tidak ditemukan.",
+                "error"
+            );
+            return;
+        }
+
+        smartofficeOpenFormSuratTugas(item);
+    });
 
 
 /* ======================================================
@@ -10396,6 +10506,1917 @@ function smartofficeInitKodeSuratSearch(){
 
 
 /* ======================================================
+   BUKA FORM SURAT TUGAS
+   - Mengisi referensi Surat Keluar.
+   - Memuat data pegawai saat modal dibuka.
+   - Data pegawai disimpan sementara agar tidak
+     membaca Firestore berulang kali.
+====================================================== */
+async function smartofficeOpenFormSuratTugas(item){
+
+    const modal =
+        document.getElementById(
+            "smartofficeSuratTugasFormModal"
+        );
+
+    const form =
+        document.getElementById(
+            "smartofficeSuratTugasForm"
+        );
+
+    if(!modal || !form || !item){
+        return;
+    }
+
+    // Simpan referensi Surat Keluar yang dipilih.
+    smartofficeSuratTugasReferensi = item;
+
+    // Tampilkan tombol cetak hanya jika Surat Tugas sudah tersimpan.
+    const tombolCetak = document.getElementById(
+        "smartofficeSuratTugasCetak"
+    );
+
+    if(tombolCetak){
+        tombolCetak.style.display = item.suratTugas
+            ? "inline-flex"
+            : "none";
+    }
+
+    // Isi nomor surat dari data Surat Keluar.
+    const nomor =
+        document.getElementById(
+            "smartofficeSuratTugasNomor"
+        );
+
+    if(nomor){
+        nomor.value =
+            item.nomorSurat ||
+            item.nomor ||
+            "";
+    }
+
+    // Konversi tanggal DD-MM-YYYY menjadi YYYY-MM-DD.
+    const tanggalInput =
+        document.getElementById(
+            "smartofficeSuratTugasTanggalSurat"
+        );
+
+    if(tanggalInput){
+
+        const tanggal =
+            String(item.tanggal || "").trim();
+
+        const parts =
+            tanggal.split("-");
+
+        tanggalInput.value =
+            parts.length === 3
+                ? `${parts[2]}-${parts[1]}-${parts[0]}`
+                : "";
+    }    
+
+    // Tampilkan modal.
+    modal.classList.add("show");
+
+    // Muat pegawai hanya jika belum pernah dimuat.
+    if(
+        !Array.isArray(
+            smartofficeSuratTugasPegawaiData
+        )
+    ){
+        try{
+
+            smartofficeShowGlobalLoading();
+
+            const result =
+                await smartofficeGetAllPegawaiFromFirestore();
+
+            if(!result?.success){
+                throw new Error(
+                    result?.message ||
+                    "Gagal memuat data pegawai."
+                );
+            }
+
+            smartofficeSuratTugasPegawaiData =
+                Array.isArray(result.data)
+                    ? result.data
+                    : [];
+
+        }catch(error){
+
+            console.error(
+                "Load Pegawai Surat Tugas Error:",
+                error
+            );
+
+            smartofficeShowToast(
+                "Gagal memuat data pegawai.",
+                "error"
+            );
+
+        }finally{
+            smartofficeHideGlobalLoading();
+        }
+    }
+
+    // ==================================================
+    // MUAT DATA SURAT TUGAS
+    // ==================================================
+
+    // Ambil data Surat Tugas yang sudah tersimpan.
+    const dataTugas = item.suratTugas || null;
+
+    // Isi data lama jika Surat Tugas sudah pernah dibuat.
+    const fieldSuratTugas = {
+        smartofficeSuratTugasDasar: dataTugas?.dasar || "",
+        smartofficeSuratTugasTanggalAwal: dataTugas?.tanggalAwal || "",
+        smartofficeSuratTugasTanggalAkhir: dataTugas?.tanggalAkhir || "",
+        smartofficeSuratTugasTempat: dataTugas?.tempat || "",
+        smartofficeSuratTugasUntuk: dataTugas?.untuk || ""
+    };
+
+    Object.entries(fieldSuratTugas).forEach(([id, value]) => {
+        const field = document.getElementById(id);
+        if(field) field.value = value;
+    });
+
+    // Tentukan pegawai yang ditampilkan.
+    if(dataTugas && Array.isArray(dataTugas.pegawai)){
+        // Ambil NIP dari data Surat Tugas tersimpan.
+        smartofficeSuratTugasPegawaiSelected =
+            dataTugas.pegawai
+                .map(item => String(item.nip || ""))
+                .filter(Boolean);
+    }else{
+        // Untuk Surat Tugas baru, ambil pegawai dari tujuan Surat Keluar.
+        const namaPenerima = String(item.tujuan || "")
+            .split(";")
+            .map(nama => nama.trim())
+            .filter(Boolean);
+
+        smartofficeSuratTugasPegawaiSelected =
+            namaPenerima
+                .map(nama => {
+                    const ditemukan =
+                        smartofficeSuratTugasPegawaiData.find(pegawai => {
+                            const namaPegawai = String(
+                                pegawai.nama || pegawai.NAMA || ""
+                            ).trim().toLowerCase();
+
+                            return namaPegawai === nama.toLowerCase();
+                        });
+
+                    return ditemukan ? String(ditemukan.nip || "") : null;
+                })
+                .filter(Boolean);
+    }
+
+    // Hilangkan NIP duplikat.
+    smartofficeSuratTugasPegawaiSelected = [
+        ...new Set(smartofficeSuratTugasPegawaiSelected)
+    ];
+
+    // Tampilkan daftar pegawai.
+    smartofficeInitTambahPegawaiSuratTugas();
+    smartofficeRenderSuratTugasPegawai();
+
+    // Inisialisasi pilihan penandatangan.
+    smartofficeInitPenandatanganSuratTugas();
+
+    // ==================================================
+    // PULIHKAN DATA PENANDATANGAN
+    // ==================================================
+    if(dataTugas?.penandatangan){
+        const jenisSelect = document.getElementById(
+            "smartofficeSuratTugasJenisPenandatangan"
+        );
+
+        const namaSelect = document.getElementById(
+            "smartofficeSuratTugasPenandatangan"
+        );
+
+        if(jenisSelect && namaSelect){
+            jenisSelect.value = dataTugas.penandatangan.jenis || "";
+
+            // Bangun ulang daftar nama sesuai jenis penandatangan.
+            jenisSelect.dispatchEvent(new Event("change"));
+
+            // Pulihkan nama penandatangan yang tersimpan.
+            namaSelect.value = dataTugas.penandatangan.nip || "";
+
+            // Perbarui pangkat/golongan berdasarkan nama terpilih.
+            namaSelect.dispatchEvent(new Event("change"));
+        }
+    }
+
+    // ==================================================
+    // MODE LIHAT / EDIT BERDASARKAN ROLE
+    // PJ, ADMIN, SUPERADMIN boleh mengedit Surat Tugas.
+    // Role lainnya hanya dapat melihat.
+    // ==================================================
+
+    // Ambil role pengguna yang sedang login.
+    const sessionData = smartofficeGetSession();
+
+    const role = String(
+        sessionData?.role || ""
+    ).trim().toUpperCase();
+
+    // Role yang diizinkan mengedit Surat Tugas.
+    const canEditSuratTugas = [
+        "PJ",
+        "ADMIN",
+        "SUPERADMIN"
+    ].includes(role);
+
+    // Surat Tugas yang sudah ada hanya bisa diedit
+    // oleh role yang memiliki izin.
+    const isReadOnly = Boolean(dataTugas) && !canEditSuratTugas;
+
+    // Atur input form.
+    form.querySelectorAll("input, textarea, select").forEach(field => {
+        field.disabled = isReadOnly;
+    });
+
+    // Atur tombol tambah pegawai.
+    const tombolTambah = document.getElementById(
+        "smartofficeSuratTugasTambahPegawai"
+    );
+
+    if(tombolTambah){
+        tombolTambah.hidden = isReadOnly;
+    }
+
+    // Atur tombol hapus pegawai.
+    const daftarPegawai = document.getElementById(
+        "smartofficeSuratTugasPegawaiList"
+    );
+
+    if(daftarPegawai){
+        daftarPegawai.querySelectorAll("button").forEach(button => {
+            button.hidden = isReadOnly;
+        });
+    }
+
+    // Atur tombol simpan.
+    const tombolSimpan = document.getElementById(
+        "smartofficeSuratTugasSimpan"
+    );
+
+    if(tombolSimpan){
+        tombolSimpan.hidden = isReadOnly;
+    }
+
+    // Ubah judul modal sesuai mode.
+    const judulModal = modal.querySelector("h3");
+
+    if(judulModal){
+        judulModal.textContent = isReadOnly
+            ? "Lihat Surat Tugas"
+            : dataTugas
+                ? "Edit Surat Tugas"
+                : "Buat Surat Tugas";
+    }
+
+    // Pasang listener submit satu kali.
+    if(!form.dataset.submitReady){
+        form.addEventListener("submit", function(event){
+            event.preventDefault();
+            smartofficeSubmitSuratTugas();
+        });
+
+        form.dataset.submitReady = "1";
+    }
+}
+
+/* ======================================================
+   CLOSE FORM SURAT TUGAS
+====================================================== */
+function smartofficeCloseFormSuratTugas(){
+
+    // Ambil modal Surat Tugas.
+    const modal = document.getElementById(
+        "smartofficeSuratTugasFormModal"
+    );
+
+    // Tutup modal dengan menghapus class show.
+    if(modal){
+        modal.classList.remove("show");
+    }
+}
+
+/* ======================================================
+   INIT PENANDATANGAN SURAT TUGAS
+
+   - KAPUS hanya menampilkan pegawai role KAPUS.
+   - PJ hanya menampilkan pegawai role PJ.
+   - Hanya pegawai berstatus AKTIF.
+   - Pangkat/Golongan otomatis mengikuti pilihan nama.
+   - Menggunakan cache pegawai yang sudah tersedia.
+====================================================== */
+function smartofficeInitPenandatanganSuratTugas(){
+
+    const jenisSelect = document.getElementById(
+        "smartofficeSuratTugasJenisPenandatangan"
+    );
+
+    const namaSelect = document.getElementById(
+        "smartofficeSuratTugasPenandatangan"
+    );
+
+    const pangkatInput = document.getElementById(
+        "smartofficeSuratTugasPangkatPenandatangan"
+    );
+
+    if(!jenisSelect || !namaSelect || !pangkatInput){
+        return;
+    }
+
+    // Hindari pemasangan event listener berulang.
+    if(jenisSelect.dataset.initialized === "true"){
+        return;
+    }
+
+    jenisSelect.dataset.initialized = "true";
+
+    // Perubahan jenis penandatangan.
+    jenisSelect.addEventListener("change", function(){
+
+        const jenis = String(this.value || "")
+            .trim()
+            .toUpperCase();
+
+        const pegawai = Array.isArray(
+            smartofficeSuratTugasPegawaiData
+        )
+            ? smartofficeSuratTugasPegawaiData
+            : [];
+
+        // Cari pegawai aktif sesuai jenis penandatangan.
+        const daftarPenandatangan = pegawai.filter(item => {
+
+            const role = String(item.role || "")
+                .trim()
+                .toUpperCase();
+
+            const status = String(item.status || "")
+                .trim()
+                .toUpperCase();
+
+            return role === jenis && status === "AKTIF";
+        });
+
+        namaSelect.innerHTML = "";
+        pangkatInput.value = "";
+
+        // Jika jenis KAPUS, otomatis pilih Kepala Puskesmas.
+        if(jenis === "KAPUS"){
+
+            const kapus = daftarPenandatangan[0];
+
+            if(!kapus){
+
+                namaSelect.innerHTML = `
+                    <option value="">Data Kepala Puskesmas tidak ditemukan</option>
+                `;
+
+                namaSelect.disabled = true;
+
+                console.table(pegawai.map(item => ({
+                    nama: item.nama,
+                    nip: item.nip,
+                    role: item.role,
+                    status: item.status
+                })));
+
+                smartofficeShowToast(
+                    "Data KAPUS aktif tidak ditemukan. Periksa role dan status pegawai.",
+                    "error"
+                );
+
+                return;
+            }
+
+            // Isi nama KAPUS secara otomatis.
+            const option = document.createElement("option");
+            option.value = kapus.nip;
+            option.textContent = kapus.nama || kapus.NAMA || "";
+            option.selected = true;
+
+            namaSelect.appendChild(option);
+            namaSelect.disabled = false;
+
+            // Isi pangkat/golongan secara otomatis.
+            pangkatInput.value =
+                kapus.pangkatGol || kapus.pangkat || "";
+
+            return;
+        }
+
+        // Jika PJ, tampilkan daftar PJ aktif untuk dipilih.
+        if(jenis === "PJ"){
+
+            namaSelect.innerHTML = `
+                <option value="">Pilih nama PJ</option>
+            `;
+
+            daftarPenandatangan.forEach(item => {
+
+                const option = document.createElement("option");
+                option.value = item.nip;
+                option.textContent = item.nama || item.NAMA || "";
+
+                namaSelect.appendChild(option);
+            });
+
+            namaSelect.disabled = daftarPenandatangan.length === 0;
+
+            if(!daftarPenandatangan.length){
+                smartofficeShowToast(
+                    "Data PJ aktif tidak ditemukan.",
+                    "error"
+                );
+            }
+
+            return;
+        }
+
+        namaSelect.innerHTML = `
+            <option value="">Pilih jenis penandatangan terlebih dahulu</option>
+        `;
+
+        namaSelect.disabled = true;
+    });
+
+    // Perubahan nama penandatangan.
+    namaSelect.addEventListener("change", function(){
+
+        const nip = String(this.value || "");
+
+        const pegawai = Array.isArray(
+            smartofficeSuratTugasPegawaiData
+        )
+            ? smartofficeSuratTugasPegawaiData
+            : [];
+
+        const selected = pegawai.find(
+            item => String(item.nip || "") === nip
+        );
+
+        pangkatInput.value = selected
+            ? selected.pangkatGol || selected.pangkat || ""
+            : "";
+    });
+}
+
+/* ======================================================
+   RENDER DAN SEARCH PEGAWAI SURAT TUGAS
+   - Pencarian nama pegawai.
+   - Mencegah pegawai dipilih lebih dari satu kali.
+   - Mengisi identitas pegawai secara otomatis.
+====================================================== */
+function smartofficeRenderSuratTugasPegawai(){
+
+    const container = document.getElementById(
+        "smartofficeSuratTugasPegawaiList"
+    );
+
+    if(!container) return;
+
+    const pegawai = Array.isArray(smartofficeSuratTugasPegawaiData)
+        ? smartofficeSuratTugasPegawaiData
+        : [];
+
+    // Mengamankan teks sebelum dimasukkan ke HTML.
+    const escapeHtml = function(value){
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    };
+
+    // Render setiap baris pegawai.
+    container.innerHTML = smartofficeSuratTugasPegawaiSelected
+        .map((nip, index) => {
+
+            const selected = pegawai.find(
+                item => String(item.nip || "") === String(nip)
+            );
+
+            const nama = selected
+                ? selected.nama || selected.NAMA || ""
+                : "";
+
+            return `
+                <div class="smartoffice-surat-tugas-pegawai-row"
+                     data-index="${index}">
+
+                    <!-- BARIS 1: Nomor pegawai dan tombol hapus -->
+                    <div class="smartoffice-surat-tugas-pegawai-header">
+
+                        <span class="smartoffice-surat-tugas-pegawai-badge">
+                            Pegawai ${index + 1}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="smartoffice-surat-tugas-pegawai-remove"
+                            data-index="${index}"
+                            aria-label="Hapus pegawai"
+                            title="Hapus pegawai"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 6h18"/>
+                                <path d="M8 6V4h8v2"/>
+                                <path d="M19 6l-1 14H6L5 6"/>
+                                <path d="M10 11v5"/>
+                                <path d="M14 11v5"/>
+                            </svg>
+                        </button>
+
+                    </div>
+
+                    <!-- BARIS 2 DAN 3: Empat field -->
+                    <div class="smartoffice-surat-tugas-pegawai-grid">
+
+                        <!-- Nama pegawai dengan pencarian -->
+                        <div class="smartoffice-form-group">
+
+                            <label>Nama Pegawai</label>
+
+                            <div class="smartoffice-surat-tugas-search-wrap">
+
+                                <input
+                                    type="text"
+                                    class="smartoffice-surat-tugas-pegawai-search"
+                                    data-index="${index}"
+                                    value="${escapeHtml(nama)}"
+                                    placeholder="Ketik nama pegawai..."
+                                    autocomplete="off"
+                                >
+
+                                <div
+                                    class="smartoffice-surat-tugas-search-results"
+                                    data-index="${index}"
+                                ></div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- NIP -->
+                        <div class="smartoffice-form-group">
+                            <label>NIP/NRP</label>
+                            <input
+                                type="text"
+                                value="${escapeHtml(selected?.nip || "")}"
+                                readonly
+                            >
+                        </div>
+
+                        <!-- Pangkat/Golongan -->
+                        <div class="smartoffice-form-group">
+                            <label>Pangkat/Golongan</label>
+                            <input
+                                type="text"
+                                value="${escapeHtml(selected?.pangkatGol || selected?.pangkat || "")}"
+                                readonly
+                            >
+                        </div>
+
+                        <!-- Jabatan -->
+                        <div class="smartoffice-form-group">
+                            <label>Jabatan</label>
+                            <input
+                                type="text"
+                                value="${escapeHtml(selected?.jabatan || "")}"
+                                readonly
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+        }).join("");
+
+
+    /* ==================================================
+       PENCARIAN NAMA PEGAWAI
+    ================================================== */
+
+    container.querySelectorAll(
+        ".smartoffice-surat-tugas-pegawai-search"
+    ).forEach(input => {
+
+        input.addEventListener("input", function(){
+
+            const index = Number(this.dataset.index);
+            const keyword = this.value.trim().toLowerCase();
+
+            const row = this.closest(
+                ".smartoffice-surat-tugas-pegawai-row"
+            );
+
+            const resultBox = row.querySelector(
+                ".smartoffice-surat-tugas-search-results"
+            );
+
+            // Jika nama yang dipilih diubah, kosongkan pilihan sebelumnya.
+            const currentNip =
+                smartofficeSuratTugasPegawaiSelected[index];
+
+            const currentPegawai = pegawai.find(
+                item => String(item.nip || "") === String(currentNip)
+            );
+
+            const currentNama = currentPegawai
+                ? currentPegawai.nama || currentPegawai.NAMA || ""
+                : "";
+
+            if(
+                currentNip &&
+                keyword !== String(currentNama).toLowerCase()
+            ){
+                smartofficeSuratTugasPegawaiSelected[index] = "";
+
+                // Kosongkan identitas pegawai sampai pilihan baru dibuat.
+                row.querySelectorAll(
+                    ".smartoffice-surat-tugas-pegawai-grid input"
+                ).forEach(field => {
+                    field.value = "";
+                });
+            }
+
+            // NIP yang sudah dipilih pada baris lain tidak boleh muncul.
+            const nipTerpilih = smartofficeSuratTugasPegawaiSelected
+                .filter((value, i) => i !== index && value)
+                .map(value => String(value));
+
+            // Cari nama berdasarkan kata kunci.
+            const hasil = pegawai.filter(item => {
+
+                const namaPegawai = String(
+                    item.nama || item.NAMA || ""
+                );
+
+                const nipPegawai = String(item.nip || "");
+
+                return (
+                    namaPegawai.toLowerCase().includes(keyword) &&
+                    !nipTerpilih.includes(nipPegawai)
+                );
+            });
+
+            if(!keyword){
+                resultBox.innerHTML = "";
+                resultBox.classList.remove("show");
+                return;
+            }
+
+            if(!hasil.length){
+                resultBox.innerHTML = `
+                    <div class="smartoffice-surat-tugas-search-empty">
+                        Pegawai tidak ditemukan.
+                    </div>
+                `;
+
+                resultBox.classList.add("show");
+                return;
+            }
+
+            resultBox.innerHTML = hasil.map(item => `
+                <button
+                    type="button"
+                    class="smartoffice-surat-tugas-search-option"
+                    data-nip="${escapeHtml(item.nip || "")}"
+                    data-index="${index}"
+                >
+                    ${escapeHtml(item.nama || item.NAMA || "Nama tidak tersedia")}
+                </button>
+            `).join("");
+
+            resultBox.classList.add("show");
+
+            // Event pilih hasil pencarian.
+            resultBox.querySelectorAll(
+                ".smartoffice-surat-tugas-search-option"
+            ).forEach(button => {
+
+                button.addEventListener("click", function(){
+
+                    const selectedNip = this.dataset.nip;
+
+                    // Pastikan NIP belum dipilih pada baris lain.
+                    const sudahDipilih =
+                        smartofficeSuratTugasPegawaiSelected.some(
+                            (value, i) =>
+                                i !== index &&
+                                String(value) === String(selectedNip)
+                        );
+
+                    if(sudahDipilih){
+                        smartofficeShowToast(
+                            "Pegawai tersebut sudah dipilih.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    smartofficeSuratTugasPegawaiSelected[index] =
+                        selectedNip;
+
+                    // Render ulang agar identitas terisi dan daftar diperbarui.
+                    smartofficeRenderSuratTugasPegawai();
+                });
+            });
+
+        });
+
+    });
+
+
+    /* ==================================================
+       TOMBOL HAPUS PEGAWAI
+    ================================================== */
+
+    container.querySelectorAll(
+        ".smartoffice-surat-tugas-pegawai-remove"
+    ).forEach(button => {
+
+        button.addEventListener("click", function(){
+
+            const index = Number(this.dataset.index);
+
+            smartofficeSuratTugasPegawaiSelected.splice(index, 1);
+
+            // Render ulang agar nomor urut dan daftar pencarian diperbarui.
+            smartofficeRenderSuratTugasPegawai();
+        });
+
+    });
+
+}
+
+/* ======================================================
+   INIT TOMBOL TAMBAH PEGAWAI SURAT TUGAS
+====================================================== */
+function smartofficeInitTambahPegawaiSuratTugas(){
+
+    const button = document.getElementById(
+        "smartofficeSuratTugasTambahPegawai"
+    );
+
+    if(!button || button.dataset.initialized === "true"){
+        return;
+    }
+
+    button.dataset.initialized = "true";
+
+    button.addEventListener("click", function(){
+
+        smartofficeSuratTugasPegawaiSelected.push("");
+
+        smartofficeRenderSuratTugasPegawai();
+    });
+}
+
+/* ======================================================
+   MODAL SUKSES SURAT TUGAS
+   - Ditampilkan setelah penyimpanan berhasil.
+   - Menyediakan tombol cetak dan tutup.
+====================================================== */
+function smartofficeShowModalSuksesSuratTugas(){
+
+    // Hapus modal lama jika masih ada.
+    document.getElementById(
+        "smartofficeSuratTugasSuccessModal"
+    )?.remove();
+
+    const modal = document.createElement("div");
+
+    modal.id = "smartofficeSuratTugasSuccessModal";
+
+    modal.innerHTML = `
+        <div class="smartoffice-st-success-overlay">
+            <div class="smartoffice-st-success-card">
+
+                <div class="smartoffice-st-success-icon">
+                    <svg viewBox="0 0 24 24"
+                        width="38" height="38"
+                        fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path d="M5 12l5 5L20 7"/>
+                    </svg>
+                </div>
+
+                <h3>Surat Tugas Berhasil Dibuat</h3>
+
+                <p>
+                    Surat Tugas berhasil disimpan.
+                    Silakan cetak dokumen atau tutup pemberitahuan ini.
+                </p>
+
+                <div class="smartoffice-st-success-actions">
+                    <button type="button"
+                        id="smartofficeSuratTugasSuccessClose">
+                        Tutup
+                    </button>
+
+                    <button type="button"
+                        id="smartofficeSuratTugasSuccessPrint">
+                        <span>▤</span>
+                        Cetak Surat Tugas
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    `;
+
+    // Tambahkan modal ke halaman.
+    document.body.appendChild(modal);
+
+    // Tutup modal sukses.
+    document.getElementById(
+        "smartofficeSuratTugasSuccessClose"
+    ).addEventListener("click", function(){
+        modal.remove();
+    });
+
+    // Cetak Surat Tugas yang baru disimpan.
+    document.getElementById(
+        "smartofficeSuratTugasSuccessPrint"
+    ).addEventListener("click", function(){
+        smartofficeCetakSuratTugas();
+    });
+}
+
+/* ======================================================
+   REFRESH SURAT KELUAR SETELAH SIMPAN SURAT TUGAS
+   - Membaca ulang data Firestore.
+   - Mempertahankan filter bulan/tanggal aktif.
+   - Memperbarui tampilan card.
+====================================================== */
+async function smartofficeRefreshSuratKeluarSetelahSimpan(){
+
+    // Ambil filter yang sedang digunakan.
+    const bulan = document.getElementById(
+        "smartofficeSuratKeluarFilterBulan"
+    )?.value || "";
+
+    const tanggal = document.getElementById(
+        "smartofficeSuratKeluarFilterTanggal"
+    )?.value || "";
+
+    // Ambil ulang data dari Firestore sesuai filter.
+    const data = bulan
+        ? await smartofficeGetSuratKeluarFirestore(
+            bulan,
+            "bulan"
+        )
+        : await smartofficeGetSuratKeluarFirestore(
+            tanggal || new Date().toISOString().slice(0, 10)
+        );
+
+    // Perbarui data utama dan tampilan.
+    suratKeluarAllData = Array.isArray(data) ? data : [];
+
+    suratKeluarViewData = [...suratKeluarAllData];
+
+    // Render ulang card dengan kondisi Surat Tugas terbaru.
+    applyFilterSuratKeluar();
+}
+
+/* ======================================================
+   SIMPAN SURAT TUGAS
+   Menyimpan data ke dokumen Surat Keluar terkait.
+====================================================== */
+async function smartofficeSubmitSuratTugas(){
+
+    if(smartofficeSuratTugasIsSubmitting) return;
+
+    const referensi = smartofficeSuratTugasReferensi;
+
+    if(!referensi?.firestoreId){
+        smartofficeShowToast("Referensi Surat Keluar tidak ditemukan.", "error");
+        return;
+    }
+
+    // Ambil data form.
+    const dasar = document.getElementById("smartofficeSuratTugasDasar")?.value.trim() || "";
+    const tanggalAwal = document.getElementById("smartofficeSuratTugasTanggalAwal")?.value || "";
+    const tanggalAkhir = document.getElementById("smartofficeSuratTugasTanggalAkhir")?.value || "";
+    const tempat = document.getElementById("smartofficeSuratTugasTempat")?.value.trim() || "";
+    const untuk = document.getElementById("smartofficeSuratTugasUntuk")?.value.trim() || "";
+
+    const jenisPenandatangan = document.getElementById("smartofficeSuratTugasJenisPenandatangan")?.value || "";
+    const nipPenandatangan = document.getElementById("smartofficeSuratTugasPenandatangan")?.value || "";
+
+    // Validasi tanggal.
+    if(!tanggalAwal || !tanggalAkhir || tanggalAkhir < tanggalAwal){
+        smartofficeShowToast("Periksa kembali tanggal pelaksanaan tugas.", "error");
+        return;
+    }
+
+    // Validasi pegawai yang ditugaskan.
+    const pegawaiDitugaskan = smartofficeSuratTugasPegawaiSelected
+        .filter(Boolean)
+        .map(nip => {
+            const pegawai = smartofficeSuratTugasPegawaiData.find(
+                item => String(item.nip) === String(nip)
+            );
+
+            if(!pegawai) return null;
+
+            return {
+                nip: pegawai.nip || "",
+                nama: pegawai.nama || pegawai.NAMA || "",
+                pangkatGol: pegawai.pangkatGol || pegawai.pangkat || "",
+                jabatan: pegawai.jabatan || ""
+            };
+        })
+        .filter(Boolean);
+
+    if(!pegawaiDitugaskan.length){
+        smartofficeShowToast("Pilih minimal satu pegawai.", "error");
+        return;
+    }
+
+    // Ambil identitas penandatangan dari data pegawai.
+    const penandatangan = smartofficeSuratTugasPegawaiData.find(
+        item => String(item.nip) === String(nipPenandatangan)
+    );
+
+    if(!jenisPenandatangan || !penandatangan){
+        smartofficeShowToast("Pilih penandatangan terlebih dahulu.", "error");
+        return;
+    }
+
+    // Bentuk data Surat Tugas.
+    const suratTugas = {
+        // Pertahankan ID lama jika sedang mengedit Surat Tugas.
+        id: referensi.suratTugas?.id || crypto.randomUUID(),
+        dasar,
+        tanggalAwal,
+        tanggalAkhir,
+        tempat,
+        untuk,
+        pegawai: pegawaiDitugaskan,
+        penandatangan: {
+            jenis: jenisPenandatangan,
+            nama: penandatangan.nama || penandatangan.NAMA || "",
+            nip: penandatangan.nip || "",
+            pangkatGol: penandatangan.pangkatGol || penandatangan.pangkat || "",
+            jabatan: jenisPenandatangan === "KAPUS"
+                ? "Kepala Puskesmas"
+                : "Penanggung Jawab Klaster Manajemen"
+        },
+        status: "LOCK",
+        linkPdf: "",
+        // Pertahankan waktu pembuatan pertama.
+        createdAt: referensi.suratTugas?.createdAt || new Date().toISOString(),
+
+        // Catat waktu perubahan terakhir.
+        updatedAt: new Date().toISOString()
+    };
+
+    try{
+
+        smartofficeSuratTugasIsSubmitting = true;
+        smartofficeShowGlobalLoading();
+
+        const result = await smartofficeSaveSuratTugasFirestore(
+            referensi.firestoreId,
+            suratTugas
+        );
+
+        if(!result?.success){
+            throw new Error(result?.message || "Gagal menyimpan Surat Tugas.");
+        }
+
+        // Perbarui referensi Surat Keluar dengan data terbaru.
+        referensi.suratTugas = suratTugas;
+
+        // Perbarui data lokal jika ditemukan.
+        const dataLokal = suratKeluarAllData.find(
+            item => item.firestoreId === referensi.firestoreId
+        );
+
+        if(dataLokal){
+            dataLokal.suratTugas = suratTugas;
+        }
+
+        // Tutup modal form Surat Tugas.
+        smartofficeCloseFormSuratTugas();
+
+        // Tampilkan modal notifikasi sukses.
+        smartofficeShowModalSuksesSuratTugas();
+
+        // Muat ulang daftar agar tombol card langsung berubah.
+        try{
+            await smartofficeRefreshSuratKeluarSetelahSimpan();
+        }catch(refreshError){
+            console.error(
+                "Refresh Surat Keluar setelah simpan Surat Tugas:",
+                refreshError
+            );
+        }
+
+    }catch(error){
+
+        console.error("Simpan Surat Tugas Error:", error);
+
+        smartofficeShowToast(
+            error.message || "Gagal menyimpan Surat Tugas.",
+            "error"
+        );
+
+    }finally{
+
+        smartofficeSuratTugasIsSubmitting = false;
+        smartofficeHideGlobalLoading();
+    }
+}
+
+
+/* ======================================================
+   GENERATE PDF SURAT TUGAS
+   - Format A4 portrait.
+   - Satu pegawai: satu halaman.
+   - Lebih dari satu pegawai: halaman lampiran.
+====================================================== */
+function smartofficeGeneratePdfSuratTugas(item){
+
+    const tugas = item?.suratTugas;
+
+    if(!tugas){
+        throw new Error("Data Surat Tugas belum tersedia.");
+    }
+
+    // Mengamankan teks sebelum dimasukkan ke HTML.
+    const escapeHtml = value => String(value ?? "")
+        .replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    // Format tanggal ISO menjadi tanggal Indonesia.
+    const formatTanggal = value => {
+        if(!value) return "-";
+
+        const date = new Date(`${value}T00:00:00`);
+
+        if(isNaN(date)) return escapeHtml(value);
+
+        return date.toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    };
+
+    // Data pegawai yang ditugaskan.
+    const pegawai = Array.isArray(tugas.pegawai)
+        ? tugas.pegawai
+        : [];
+
+    if(!pegawai.length){
+        throw new Error("Pegawai yang ditugaskan belum tersedia.");
+    }
+
+    // Data penandatangan.
+    const penandatangan = tugas.penandatangan || {};
+
+    // Format rentang tanggal tugas.
+    const tanggalAwal = formatTanggal(tugas.tanggalAwal);
+    const tanggalAkhir = formatTanggal(tugas.tanggalAkhir);
+
+    const rentangTanggal = tanggalAwal === tanggalAkhir
+        ? tanggalAwal
+        : `${tanggalAwal} s/d ${tanggalAkhir}`;
+
+    // Format tanggal surat.
+    const tanggalSurat = formatTanggal(
+        item.tanggal?.split("-").reverse().join("-")
+    );
+
+    // Konfigurasi kop surat Puskesmas Nambo.
+    const logoKabupaten =
+        "https://i.ibb.co.com/tMMPJP0T/Kabupaten-Bandung.png";
+
+    const kopSurat = `
+        <div class="kop">
+            <img src="${logoKabupaten}" class="logo">
+            <div class="kop-text">
+                <div>PEMERINTAH KABUPATEN BANDUNG</div>
+                <strong>DINAS KESEHATAN</strong>
+                <strong class="nama-puskesmas">PUSKESMAS NAMBO</strong>
+                <small>
+                    Jl. Raya Arjasari No.110 Arjasari 40379 Kabupaten Bandung
+                    Provinsi Jawa Barat Telp. (022) 5940017
+                </small>
+                <small>
+                    Email: pkmnambo.bandungkab@gmail.com
+                    Website: www.pkmnambo.bandungkab.go.id
+                </small>
+            </div>
+        </div>
+        <div class="garis-kop"></div>
+    `;
+
+    // Identitas pegawai untuk halaman utama.
+    const identitasPegawai = pegawai.length === 1
+        ? `
+            <div class="identitas">
+                <div>1. Nama</div>
+                <div>: ${escapeHtml(pegawai[0].nama)}</div>
+
+                <div></div>
+                <div>Pangkat/Gol</div>
+                <div>: ${escapeHtml(pegawai[0].pangkatGol)}</div>
+
+                <div></div>
+                <div>NIP</div>
+                <div>: ${escapeHtml(pegawai[0].nip)}</div>
+
+                <div></div>
+                <div>Jabatan</div>
+                <div>: ${escapeHtml(pegawai[0].jabatan)}</div>
+            </div>
+        `
+        : `
+            <div class="identitas">
+                <div>1. Nama</div><div>: Terlampir</div>
+                <div></div><div>Pangkat/Gol</div><div>: Terlampir</div>
+                <div></div><div>NIP</div><div>: Terlampir</div>
+                <div></div><div>Jabatan</div><div>: Terlampir</div>
+            </div>
+        `;
+
+    // Halaman utama Surat Tugas.
+    const halamanUtama = `
+        <section class="halaman">
+            ${kopSurat}
+
+            <h3>SURAT TUGAS</h3>
+            <div class="nomor">
+                NOMOR ${escapeHtml(item.nomorSurat || item.nomor)}
+            </div>
+
+            <div class="dasar">
+                <span>Dasar</span>
+                <span>:</span>
+                <span>${escapeHtml(tugas.dasar || "-")}</span>
+            </div>
+
+            <div class="perintah">MEMERINTAHKAN :</div>
+
+            <div class="kepada">
+                <span>Kepada</span>
+                <span>:</span>
+                ${identitasPegawai}
+            </div>
+
+            <div class="rincian">
+                <div>Hari, Tanggal</div>
+                <div>:</div>
+                <div>${escapeHtml(rentangTanggal)}</div>
+
+                <div>Tempat</div>
+                <div>:</div>
+                <div>${escapeHtml(
+                    pegawai.length > 1 ? "Terlampir" : tugas.tempat
+                )}</div>
+
+                <div>Untuk</div>
+                <div>:</div>
+                <div>${escapeHtml(tugas.untuk)}</div>
+            </div>
+
+            <div class="ttd">
+                <div>Arjasari, ${escapeHtml(tanggalSurat)}</div>
+                <br>
+                <div>${
+                    penandatangan.jenis === "PJ"
+                        ? "a.n. Kepala Puskesmas Nambo,"
+                        : "KEPALA PUSKESMAS NAMBO,"
+                }</div>
+
+                <div class="ruang-ttd"></div>
+
+                <strong>${escapeHtml(penandatangan.nama)}</strong>
+                <div>${escapeHtml(penandatangan.pangkatGol)}</div>
+                <div>NIP. ${escapeHtml(penandatangan.nip)}</div>
+            </div>
+        </section>
+    `;
+
+    // Halaman lampiran hanya dibuat jika pegawai lebih dari satu.
+    const halamanLampiran = pegawai.length > 1
+        ? `
+            <section class="halaman lampiran">
+                <div class="info-lampiran">
+                    Lampiran 1<br>
+                    Nomor : ${escapeHtml(item.nomorSurat || item.nomor)}<br>
+                    Tanggal : ${escapeHtml(tanggalSurat)}<br>
+                    Hal : ${escapeHtml(tugas.untuk)}
+                </div>
+
+                <div class="garis-kop"></div>
+
+                <h4>DAFTAR TERLAMPIR</h4>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Daftar Terlampir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${pegawai.map((p, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                    <strong>${escapeHtml(p.nama)}</strong><br>
+                                    ${escapeHtml(p.nip)}<br>
+                                    ${escapeHtml(p.pangkatGol)}<br>
+                                    ${escapeHtml(p.jabatan)}
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </section>
+        `
+        : "";
+
+    return `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Surat Tugas</title>
+
+            <style>
+                *{
+                    box-sizing:border-box;
+                }
+
+                @page{
+                    size:A4 portrait;
+                    margin:20mm 20mm 20mm 25mm;
+                }
+
+                body{
+                    margin:0;
+                    font-family:Arial,sans-serif;
+                    font-size:11pt;
+                    color:#000;
+                }
+
+                .halaman{
+                    width:100%;
+                    min-height:257mm;
+                    position:relative;
+                    page-break-after:always;
+                }
+
+                .halaman:last-child{
+                    page-break-after:auto;
+                }
+
+                .kop{
+                    display:flex;
+                    align-items:center;
+                    gap:12px;
+                    min-height:75px;
+                }
+
+                .logo{
+                    width:65px;
+                    height:auto;
+                    object-fit:contain;
+                }
+
+                .kop-text{
+                    flex:1;
+                    text-align:center;
+                    display:flex;
+                    flex-direction:column;
+                    line-height:1.25;
+                }
+
+                .kop-text strong{
+                    font-size:12pt;
+                }
+
+                .kop-text .nama-puskesmas{
+                    font-size:14pt;
+                }
+
+                .kop-text small{
+                    font-size:7pt;
+                }
+
+                .garis-kop{
+                    border-top:3px double #000;
+                    margin-top:5px;
+                }
+
+                h3{
+                    text-align:center;
+                    font-size:12pt;
+                    margin:24px 0 4px;
+                }
+
+                .nomor{
+                    text-align:center;
+                    margin-bottom:25px;
+                }
+
+                .dasar,
+                .kepada,
+                .rincian{
+                    display:grid;
+                    grid-template-columns:85px 12px 1fr;
+                    margin-bottom:18px;
+                    line-height:1.35;
+                }
+
+                .perintah{
+                    text-align:center;
+                    font-weight:bold;
+                    margin:20px 0;
+                }
+
+                .identitas{
+                    display:grid;
+                    grid-template-columns:20px 75px 1fr;
+                    line-height:1.35;
+                }
+
+                .ttd{
+                    width:48%;
+                    margin-left:auto;
+                    margin-top:38px;
+                    line-height:1.4;
+                }
+
+                .ruang-ttd{
+                    height:65px;
+                }
+
+                .lampiran{
+                    padding-top:5px;
+                }
+
+                .info-lampiran{
+                    line-height:1.4;
+                    margin-bottom:8px;
+                }
+
+                h4{
+                    text-align:center;
+                    margin:20px 0 14px;
+                }
+
+                table{
+                    width:100%;
+                    border-collapse:collapse;
+                    font-size:10pt;
+                }
+
+                th,td{
+                    border:1px solid #000;
+                    padding:4px 7px;
+                    vertical-align:top;
+                }
+
+                th{
+                    text-align:center;
+                }
+
+                td:first-child{
+                    width:35px;
+                    text-align:center;
+                }
+            </style>
+        </head>
+
+        <body>
+            ${halamanUtama}
+            ${halamanLampiran}
+
+            <script>
+                window.addEventListener("load", function(){
+                    setTimeout(function(){
+                        window.focus();
+                        window.print();
+                    }, 500);
+                });
+            <\/script>
+        </body>
+        </html>
+    `;
+}
+
+
+/* ======================================================
+   CETAK SURAT TUGAS
+   - Menggunakan data Surat Tugas yang tersimpan.
+   - Satu pegawai: identitas tampil di halaman utama.
+   - Banyak pegawai: identitas ditampilkan pada lampiran.
+   - Hasil cetak dapat dicetak atau disimpan sebagai PDF.
+====================================================== */
+function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
+
+    // Pastikan Surat Keluar dan data Surat Tugas tersedia.
+    const data = item?.suratTugas;
+
+    if(!item || !data){
+        smartofficeShowToast(
+            "Data Surat Tugas belum tersedia.",
+            "error"
+        );
+        return;
+    }
+
+    // Amankan teks sebelum dimasukkan ke HTML.
+    const escapeHTML = value => String(value ?? "-")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    // Format tanggal ISO menjadi tanggal Indonesia.
+    const formatTanggal = value => {
+        if(!value) return "-";
+
+        const parts = String(value).split("-");
+
+        if(parts.length !== 3) return value;
+
+        const tanggal = new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2])
+        );
+
+        return tanggal.toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    };
+
+    // Ambil referensi nomor dan tanggal Surat Keluar.
+    const nomorSurat =
+        item.nomorSurat ||
+        item.nomor ||
+        "";
+
+    const tanggalSurat =
+        document.getElementById(
+            "smartofficeSuratTugasTanggalSurat"
+        )?.value || "";
+
+    const tanggalCetak = formatTanggal(tanggalSurat);
+
+    // Ambil daftar pegawai yang ditugaskan.
+    const pegawai = Array.isArray(data.pegawai)
+        ? data.pegawai
+        : [];
+
+    if(!pegawai.length){
+        smartofficeShowToast(
+            "Belum ada pegawai yang ditugaskan.",
+            "error"
+        );
+        return;
+    }
+
+    // Tentukan apakah identitas pegawai ditampilkan langsung
+    // atau dibuatkan halaman lampiran.
+    const banyakPegawai = pegawai.length > 1;
+    const pegawaiUtama = banyakPegawai ? null : pegawai[0];
+
+    // Siapkan tampilan identitas pegawai pada halaman utama.
+    const identitasUtama = pegawaiUtama
+        ? `
+            <div class="pegawai-identitas">
+                <div><span>Nama</span><b>:</b>${escapeHTML(pegawaiUtama.nama)}</div>
+                <div><span>Pangkat/Gol</span><b>:</b>${escapeHTML(pegawaiUtama.pangkatGol || "-")}</div>
+                <div><span>NIP</span><b>:</b>${escapeHTML(pegawaiUtama.nip || "-")}</div>
+                <div><span>Jabatan</span><b>:</b>${escapeHTML(pegawaiUtama.jabatan || "-")}</div>
+            </div>
+        `
+        : `
+            <div class="pegawai-identitas">
+                <div><span>Nama</span><b>:</b>Terlampir</div>
+                <div><span>Pangkat/Gol</span><b>:</b>Terlampir</div>
+                <div><span>NIP</span><b>:</b>Terlampir</div>
+                <div><span>Jabatan</span><b>:</b>Terlampir</div>
+            </div>
+        `;
+
+    // Siapkan halaman lampiran jika pegawai lebih dari satu.
+    const halamanLampiran = banyakPegawai
+        ? `
+            <section class="lampiran page-break">
+                <div class="lampiran-identitas">
+                    <div>Lampiran 1</div>
+                    <div>Nomor <b>:</b> ${escapeHTML(nomorSurat)}</div>
+                    <div>Tanggal <b>:</b> ${escapeHTML(tanggalCetak)}</div>
+                    <div>Hal <b>:</b> ${escapeHTML(data.untuk)}</div>
+                </div>
+
+                <div class="lampiran-garis"></div>
+
+                <h3>DAFTAR TERLAMPIR</h3>
+
+                <table class="lampiran-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Daftar Terlampir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${pegawai.map((p, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                    <strong>${escapeHTML(p.nama)}</strong><br>
+                                    ${escapeHTML(p.nip || "-")}<br>
+                                    ${escapeHTML(p.pangkatGol || "-")}<br>
+                                    ${escapeHTML(p.jabatan || "-")}
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </section>
+        `
+        : "";
+
+    // Tentukan format blok tanda tangan berdasarkan jenis pejabat.
+    const penandatangan = data.penandatangan || {};
+    const tandaTangan = penandatangan.jenis === "PJ"
+        ? `
+            a.n. KEPALA PUSKESMAS NAMBO,<br>
+            PENANGGUNG JAWAB KLASTER MANAJEMEN
+        `
+        : `KEPALA PUSKESMAS NAMBO,`;
+
+    // Susun dokumen cetak.
+    const html = `
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+            <meta charset="UTF-8">
+            <title>Surat Tugas ${escapeHTML(nomorSurat)}</title>
+
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
+
+                @page {
+                    size: A4 portrait;
+                    margin: 12mm 15mm 15mm;
+                }
+
+                body {
+                    margin: 0;
+                    color: #000;
+                    font-family: Arial, sans-serif;
+                    font-size: 11px;
+                    line-height: 1.35;
+                }
+
+                .kop {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    padding-bottom: 8px;
+                    border-bottom: 3px double #000;
+                }
+
+                .kop img {
+                    width: 85px;
+                    height: 85px;
+                    object-fit: contain;
+                }
+
+                .kop-text {
+                    flex: 1;
+                    text-align: center;
+                    transform: translateX(-30px);
+                }
+
+                .kop-text div {
+                    margin: 1px 0;
+                }
+
+                .kop-pemerintah {
+                    font-size: 13px;
+                }
+
+                .kop-dinas {
+                    font-size: 14px;
+                    font-weight: bold;
+                }
+
+                .kop-instansi {
+                    font-size: 18px;
+                    font-weight: bold;
+                }
+
+                .kop-alamat {
+                    font-size: 8px;
+                }
+
+                .judul {
+                    margin: 20px 0 24px;
+                    text-align: center;
+                }
+
+                .judul h2 {
+                    margin: 0 0 5px;
+                    font-size: 15px;
+                    text-decoration: underline;
+                }
+
+                .judul p {
+                    margin: 0;
+                    font-size: 11px;
+                }
+
+                .dasar {
+                    margin: 0 0 24px;
+                    display: grid;
+                    grid-template-columns: 75px 12px 1fr;
+                }
+
+                .perintah {
+                    margin: 0 0 18px;
+                    text-align: center;
+                    font-weight: bold;
+                }
+
+                .isi {
+                    display: grid;
+                    grid-template-columns: 75px 12px 1fr;
+                    column-gap: 0;
+                    row-gap: 7px;
+                }
+
+                .pegawai-identitas {
+                    display: grid;
+                    grid-template-columns: 90px 12px 1fr;
+                    row-gap: 1px;
+                }
+
+                .pegawai-identitas span {
+                    grid-column: 1;
+                }
+
+                .pegawai-identitas b {
+                    grid-column: 2;
+                    font-weight: normal;
+                }
+
+                .pegawai-identitas div {
+                    display: contents;
+                }
+
+                .tanda-tangan {
+                    width: 250px;
+                    margin: 38px 0 0 auto;
+                    text-align: left;
+                }
+
+                .tanda-tangan .tanggal {
+                    margin-bottom: 10px;
+                    text-align: center;
+                }
+
+                .tanda-tangan .jabatan {
+                    min-height: 62px;
+                    text-align: center;
+                }
+
+                .tanda-tangan .nama {
+                    font-weight: bold;
+                    text-decoration: underline;
+                }
+
+                .lampiran-identitas {
+                    font-size: 10px;
+                    line-height: 1.4;
+                }
+
+                .lampiran-garis {
+                    margin: 8px 0 18px;
+                    border-bottom: 3px double #000;
+                }
+
+                .lampiran h3 {
+                    margin: 0 0 12px;
+                    text-align: center;
+                    font-size: 11px;
+                }
+
+                .lampiran-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: fixed;
+                }
+
+                .lampiran-table th,
+                .lampiran-table td {
+                    border: 1px solid #000;
+                    padding: 4px 6px;
+                    vertical-align: top;
+                    text-align: left;
+                }
+
+                .lampiran-table th {
+                    text-align: center;
+                }
+
+                .lampiran-table th:first-child,
+                .lampiran-table td:first-child {
+                    width: 35px;
+                    text-align: center;
+                }
+
+                .page-break {
+                    break-before: page;
+                    page-break-before: always;
+                }
+
+                .print-button {
+                    display: block;
+                    margin: 20px auto;
+                    padding: 10px 22px;
+                    border: 0;
+                    border-radius: 5px;
+                    background: #0f766e;
+                    color: #fff;
+                    cursor: pointer;
+                }
+
+                @media print {
+                    .print-button {
+                        display: none;
+                    }
+
+                    .lampiran-table tr {
+                        break-inside: avoid;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            <section class="halaman-utama">
+
+                <div class="kop">
+                    <img
+                        src="https://i.ibb.co.com/tMMPJP0T/Kabupaten-Bandung.png"
+                        alt="Logo Kabupaten Bandung"
+                    >
+
+                    <div class="kop-text">
+                        <div class="kop-pemerintah">PEMERINTAH KABUPATEN BANDUNG</div>
+                        <div class="kop-dinas">DINAS KESEHATAN</div>
+                        <div class="kop-instansi">PUSKESMAS NAMBO</div>
+                        <div class="kop-alamat">
+                            Jl. Raya Arjasari No.110 Arjasari 40379 Kabupaten Bandung Provinsi Jawa Barat Telp. (022) 5940017
+                        </div>
+                        <div class="kop-alamat">
+                            Email: pkmnambo.bandungkab@gmail.com |
+                            Website: www.pkmnambo.bandungkab.go.id
+                        </div>
+                    </div>
+                </div>
+
+                <div class="judul">
+                    <h2>SURAT TUGAS</h2>
+                    <p>NOMOR ${escapeHTML(nomorSurat)}</p>
+                </div>
+
+                <div class="dasar">
+                    <span>Dasar</span>
+                    <span>:</span>
+                    <span>${escapeHTML(data.dasar || "-")}</span>
+                </div>
+
+                <div class="perintah">MEMERINTAHKAN :</div>
+
+                <div class="isi">
+                    <span>Kepada</span>
+                    <span>:</span>
+                    <div>
+                        ${identitasUtama}
+                    </div>
+
+                    <span>Hari, Tanggal</span>
+                    <span>:</span>
+                    <span>
+                        ${escapeHTML(formatTanggal(data.tanggalAwal))}
+                        ${data.tanggalAwal !== data.tanggalAkhir
+                            ? " – " + escapeHTML(formatTanggal(data.tanggalAkhir))
+                            : ""}
+                    </span>
+
+                    <span>Tempat</span>
+                    <span>:</span>
+                    <span>${escapeHTML(data.tempat)}</span>
+
+                    <span>Untuk</span>
+                    <span>:</span>
+                    <span>${escapeHTML(data.untuk)}</span>
+                </div>
+
+                <div class="tanda-tangan">
+                    <div class="tanggal">
+                        Arjasari, ${escapeHTML(tanggalCetak)}
+                    </div>
+
+                    <div class="jabatan">
+                        ${tandaTangan}
+                    </div>
+
+                    <br><br><br>
+
+                    <div class="nama">
+                        ${escapeHTML(penandatangan.nama)}
+                    </div>
+                    <div>
+                        ${escapeHTML(penandatangan.pangkatGol || "")}
+                    </div>
+                    <div>
+                        NIP. ${escapeHTML(penandatangan.nip || "")}
+                    </div>
+                </div>
+            </section>
+
+            ${halamanLampiran}
+
+            <button class="print-button" onclick="window.print()">
+                Cetak / Simpan PDF
+            </button>
+        </body>
+        </html>
+    `;
+
+    // Buka dokumen di tab baru dan tampilkan dialog cetak.
+    const printWindow = window.open("", "_blank");
+
+    if(!printWindow){
+        smartofficeShowToast(
+            "Tab cetak diblokir browser. Izinkan pop-up untuk Smart Office.",
+            "error"
+        );
+        return;
+    }
+
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+
+    // Tunggu logo dan dokumen selesai dimuat sebelum dialog cetak.
+    printWindow.onload = () => {
+        setTimeout(() => {
+            printWindow.focus();
+            printWindow.print();
+        }, 500);
+    };
+}
+
+
+
+/* ======================================================
    EXPOSE ACTION KE WINDOW
 ====================================================== */
 window.smartofficeBukaLockSuratMasukUI =
@@ -10440,3 +12461,10 @@ window.smartofficeConfirmBukaLockSuratKeluar =
 window.smartofficeResetFormSuratKeluar =
     smartofficeResetFormSuratKeluar;
 
+// Aksi modal Surat Tugas.
+window.smartofficeCloseFormSuratTugas =
+    smartofficeCloseFormSuratTugas;
+
+// Ekspos fungsi cetak Surat Tugas agar dapat dipanggil dari HTML.
+window.smartofficeCetakSuratTugas =
+    smartofficeCetakSuratTugas;

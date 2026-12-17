@@ -5604,3 +5604,468 @@
         font-size:10px;
     }
 }
+
+
+
+/* ======================================================
+   SURAT TUGAS — MODAL FORM SECTION
+====================================================== */
+
+#smartofficeSuratTugasForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#smartofficeSuratTugasForm .smartoffice-suratkeluar-form-section {
+    padding: 17px;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+}
+
+#smartofficeSuratTugasForm .smartoffice-suratkeluar-form-section h4 {
+    margin: 0 0 15px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+#smartofficeSuratTugasForm .smartoffice-form-group {
+    min-width: 0;
+    margin-bottom: 13px;
+}
+
+#smartofficeSuratTugasForm .smartoffice-form-group:last-child {
+    margin-bottom: 0;
+}
+
+#smartofficeSuratTugasForm .smartoffice-form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+#smartofficeSuratTugasForm .smartoffice-form-group input,
+#smartofficeSuratTugasForm .smartoffice-form-group select,
+#smartofficeSuratTugasForm .smartoffice-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid #dbe3ed;
+    border-radius: 9px;
+    background: #fff;
+    color: #172033;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+#smartofficeSuratTugasForm .smartoffice-form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#smartofficeSuratTugasForm .smartoffice-form-group input:focus,
+#smartofficeSuratTugasForm .smartoffice-form-group select:focus,
+#smartofficeSuratTugasForm .smartoffice-form-group textarea:focus {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+}
+
+#smartofficeSuratTugasForm input[readonly] {
+    background: #f8fafc;
+    color: #64748b;
+}
+
+/* ======================================================
+   SURAT TUGAS — ACTION BUTTON
+====================================================== */
+
+#smartofficeSuratTugasForm .smartoffice-suratkeluar-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 5px;
+}
+
+#smartofficeSuratTugasForm .smartoffice-suratkeluar-form-actions button {
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid #dbe3ed;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #475569;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#smartofficeSuratTugasForm #smartofficeSuratTugasSimpan {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* ======================================================
+   TOMBOL TAMBAH PEGAWAI - SURAT TUGAS
+====================================================== */
+
+#smartofficeSuratTugasTambahPegawai {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Ikon plus */
+#smartofficeSuratTugasTambahPegawai::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* Hover dan active */
+#smartofficeSuratTugasTambahPegawai:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+#smartofficeSuratTugasTambahPegawai:active {
+    transform: scale(0.97);
+}
+
+
+/* ======================================================
+   CONTAINER SETIAP PEGAWAI
+====================================================== */
+
+.smartoffice-surat-tugas-pegawai-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+
+/* ======================================================
+   BARIS 1: NOMOR PEGAWAI DAN TOMBOL HAPUS
+====================================================== */
+
+.smartoffice-surat-tugas-pegawai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* Badge nomor urut */
+.smartoffice-surat-tugas-pegawai-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Tombol hapus SVG */
+.smartoffice-surat-tugas-pegawai-remove {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fff1f2;
+    color: #dc2626;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.smartoffice-surat-tugas-pegawai-remove svg {
+    width: 17px;
+    height: 17px;
+}
+
+.smartoffice-surat-tugas-pegawai-remove:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.smartoffice-surat-tugas-pegawai-remove:active {
+    transform: scale(0.94);
+}
+
+
+/* ======================================================
+   BARIS 2 DAN 3: GRID EMPAT FIELD (2 × 2)
+====================================================== */
+
+.smartoffice-surat-tugas-pegawai-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+}
+
+.smartoffice-surat-tugas-pegawai-grid .smartoffice-form-group {
+    min-width: 0;
+    margin: 0;
+}
+
+.smartoffice-surat-tugas-pegawai-grid input,
+.smartoffice-surat-tugas-pegawai-grid select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Tampilan field readonly */
+.smartoffice-surat-tugas-pegawai-grid input[readonly] {
+    background: #f8fafc;
+}
+
+/* ======================================================
+   SEARCH PEGAWAI SURAT TUGAS
+====================================================== */
+
+.smartoffice-surat-tugas-search-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.smartoffice-surat-tugas-pegawai-search {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Kotak hasil pencarian */
+.smartoffice-surat-tugas-search-results {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 100010;
+
+    max-height: 220px;
+    overflow-y: auto;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+.smartoffice-surat-tugas-search-results.show {
+    display: block;
+}
+
+/* Setiap hasil pencarian */
+.smartoffice-surat-tugas-search-option {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+
+    border: 0;
+    border-bottom: 1px solid #f1f5f9;
+
+    background: #ffffff;
+    color: #334155;
+
+    font-family: inherit;
+    font-size: 12px;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.smartoffice-surat-tugas-search-option:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* Hasil tidak ditemukan */
+.smartoffice-surat-tugas-search-empty {
+    padding: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ======================================================
+   MODAL SUKSES SURAT TUGAS
+====================================================== */
+
+.smartoffice-st-success-overlay{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(15,23,42,.55);
+    backdrop-filter:blur(4px);
+}
+
+.smartoffice-st-success-card{
+    width:100%;
+    max-width:390px;
+    padding:30px 24px 24px;
+    border-radius:20px;
+    background:#fff;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);
+    animation:smartofficeStSuccessIn .25s ease;
+}
+
+.smartoffice-st-success-icon{
+    width:68px;
+    height:68px;
+    margin:0 auto 18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    color:#16a34a;
+    background:#dcfce7;
+}
+
+.smartoffice-st-success-card h3{
+    margin:0 0 10px;
+    font-size:19px;
+    font-weight:700;
+    color:#172033;
+}
+
+.smartoffice-st-success-card p{
+    margin:0;
+    font-size:13px;
+    line-height:1.6;
+    color:#64748b;
+}
+
+.smartoffice-st-success-actions{
+    display:flex;
+    gap:10px;
+    margin-top:25px;
+}
+
+.smartoffice-st-success-actions button{
+    flex:1;
+    min-height:42px;
+    border:1px solid #dbe2ea;
+    border-radius:9px;
+    background:#fff;
+    color:#475569;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.smartoffice-st-success-actions button:last-child{
+    border-color:#2563eb;
+    background:#2563eb;
+    color:#fff;
+}
+
+@keyframes smartofficeStSuccessIn{
+    from{
+        opacity:0;
+        transform:translateY(12px) scale(.97);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+/* ======================================================
+   SURAT TUGAS — MOBILE
+====================================================== */
+
+@media (max-width: 768px) {
+    #smartofficeSuratTugasForm {
+        gap: 13px;
+    }
+
+    #smartofficeSuratTugasForm .smartoffice-suratkeluar-form-section {
+        padding: 13px;
+        border-radius: 12px;
+    }
+
+    #smartofficeSuratTugasForm .smartoffice-suratkeluar-form-section h4 {
+        font-size: 12px;
+    }
+
+    #smartofficeSuratTugasForm .smartoffice-form-group label {
+        font-size: 11px;
+    }
+
+    #smartofficeSuratTugasForm .smartoffice-form-group input,
+    #smartofficeSuratTugasForm .smartoffice-form-group select,
+    #smartofficeSuratTugasForm .smartoffice-form-group textarea {
+        font-size: 12px;
+    }
+
+    #smartofficeSuratTugasForm .smartoffice-suratkeluar-form-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #smartofficeSuratTugasForm .smartoffice-suratkeluar-form-actions button {
+        padding: 0 10px;
+        font-size: 11px;
+    }
+
+    .smartoffice-surat-tugas-pegawai-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .smartoffice-surat-tugas-pegawai-row {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .smartoffice-surat-tugas-pegawai-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 8px;
+    }
+}
