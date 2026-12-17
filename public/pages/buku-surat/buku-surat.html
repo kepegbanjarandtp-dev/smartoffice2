@@ -1422,5 +1422,216 @@
                 Buka Lock
             </button>
         </div>
-    </div>
+    </div>  
 </div>
+
+<!-- =====================================================
+      MODAL FORM SURAT TUGAS
+  ====================================================== -->
+  <div
+      id="smartofficeSuratTugasFormModal"
+      class="smartoffice-suratkeluar-form-modal"
+  >
+      <div class="smartoffice-suratkeluar-form-content">
+
+          <!-- HEADER -->
+          <div class="smartoffice-suratkeluar-form-header">
+              <div>
+                  <h3 class="smartoffice-suratkeluar-form-title">
+                      Form Surat Tugas
+                  </h3>
+                  <p>
+                      Buat surat tugas berdasarkan Surat Keluar
+                  </p>
+              </div>
+
+              <button
+                  type="button"
+                  class="smartoffice-suratkeluar-form-close"
+                  onclick="smartofficeCloseFormSuratTugas()"
+              >
+                  ×
+              </button>
+          </div>
+
+          <!-- BODY -->
+          <div class="smartoffice-suratkeluar-form-body">
+
+              <form id="smartofficeSuratTugasForm">
+
+                  <!-- REFERENSI SURAT KELUAR -->
+                  <div class="smartoffice-suratkeluar-form-section">
+                      <h4>Referensi Surat Keluar</h4>
+
+                      <div class="smartoffice-suratkeluar-form-grid">
+                          <div class="smartoffice-form-group">
+                              <label>Nomor Surat</label>
+                              <input
+                                  type="text"
+                                  id="smartofficeSuratTugasNomor"
+                                  readonly
+                              >
+                          </div>
+
+                          <div class="smartoffice-form-group">
+                              <label>Tanggal Surat</label>
+                              <input
+                                  type="date"
+                                  id="smartofficeSuratTugasTanggalSurat"
+                                  readonly
+                              >
+                          </div>
+                      </div>
+                  </div>
+
+                  <!-- DASAR SURAT -->
+                  <div class="smartoffice-suratkeluar-form-section">
+                      <h4>Dasar dan Pelaksanaan Tugas</h4>
+
+                      <div class="smartoffice-form-group">
+                          <label>Dasar Surat</label>
+                          <textarea
+                              id="smartofficeSuratTugasDasar"
+                              rows="3"
+                              placeholder="Masukkan dasar pelaksanaan tugas..."
+                          ></textarea>
+                      </div>
+
+                      <div class="smartoffice-suratkeluar-form-grid">
+                          <div class="smartoffice-form-group">
+                              <label>Tanggal Awal</label>
+                              <input
+                                  type="date"
+                                  id="smartofficeSuratTugasTanggalAwal"
+                                  required
+                              >
+                          </div>
+
+                          <div class="smartoffice-form-group">
+                              <label>Tanggal Akhir</label>
+                              <input
+                                  type="date"
+                                  id="smartofficeSuratTugasTanggalAkhir"
+                                  required
+                              >
+                          </div>
+                      </div>
+
+                      <div class="smartoffice-form-group">
+                          <label>Tempat</label>
+                          <input
+                              type="text"
+                              id="smartofficeSuratTugasTempat"
+                              placeholder="Tempat pelaksanaan tugas"
+                              required
+                          >
+                      </div>
+
+                      <div class="smartoffice-form-group">
+                          <label>Untuk</label>
+                          <textarea
+                              id="smartofficeSuratTugasUntuk"
+                              rows="3"
+                              placeholder="Uraian atau tujuan pelaksanaan tugas..."
+                              required
+                          ></textarea>
+                      </div>
+                  </div>
+
+                  <!-- PEGAWAI YANG DITUGASKAN -->
+                  <div class="smartoffice-suratkeluar-form-section">
+                      <h4>Pegawai yang Ditugaskan</h4>
+
+                      <div
+                          id="smartofficeSuratTugasPegawaiList"
+                      ></div>
+
+                      <button
+                          type="button"
+                          id="smartofficeSuratTugasTambahPegawai"
+                      >
+                          + Tambah Pegawai
+                      </button>
+                  </div>
+
+                  <!-- PENANDATANGAN -->
+                  <div class="smartoffice-suratkeluar-form-section">
+                      <h4>Penandatangan</h4>
+
+                      <div class="smartoffice-form-group">
+                          <label>Jenis Penandatangan</label>
+                          <select
+                              id="smartofficeSuratTugasJenisPenandatangan"
+                              required
+                          >
+                              <option value="">
+                                  Pilih penandatangan
+                              </option>
+                              <option value="KAPUS">
+                                  Kepala Puskesmas
+                              </option>
+                              <option value="PJ">
+                                  a.n. Kepala Puskesmas (PJ)
+                              </option>
+                          </select>
+                      </div>
+
+                      <!-- Nama Penandatangan -->
+                      <div class="smartoffice-form-group">
+                          <label>Nama Penandatangan</label>
+                          <select
+                              id="smartofficeSuratTugasPenandatangan"
+                              required
+                              disabled
+                          >
+                              <option value="">
+                                  Pilih jenis penandatangan terlebih dahulu
+                              </option>
+                          </select>
+                      </div>
+
+                      <!-- Pangkat/Golongan Penandatangan -->
+                      <div class="smartoffice-form-group">
+                          <label>Pangkat/Golongan</label>
+                          <input
+                              type="text"
+                              id="smartofficeSuratTugasPangkatPenandatangan"
+                              readonly
+                              placeholder="Otomatis berdasarkan penandatangan"
+                          >
+                      </div>
+                  </div>
+
+                  <!-- ACTION -->
+                  <div class="smartoffice-suratkeluar-form-actions">
+
+                      <button
+                          type="button"
+                          onclick="smartofficeCloseFormSuratTugas()"
+                      >
+                          Batal
+                      </button>
+
+                      <!-- Tombol cetak Surat Tugas yang sudah tersimpan -->
+                      <button
+                          type="button"
+                          id="smartofficeSuratTugasCetak"
+                          style="display:none;"
+                          onclick="smartofficeCetakSuratTugas()"
+                      >
+                          Cetak Surat Tugas
+                      </button>
+
+                      <button
+                          type="submit"
+                          id="smartofficeSuratTugasSimpan"
+                      >
+                          Simpan Surat Tugas
+                      </button>
+
+                  </div>
+
+              </form>
+          </div>
+      </div>
+  </div>
