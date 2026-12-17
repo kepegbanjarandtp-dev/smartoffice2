@@ -10627,13 +10627,17 @@ async function smartofficeOpenFormSuratTugas(item){
     // Ambil data Surat Tugas yang sudah tersimpan.
     const dataTugas = item.suratTugas || null;
 
-    // Isi data lama jika Surat Tugas sudah pernah dibuat.
+    // Isi data Surat Tugas.
+    // Surat Tugas baru mengambil nilai Untuk dari Perihal Surat Keluar.
+    // Mode edit tetap menggunakan nilai Untuk yang tersimpan.
     const fieldSuratTugas = {
         smartofficeSuratTugasDasar: dataTugas?.dasar || "",
         smartofficeSuratTugasTanggalAwal: dataTugas?.tanggalAwal || "",
         smartofficeSuratTugasTanggalAkhir: dataTugas?.tanggalAkhir || "",
         smartofficeSuratTugasTempat: dataTugas?.tempat || "",
-        smartofficeSuratTugasUntuk: dataTugas?.untuk || ""
+        smartofficeSuratTugasUntuk: dataTugas
+            ? (dataTugas.untuk || "")
+            : (item.perihal || "")
     };
 
     Object.entries(fieldSuratTugas).forEach(([id, value]) => {
@@ -11445,7 +11449,10 @@ async function smartofficeSubmitSuratTugas(){
                 nip: pegawai.nip || "",
                 nama: pegawai.nama || pegawai.NAMA || "",
                 pangkatGol: pegawai.pangkatGol || pegawai.pangkat || "",
-                jabatan: pegawai.jabatan || ""
+                jabatan: pegawai.jabatan || "",
+
+                // Simpan status kepegawaian untuk menentukan label NIP atau NRP.
+                statusKepegawaian: pegawai.statusKepegawaian || pegawai.status || ""
             };
         })
         .filter(Boolean);
@@ -12066,27 +12073,76 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
         return;
     }
 
-    // Tentukan apakah identitas pegawai ditampilkan langsung
-    // atau dibuatkan halaman lampiran.
-    const banyakPegawai = pegawai.length > 1;
-    const pegawaiUtama = banyakPegawai ? null : pegawai[0];
+    // Debug: melihat nama field status kepegawaian dari data Firestore.
+    console.log("DATA PEGAWAI SURAT TUGAS:", pegawai);
 
-    // Siapkan tampilan identitas pegawai pada halaman utama.
-    const identitasUtama = pegawaiUtama
+    // Lampiran hanya dibuat jika jumlah petugas lebih dari 2 orang.
+    const banyakPegawai = pegawai.length > 2;
+
+    // Menampilkan maksimal 2 petugas langsung pada halaman utama.
+    // Jika lebih dari 2 petugas, seluruh identitas ditulis Terlampir.
+    const identitasUtama = !banyakPegawai
         ? `
             <div class="pegawai-identitas">
-                <div><span>Nama</span><b>:</b>${escapeHTML(pegawaiUtama.nama)}</div>
-                <div><span>Pangkat/Gol</span><b>:</b>${escapeHTML(pegawaiUtama.pangkatGol || "-")}</div>
-                <div><span>NIP</span><b>:</b>${escapeHTML(pegawaiUtama.nip || "-")}</div>
-                <div><span>Jabatan</span><b>:</b>${escapeHTML(pegawaiUtama.jabatan || "-")}</div>
+                ${pegawai.map((p, index) => `
+                    <div class="pegawai-item">
+                        <span class="pegawai-nomor">${index + 1}.</span>
+
+                        <div class="pegawai-detail">
+                            <div class="pegawai-baris">
+                                <span>Nama</span>
+                                <b>:</b>
+                                <span>${escapeHTML(p.nama)}</span>
+                            </div>
+                            <div class="pegawai-baris">
+                                <span>Pangkat/Gol</span>
+                                <b>:</b>
+                                <span>${escapeHTML(p.pangkatGol || "-")}</span>
+                            </div>
+                            <div class="pegawai-baris">
+                                <!-- BLUD menggunakan label NRP, selain itu menggunakan NIP. -->
+                                <span>${String(p.statusKepegawaian || "").trim().toUpperCase() === "BLUD" ? "NRP" : "NIP"}</span>
+                                <b>:</b>
+                                <span>${escapeHTML(p.nip || "-")}</span>
+                            </div>
+                            <div class="pegawai-baris">
+                                <span>Jabatan</span>
+                                <b>:</b>
+                                <span>${escapeHTML(p.jabatan || "-")}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join("")}
             </div>
         `
         : `
             <div class="pegawai-identitas">
-                <div><span>Nama</span><b>:</b>Terlampir</div>
-                <div><span>Pangkat/Gol</span><b>:</b>Terlampir</div>
-                <div><span>NIP</span><b>:</b>Terlampir</div>
-                <div><span>Jabatan</span><b>:</b>Terlampir</div>
+                <div class="pegawai-item">
+                    <span class="pegawai-nomor">1.</span>
+
+                    <div class="pegawai-detail">
+                        <div class="pegawai-baris">
+                            <span>Nama</span>
+                            <b>:</b>
+                            <span>Terlampir</span>
+                        </div>
+                        <div class="pegawai-baris">
+                            <span>Pangkat/Gol</span>
+                            <b>:</b>
+                            <span>Terlampir</span>
+                        </div>
+                        <div class="pegawai-baris">
+                            <span>${pegawai.every(p => String(p.statusKepegawaian || "").trim().toUpperCase() === "BLUD") ? "NRP" : pegawai.every(p => String(p.statusKepegawaian || "").trim().toUpperCase() !== "BLUD") ? "NIP" : "NIP/NRP"}</span>
+                            <b>:</b>
+                            <span>Terlampir</span>
+                        </div>
+                        <div class="pegawai-baris">
+                            <span>Jabatan</span>
+                            <b>:</b>
+                            <span>Terlampir</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         `;
 
@@ -12285,7 +12341,12 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     column-gap: 0;
                     row-gap: 7px;
                     font-size: 12px;
-                }                
+                }
+                    
+                /* Memberikan jarak setelah identitas petugas tanpa mengganggu grid. */
+                .isi-kepada {
+                    padding-bottom: 12px;
+                }
 
                 /* Isi Untuk rata kanan-kiri dan baris lanjutan tetap sejajar. */
                 .isi-untuk {
@@ -12295,24 +12356,36 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     overflow-wrap: break-word;
                 }
 
+                /* Daftar identitas petugas pada halaman utama. */
                 .pegawai-identitas {
-                    display: grid;
-                    grid-template-columns: 90px 12px 1fr;
-                    row-gap: 1px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
                     font-size: 12px;
                 }
 
-                .pegawai-identitas span {
-                    grid-column: 1;
+                /* Setiap petugas memiliki nomor urut dan identitas sendiri. */
+                .pegawai-item {
+                    display: grid;
+                    grid-template-columns: 20px 1fr;
+                    align-items: start;
                 }
 
-                .pegawai-identitas b {
-                    grid-column: 2;
+                /* Susunan Nama, Pangkat, NIP, dan Jabatan. */
+                .pegawai-detail {
+                    display: flex;
+                    flex-direction: column;
+                    row-gap: 1px;
+                }
+
+                /* Kolom label, titik dua, dan isi identitas. */
+                .pegawai-baris {
+                    display: grid;
+                    grid-template-columns: 90px 12px 1fr;
+                }
+
+                .pegawai-baris b {
                     font-weight: normal;
-                }
-
-                .pegawai-identitas div {
-                    display: contents;
                 }
 
                 /* Blok tanda tangan: seluruh teks rata kiri dan sejajar. */
@@ -12333,9 +12406,10 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     text-align: left;
                 }
 
+                /* Nama penandatangan dicetak tebal tanpa garis bawah. */
                 .tanda-tangan .nama {
                     font-weight: bold;
-                    text-decoration: underline;
+                    text-decoration: none;
                 }
 
                 /* Identitas lampiran dengan posisi titik dua yang sejajar. */
@@ -12467,7 +12541,7 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     <div class="isi">
                         <span>Kepada</span>
                         <span>:</span>
-                        <div>
+                        <div class="isi-kepada">
                             ${identitasUtama}
                         </div>
 
@@ -12498,7 +12572,7 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                             ${tandaTangan}
                         </div>
 
-                        <br><br><br>
+                        <br><br>
 
                         <div class="nama">
                             ${escapeHTML(formatNamaPenandatangan(penandatangan.nama))}
