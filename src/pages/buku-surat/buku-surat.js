@@ -136,6 +136,12 @@ let smartofficeSuratTugasPegawaiSelected = [];
 // Mencegah penyimpanan Surat Tugas berulang.
 let smartofficeSuratTugasIsSubmitting = false;
 
+// Menyimpan handler tombol Surat Tugas untuk kebutuhan cleanup.
+let smartofficeSuratTugasClickHandler = null;
+
+// Mencegah proses pembukaan modal Surat Tugas berjalan bersamaan.
+let smartofficeSuratTugasOpenPromise = null;
+
 
 /* ============================================================================
    LIFECYCLE
@@ -188,6 +194,9 @@ export async function smartofficeLoadPage(){
        INIT TAB
     ================================================== */
     smartofficeInitBukuSuratTab();
+
+    // Inisialisasi tombol Surat Tugas.
+    smartofficeInitSuratTugasButton();
 
     /* =========================
        INIT SWIPE TAB
@@ -685,6 +694,36 @@ export async function smartofficeDestroyPage(){
         lockSuratKeluarModal.classList.remove(
             "is-visible"
         );
+    }
+
+    /* ==================================================
+       CLEANUP EVENT SURAT TUGAS
+    ================================================== */
+
+    const suratKeluarList = document.getElementById(
+        "smartofficeSuratKeluarList"
+    );
+
+    // Lepas listener tombol Surat Tugas saat halaman ditinggalkan.
+    if(suratKeluarList && smartofficeSuratTugasClickHandler){
+        suratKeluarList.removeEventListener(
+            "click",
+            smartofficeSuratTugasClickHandler
+        );
+    }
+
+    smartofficeSuratTugasClickHandler = null;
+
+    // Lepaskan pengunci pembukaan modal saat halaman dihancurkan.
+    smartofficeSuratTugasOpenPromise = null;
+
+    // Tutup modal Surat Tugas jika halaman dihancurkan.
+    const modalSuratTugas = document.getElementById(
+        "smartofficeSuratTugasFormModal"
+    );
+
+    if(modalSuratTugas){
+        modalSuratTugas.classList.remove("show");
     }
 
     /* ==================================================
@@ -2500,7 +2539,7 @@ function smartofficeRenderSuratMasuk(
                         </svg>
 
                         <span>
-                            Ubah Surat
+                            Ubah Isi Penomoran
                         </span>
                     </button>
                 `;
@@ -7021,6 +7060,13 @@ function renderSuratKeluar(){
             "SUPERADMIN"
         ].includes(currentRole);
 
+    // Role yang diizinkan membuat dan mengelola Surat Tugas.
+    const canCreateSuratTugas = [
+        "PJ",
+        "ADMIN",
+        "SUPERADMIN"
+    ].includes(currentRole);
+
     /* ==================================================
        EMPTY STATE
     ================================================== */
@@ -7141,7 +7187,7 @@ function renderSuratKeluar(){
                             <path d="M12 20h9"/>
                             <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/>
                         </svg>
-                        <span>Ubah Surat</span>
+                        <span>Ubah Isi Penomoran</span>
                     </button>
                 `;
             }
@@ -7206,9 +7252,12 @@ function renderSuratKeluar(){
                 klasifikasiSurat ===
                 "800.1.11.1 - Surat Perintah Dinas/Surat Tugas";
 
-            // Tombol hanya muncul untuk klasifikasi tersebut.
+            // Surat Tugas yang sudah ada tetap bisa dilihat USER.
+            // Surat Tugas baru hanya bisa dibuat oleh role yang berwenang.
             const suratTugasButton =
-                canView && isKlasifikasiSuratTugas
+                canView &&
+                isKlasifikasiSuratTugas &&
+                (Boolean(item.suratTugas) || canCreateSuratTugas)
                     ? `
                         <button
                             type="button"
@@ -7519,27 +7568,45 @@ function renderSuratKeluar(){
 
 
 /* ======================================================
-   EVENT LISTENER TOMBOL SURAT TUGAS
-   Mengambil ID Surat Keluar dari data attribute.
+   INIT EVENT TOMBOL SURAT TUGAS
+   Dipasang setiap kali halaman Buku Surat dibuka.
 ====================================================== */
-document
-    .getElementById("smartofficeSuratKeluarList")
-    ?.addEventListener("click", function(event) {
+function smartofficeInitSuratTugasButton(){
+
+    const list = document.getElementById(
+        "smartofficeSuratKeluarList"
+    );
+
+    if(!list){
+        return;
+    }
+
+    // Lepas listener lama agar tidak terjadi event ganda.
+    if(smartofficeSuratTugasClickHandler){
+        list.removeEventListener(
+            "click",
+            smartofficeSuratTugasClickHandler
+        );
+    }
+
+    // Pasang listener tombol Surat Tugas.
+    smartofficeSuratTugasClickHandler = function(event){
 
         const button = event.target.closest(
             '[data-action="buat-surat-tugas"]'
         );
 
-        if (!button) return;
+        if(!button || !list.contains(button)){
+            return;
+        }
 
         const firestoreId = button.dataset.firestoreId;
 
-        // Cari data dari array yang sudah tersedia.
         const item = suratKeluarViewData.find(
             surat => String(surat.firestoreId || "") === firestoreId
         );
 
-        if (!item) {
+        if(!item){
             smartofficeShowToast(
                 "Data Surat Keluar tidak ditemukan.",
                 "error"
@@ -7548,7 +7615,13 @@ document
         }
 
         smartofficeOpenFormSuratTugas(item);
-    });
+    };
+
+    list.addEventListener(
+        "click",
+        smartofficeSuratTugasClickHandler
+    );
+}
 
 
 /* ======================================================
@@ -10506,13 +10579,47 @@ function smartofficeInitKodeSuratSearch(){
 
 
 /* ======================================================
+   PEMBUNGKUS PEMBUKAAN MODAL SURAT TUGAS
+   - Mencegah klik berulang menjalankan proses bersamaan.
+   - Memastikan promise lama tidak mengganggu halaman baru.
+====================================================== */
+function smartofficeOpenFormSuratTugas(item){
+
+    // Abaikan klik berikutnya selama proses aktif.
+    if(smartofficeSuratTugasOpenPromise){
+        return smartofficeSuratTugasOpenPromise;
+    }
+
+    // Catat identitas halaman saat proses dimulai.
+    const pageInstance = smartofficeBukuSuratPageInstance;
+
+    // Simpan promise yang sedang berjalan.
+    const openingPromise = smartofficeOpenFormSuratTugasInternal(
+        item,
+        pageInstance
+    );
+
+    smartofficeSuratTugasOpenPromise = openingPromise;
+
+    // Lepaskan pengunci hanya jika masih milik proses ini.
+    openingPromise.finally(() => {
+        if(smartofficeSuratTugasOpenPromise === openingPromise){
+            smartofficeSuratTugasOpenPromise = null;
+        }
+    });
+
+    return openingPromise;
+}
+
+
+/* ======================================================
    BUKA FORM SURAT TUGAS
    - Mengisi referensi Surat Keluar.
    - Memuat data pegawai saat modal dibuka.
    - Data pegawai disimpan sementara agar tidak
      membaca Firestore berulang kali.
 ====================================================== */
-async function smartofficeOpenFormSuratTugas(item){
+async function smartofficeOpenFormSuratTugasInternal(item, pageInstance){
 
     const modal =
         document.getElementById(
@@ -10525,6 +10632,33 @@ async function smartofficeOpenFormSuratTugas(item){
         );
 
     if(!modal || !form || !item){
+        return;
+    }
+
+    // Hentikan proses jika halaman Buku Surat sudah dihancurkan.
+    if(pageInstance !== smartofficeBukuSuratPageInstance){
+        return;
+    }
+
+    // Cegah USER membuka form pembuatan Surat Tugas secara langsung.
+    const sessionData = smartofficeGetSession();
+
+    const role = String(sessionData?.role || "")
+        .trim()
+        .toUpperCase();
+
+    const canManageSuratTugas = [
+        "PJ",
+        "ADMIN",
+        "SUPERADMIN"
+    ].includes(role);
+
+    // USER hanya boleh membuka Surat Tugas yang sudah tersimpan.
+    if(!item.suratTugas && !canManageSuratTugas){
+        smartofficeShowToast(
+            "Anda hanya memiliki akses untuk melihat Surat Tugas.",
+            "error"
+        );
         return;
     }
 
@@ -10573,10 +10707,7 @@ async function smartofficeOpenFormSuratTugas(item){
             parts.length === 3
                 ? `${parts[2]}-${parts[1]}-${parts[0]}`
                 : "";
-    }    
-
-    // Tampilkan modal.
-    modal.classList.add("show");
+    }  
 
     // Muat pegawai hanya jika belum pernah dimuat.
     if(
@@ -10590,6 +10721,11 @@ async function smartofficeOpenFormSuratTugas(item){
 
             const result =
                 await smartofficeGetAllPegawaiFromFirestore();
+
+            // Jangan lanjutkan jika pengguna sudah berpindah halaman.
+            if(pageInstance !== smartofficeBukuSuratPageInstance){
+                return;
+            }
 
             if(!result?.success){
                 throw new Error(
@@ -10611,14 +10747,20 @@ async function smartofficeOpenFormSuratTugas(item){
             );
 
             smartofficeShowToast(
-                "Gagal memuat data pegawai.",
+                "Gagal memuat data pegawai. Silakan coba kembali.",
                 "error"
             );
+
+            // Hentikan proses jika data pegawai gagal dimuat.
+            return;
 
         }finally{
             smartofficeHideGlobalLoading();
         }
     }
+
+    // Tampilkan modal setelah data pegawai berhasil dimuat.
+    modal.classList.add("show");
 
     // ==================================================
     // MUAT DATA SURAT TUGAS
@@ -10716,23 +10858,10 @@ async function smartofficeOpenFormSuratTugas(item){
 
     // ==================================================
     // MODE LIHAT / EDIT BERDASARKAN ROLE
-    // PJ, ADMIN, SUPERADMIN boleh mengedit Surat Tugas.
-    // Role lainnya hanya dapat melihat.
     // ==================================================
 
-    // Ambil role pengguna yang sedang login.
-    const sessionData = smartofficeGetSession();
-
-    const role = String(
-        sessionData?.role || ""
-    ).trim().toUpperCase();
-
-    // Role yang diizinkan mengedit Surat Tugas.
-    const canEditSuratTugas = [
-        "PJ",
-        "ADMIN",
-        "SUPERADMIN"
-    ].includes(role);
+    // Gunakan pemeriksaan role yang sudah dilakukan di awal fungsi.
+    const canEditSuratTugas = canManageSuratTugas;
 
     // Surat Tugas yang sudah ada hanya bisa diedit
     // oleh role yang memiliki izin.
@@ -11411,6 +11540,21 @@ async function smartofficeRefreshSuratKeluarSetelahSimpan(){
 async function smartofficeSubmitSuratTugas(){
 
     if(smartofficeSuratTugasIsSubmitting) return;
+
+    // Pastikan hanya role berwenang yang dapat menyimpan Surat Tugas.
+    const sessionData = smartofficeGetSession();
+
+    const role = String(sessionData?.role || "")
+        .trim()
+        .toUpperCase();
+
+    if(!["PJ", "ADMIN", "SUPERADMIN"].includes(role)){
+        smartofficeShowToast(
+            "Anda tidak memiliki izin membuat atau mengubah Surat Tugas.",
+            "error"
+        );
+        return;
+    }
 
     const referensi = smartofficeSuratTugasReferensi;
 
