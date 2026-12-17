@@ -11589,7 +11589,7 @@ function smartofficeGeneratePdfSuratTugas(item){
             month: "long",
             year: "numeric"
         });
-    };
+    };    
 
     // Data pegawai yang ditugaskan.
     const pegawai = Array.isArray(tugas.pegawai)
@@ -11746,7 +11746,7 @@ function smartofficeGeneratePdfSuratTugas(item){
                     <thead>
                         <tr>
                             <th>No.</th>
-                            <th>Daftar Terlampir</th>
+                            <th>Nama / NIP / Pangkat & Golongan / Jabatan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -11987,6 +11987,59 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
         });
     };
 
+    // Menampilkan nama hari dan rentang tanggal Surat Tugas.
+    const formatHariTanggal = (tanggalAwal, tanggalAkhir) => {
+        if (!tanggalAwal) return "-";
+
+        // Mengubah tanggal ISO menjadi tanggal lokal tanpa pergeseran zona waktu.
+        const buatTanggal = value => {
+            const [tahun, bulan, tanggal] = String(value).split("-").map(Number);
+            return new Date(tahun, bulan - 1, tanggal);
+        };
+
+        // Mengambil nama hari dan tanggal dalam bahasa Indonesia.
+        const formatLengkap = value => {
+            const tanggal = buatTanggal(value);
+
+            return tanggal.toLocaleDateString("id-ID", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+        };
+
+        // Jika tanggal awal dan akhir sama, tampilkan satu tanggal saja.
+        if (!tanggalAkhir || tanggalAwal === tanggalAkhir) {
+            const hari = buatTanggal(tanggalAwal).toLocaleDateString("id-ID", {
+                weekday: "long"
+            });
+
+            const hariKapital = hari.charAt(0).toUpperCase() + hari.slice(1);
+
+            return `${hariKapital}, ${formatTanggal(tanggalAwal)}`;
+        }
+
+        // Ambil nama hari awal dan akhir.
+        const hariAwal = buatTanggal(tanggalAwal).toLocaleDateString("id-ID", {
+            weekday: "long"
+        });
+
+        const hariAkhir = buatTanggal(tanggalAkhir).toLocaleDateString("id-ID", {
+            weekday: "long"
+        });
+
+        // Format tanggal tanpa nama hari.
+        const tanggalAwalFormat = formatTanggal(tanggalAwal);
+        const tanggalAkhirFormat = formatTanggal(tanggalAkhir);
+
+        // Gabungkan nama hari dan rentang tanggal.
+        const hariAwalKapital = hariAwal.charAt(0).toUpperCase() + hariAwal.slice(1);
+        const hariAkhirKapital = hariAkhir.charAt(0).toUpperCase() + hariAkhir.slice(1);
+
+        return `${hariAwalKapital} - ${hariAkhirKapital}, ${tanggalAwalFormat} s.d. ${tanggalAkhirFormat}`;
+    };
+
     // Ambil referensi nomor dan tanggal Surat Keluar.
     const nomorSurat =
         item.nomorSurat ||
@@ -12043,9 +12096,24 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
             <section class="lampiran page-break">
                 <div class="lampiran-identitas">
                     <div>Lampiran 1</div>
-                    <div>Nomor <b>:</b> ${escapeHTML(nomorSurat)}</div>
-                    <div>Tanggal <b>:</b> ${escapeHTML(tanggalCetak)}</div>
-                    <div>Hal <b>:</b> ${escapeHTML(data.untuk)}</div>
+
+                    <div class="lampiran-row">
+                        <span>Nomor</span>
+                        <b>:</b>
+                        <span>${escapeHTML(nomorSurat)}</span>
+                    </div>
+
+                    <div class="lampiran-row">
+                        <span>Tanggal</span>
+                        <b>:</b>
+                        <span>${escapeHTML(tanggalCetak)}</span>
+                    </div>
+
+                    <div class="lampiran-row">
+                        <span>Hal</span>
+                        <b>:</b>
+                        <span>${escapeHTML(data.untuk)}</span>
+                    </div>
                 </div>
 
                 <div class="lampiran-garis"></div>
@@ -12056,7 +12124,7 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     <thead>
                         <tr>
                             <th>No.</th>
-                            <th>Daftar Terlampir</th>
+                            <th>Nama / NIP / Pangkat & Golongan / Jabatan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -12095,21 +12163,29 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
             <title>Surat Tugas ${escapeHTML(nomorSurat)}</title>
 
             <style>
+                /* Seluruh elemen dokumen cetak menggunakan Arial. */
                 * {
                     box-sizing: border-box;
+                    font-family: Arial, Helvetica, sans-serif !important;
+                }
+
+                html,
+                body {
+                    font-family: Arial, Helvetica, sans-serif !important;
                 }
 
                 @page {
                     size: A4 portrait;
-                    margin: 12mm 15mm 15mm;
+                    margin: 6mm 15mm 15mm;
                 }
 
+                /* Ukuran dasar seluruh isi Surat Tugas. */
                 body {
                     margin: 0;
                     color: #000;
                     font-family: Arial, sans-serif;
-                    font-size: 11px;
-                    line-height: 1.35;
+                    font-size: 12px;
+                    line-height: 1.5;
                 }
 
                 .kop {
@@ -12137,11 +12213,11 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                 }
 
                 .kop-pemerintah {
-                    font-size: 13px;
+                    font-size: 14px;
                 }
 
                 .kop-dinas {
-                    font-size: 14px;
+                    font-size: 18px;
                     font-weight: bold;
                 }
 
@@ -12151,48 +12227,79 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                 }
 
                 .kop-alamat {
-                    font-size: 8px;
+                    font-size: 9px;
+                }
+
+                /* Area isi surat mengikuti ketentuan ruang tepi tata naskah dinas.
+                Kop surat tidak ikut terpengaruh oleh pengaturan ini. */
+                .isi-surat {
+                    margin-left: 15mm;
+                    margin-right: 5mm;
+                    margin-top: 2em;
+                    font-family: Arial, sans-serif;
+                    font-size: 12px;
+                    line-height: 1.5;
                 }
 
                 .judul {
-                    margin: 20px 0 24px;
+                    margin: 0 0 24px;
                     text-align: center;
+                    font-size: 12px;
                 }
 
+                /* Judul SURAT TUGAS dibuat tebal tanpa garis bawah. */
                 .judul h2 {
                     margin: 0 0 5px;
-                    font-size: 15px;
-                    text-decoration: underline;
+                    font-size: 14px;
+                    font-weight: bold;
+                    text-decoration: none;
                 }
 
                 .judul p {
                     margin: 0;
-                    font-size: 11px;
+                    font-size: 12px; /* Nomor surat */
                 }
 
                 .dasar {
                     margin: 0 0 24px;
                     display: grid;
-                    grid-template-columns: 75px 12px 1fr;
+                    grid-template-columns: 85px 25px 1fr;
+                    font-size: 12px;
+                }
+
+                .dasar span:last-child {
+                    text-align: justify;
+                    text-justify: inter-word;
                 }
 
                 .perintah {
                     margin: 0 0 18px;
                     text-align: center;
                     font-weight: bold;
+                    font-size: 12px;
                 }
 
                 .isi {
                     display: grid;
-                    grid-template-columns: 75px 12px 1fr;
+                    grid-template-columns: 85px 25px 1fr;
                     column-gap: 0;
                     row-gap: 7px;
+                    font-size: 12px;
+                }                
+
+                /* Isi Untuk rata kanan-kiri dan baris lanjutan tetap sejajar. */
+                .isi-untuk {
+                    min-width: 0;
+                    text-align: justify;
+                    text-justify: inter-word;
+                    overflow-wrap: break-word;
                 }
 
                 .pegawai-identitas {
                     display: grid;
                     grid-template-columns: 90px 12px 1fr;
                     row-gap: 1px;
+                    font-size: 12px;
                 }
 
                 .pegawai-identitas span {
@@ -12208,20 +12315,22 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     display: contents;
                 }
 
+                /* Blok tanda tangan: seluruh teks rata kiri dan sejajar. */
                 .tanda-tangan {
                     width: 250px;
                     margin: 38px 0 0 auto;
                     text-align: left;
+                    font-size: 12px;
                 }
 
                 .tanda-tangan .tanggal {
                     margin-bottom: 10px;
-                    text-align: center;
+                    text-align: left;
                 }
 
                 .tanda-tangan .jabatan {
                     min-height: 62px;
-                    text-align: center;
+                    text-align: left;
                 }
 
                 .tanda-tangan .nama {
@@ -12229,9 +12338,28 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     text-decoration: underline;
                 }
 
+                /* Identitas lampiran dengan posisi titik dua yang sejajar. */
                 .lampiran-identitas {
-                    font-size: 10px;
+                    font-size: 12px;
                     line-height: 1.4;
+                }
+
+                /* Mengatur label, titik dua, dan isi agar sejajar. */
+                .lampiran-row {
+                    display: grid;
+                    grid-template-columns: 48px 8px minmax(0, 1fr);
+                    align-items: start;
+                }
+
+                /* Menjaga format titik dua tetap normal. */
+                .lampiran-row b {
+                    font-weight: normal;
+                }
+
+                /* Baris kedua teks panjang sejajar dengan awal isi. */
+                .lampiran-row span:last-child {
+                    min-width: 0;
+                    overflow-wrap: break-word;
                 }
 
                 .lampiran-garis {
@@ -12242,7 +12370,7 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                 .lampiran h3 {
                     margin: 0 0 12px;
                     text-align: center;
-                    font-size: 11px;
+                    font-size: 12px;
                 }
 
                 .lampiran-table {
@@ -12320,65 +12448,70 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     </div>
                 </div>
 
-                <div class="judul">
-                    <h2>SURAT TUGAS</h2>
-                    <p>NOMOR ${escapeHTML(nomorSurat)}</p>
+                <!-- Awal area isi utama Surat Tugas -->
+                <div class="isi-surat">
+
+                    <div class="judul">
+                        <h2>SURAT TUGAS</h2>
+                        <p>NOMOR ${escapeHTML(nomorSurat)}</p>
+                    </div>
+
+                    <div class="dasar">
+                        <span>Dasar</span>
+                        <span>:</span>
+                        <span>${escapeHTML(data.dasar || "-")}</span>
+                    </div>
+
+                    <div class="perintah">MEMERINTAHKAN :</div>
+
+                    <div class="isi">
+                        <span>Kepada</span>
+                        <span>:</span>
+                        <div>
+                            ${identitasUtama}
+                        </div>
+
+                        <span>Hari, Tanggal</span>
+                        <span>:</span>
+                        <span>
+                            ${escapeHTML(formatHariTanggal(
+                                data.tanggalAwal,
+                                data.tanggalAkhir
+                            ))}
+                        </span>
+
+                        <span>Tempat</span>
+                        <span>:</span>
+                        <span>${escapeHTML(data.tempat)}</span>
+
+                        <span>Untuk</span>
+                        <span>:</span>
+                        <span class="isi-untuk">${escapeHTML(data.untuk)}</span>
+                    </div>
+
+                    <div class="tanda-tangan">
+                        <div class="tanggal">
+                            Arjasari, ${escapeHTML(tanggalCetak)}
+                        </div>
+
+                        <div class="jabatan">
+                            ${tandaTangan}
+                        </div>
+
+                        <br><br><br>
+
+                        <div class="nama">
+                            ${escapeHTML(formatNamaPenandatangan(penandatangan.nama))}
+                        </div>
+                        <div>
+                            ${escapeHTML(penandatangan.pangkatGol || "")}
+                        </div>
+                        <div>
+                            NIP. ${escapeHTML(penandatangan.nip || "")}
+                        </div>
+                    </div>
                 </div>
-
-                <div class="dasar">
-                    <span>Dasar</span>
-                    <span>:</span>
-                    <span>${escapeHTML(data.dasar || "-")}</span>
-                </div>
-
-                <div class="perintah">MEMERINTAHKAN :</div>
-
-                <div class="isi">
-                    <span>Kepada</span>
-                    <span>:</span>
-                    <div>
-                        ${identitasUtama}
-                    </div>
-
-                    <span>Hari, Tanggal</span>
-                    <span>:</span>
-                    <span>
-                        ${escapeHTML(formatTanggal(data.tanggalAwal))}
-                        ${data.tanggalAwal !== data.tanggalAkhir
-                            ? " – " + escapeHTML(formatTanggal(data.tanggalAkhir))
-                            : ""}
-                    </span>
-
-                    <span>Tempat</span>
-                    <span>:</span>
-                    <span>${escapeHTML(data.tempat)}</span>
-
-                    <span>Untuk</span>
-                    <span>:</span>
-                    <span>${escapeHTML(data.untuk)}</span>
-                </div>
-
-                <div class="tanda-tangan">
-                    <div class="tanggal">
-                        Arjasari, ${escapeHTML(tanggalCetak)}
-                    </div>
-
-                    <div class="jabatan">
-                        ${tandaTangan}
-                    </div>
-
-                    <br><br><br>
-
-                    <div class="nama">
-                        ${escapeHTML(penandatangan.nama)}
-                    </div>
-                    <div>
-                        ${escapeHTML(penandatangan.pangkatGol || "")}
-                    </div>
-                    <div>
-                        NIP. ${escapeHTML(penandatangan.nip || "")}
-                    </div>
-                </div>
+                <!-- Akhir area isi utama Surat Tugas -->
             </section>
 
             ${halamanLampiran}
@@ -12412,6 +12545,29 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
             printWindow.print();
         }, 500);
     };
+}
+
+// Mengubah nama menjadi kapital tanpa mengubah gelar depan dan belakang.
+function formatNamaPenandatangan(nama) {
+    const teks = String(nama || "").trim();
+
+    // Pisahkan gelar belakang.
+    const bagian = teks.split(",");
+    let namaUtama = bagian.shift().trim();
+    const gelarBelakang = bagian.join(",").trim();
+
+    // Pertahankan gelar depan seperti dr., Dr., atau Prof.
+    const gelarDepan = namaUtama.match(/^(dr\.|drg\.|prof\.)\s*/i);
+    const gelar = gelarDepan ? gelarDepan[0].trim() : "";
+    const namaOrang = gelar
+        ? namaUtama.slice(gelarDepan[0].length).trim()
+        : namaUtama;
+
+    return [
+        gelar,
+        namaOrang.toUpperCase(),
+        gelarBelakang
+    ].filter(Boolean).join(" ").replace(/\s+,/g, ",");
 }
 
 
