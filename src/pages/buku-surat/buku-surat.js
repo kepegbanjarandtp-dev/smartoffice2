@@ -7214,7 +7214,7 @@ function renderSuratKeluar(){
                             type="button"
                             class="
                                 smartoffice-suratkeluar-card-action
-                                smartoffice-suratkeluar-action-edit
+                                smartoffice-suratkeluar-action-tugas
                             "
                             data-action="buat-surat-tugas"
                             data-firestore-id="${String(item.firestoreId || "")}"

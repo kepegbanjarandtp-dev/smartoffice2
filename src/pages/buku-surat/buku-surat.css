@@ -3928,198 +3928,490 @@
 }
 
 
+
 /* ======================================================
    HOVER BASE
 ====================================================== */
-.smartoffice-suratkeluar-card-action:hover{
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.95),
-        0 3px 7px rgba(71,85,105,0.08);
+.smartoffice-suratkeluar-card-action:hover {
+    transform: translateY(-2px);
 }
 
-.smartoffice-suratkeluar-card-action:active{
-    transform:scale(0.98);
+.smartoffice-suratkeluar-card-action:active {
+    transform: scale(0.97);
 }
 
 
 /* ======================================================
-   LIHAT SURAT — HIJAU GLOSSY PASTEL
+   BASE PREMIUM GLOSSY
 ====================================================== */
-.smartoffice-suratkeluar-action-view{
-    min-height:34px;
-    flex:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:7px;
-    padding:0 12px;
-    border:1px solid #86d9a4;
-    border-radius:11px;
+.smartoffice-suratkeluar-action-view,
+.smartoffice-suratkeluar-action-edit {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
 
-    background:linear-gradient(
-        180deg,
-        #d9f7e3 0%,
-        #bceccf 50%,
-        #a6e3bd 100%
-    );
+    min-height: 36px;
+    flex: 1;
 
-    color:#197342;
-    font-family:inherit;
-    font-size:11px;
-    font-weight:700;
-    cursor:pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
 
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.7),
-        0 2px 6px rgba(52,168,93,0.12);
+    padding: 0 12px;
+    border-radius: 11px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+
+    cursor: pointer;
 
     transition:
-        background 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        transform 0.15s ease,
-        box-shadow 0.18s ease;
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.smartoffice-suratkeluar-action-view:hover{
-    background:linear-gradient(
-        180deg,
-        #e7faed 0%,
-        #c8f0d7 50%,
-        #afe7c2 100%
+/* Lapisan kilau yang bergerak saat hover. */
+.smartoffice-suratkeluar-action-view::before,
+.smartoffice-suratkeluar-action-edit::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    top: -60%;
+    left: -75%;
+
+    width: 45%;
+    height: 220%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.7),
+        transparent
     );
 
-    border-color:#78cf99;
-    color:#176b3d;
-
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.8),
-        0 3px 8px rgba(52,168,93,0.16);
+    transform: skewX(-25deg);
+    transition: left 0.65s ease;
 }
 
-.smartoffice-suratkeluar-action-view:active{
-    transform:scale(0.97);
+/* Gerakan kilau. */
+.smartoffice-suratkeluar-action-view:hover::before,
+.smartoffice-suratkeluar-action-edit:hover::before {
+    left: 135%;
 }
 
 
 /* ======================================================
-   UBAH SURAT — SOFT BLUE
+   LIHAT SURAT — GREEN PREMIUM
 ====================================================== */
-.smartoffice-suratkeluar-action-edit{
-    min-height:34px;
-    flex:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:7px;
-    padding:0 12px;
-    border:1px solid #c4d8ef;
-    border-radius:11px;
+.smartoffice-suratkeluar-action-view {
+    border: 1px solid #86d9a4;
 
-    background:linear-gradient(
-        180deg,
-        #f4f8ff 0%,
-        #e8f1fb 50%,
-        #dceafa 100%
+    background: linear-gradient(
+        135deg,
+        #e5faed 0%,
+        #c5efd5 48%,
+        #a9e3bf 100%
     );
 
-    color:#4d7098;
-    font-family:inherit;
-    font-size:11px;
-    font-weight:700;
-    cursor:pointer;
+    color: #197342;
 
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,0.9),
-        0 2px 6px rgba(72,112,152,0.10);
-
-    transition:
-        background 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        transform 0.15s ease,
-        box-shadow 0.18s ease;
+        0 3px 7px rgba(52,168,93,0.12);
 }
 
-.smartoffice-suratkeluar-action-edit:hover{
-    background:linear-gradient(
-        180deg,
+.smartoffice-suratkeluar-action-view:hover {
+    border-color: #65c98c;
+
+    background: linear-gradient(
+        135deg,
+        #effcf3 0%,
+        #d3f4df 48%,
+        #b5eaca 100%
+    );
+
+    color: #145f37;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.95),
+        0 7px 15px rgba(52,168,93,0.22);
+}
+
+
+/* ======================================================
+   UBAH SURAT — BLUE PREMIUM
+====================================================== */
+.smartoffice-suratkeluar-action-edit {
+    border: 1px solid #b8d1f0;
+
+    background: linear-gradient(
+        135deg,
+        #f0f6ff 0%,
+        #dceaff 48%,
+        #c8def8 100%
+    );
+
+    color: #35669f;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.95),
+        0 3px 7px rgba(59,112,177,0.12);
+}
+
+.smartoffice-suratkeluar-action-edit:hover {
+    border-color: #8fb6e8;
+
+    background: linear-gradient(
+        135deg,
         #f8fbff 0%,
-        #edf4fc 50%,
-        #e3eef9 100%
+        #e8f2ff 48%,
+        #d5e7fc 100%
     );
 
-    border-color:#b4cee9;
-    color:#41658d;
+    color: #24558d;
 
     box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.95),
-        0 3px 8px rgba(72,112,152,0.14);
-}
-
-.smartoffice-suratkeluar-action-edit:active{
-    transform:scale(0.97);
+        inset 0 1px 0 rgba(255,255,255,0.98),
+        0 7px 15px rgba(59,112,177,0.22);
 }
 
 
 /* ======================================================
-   BUKA LOCK — ABU-ABU SOFT
+   IKON TOMBOL
 ====================================================== */
-.smartoffice-suratkeluar-action-lock{
-    min-height:34px;
-    flex:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:7px;
-    padding:0 12px;
-    border:1px solid #d9e0e8;
-    border-radius:11px;
+.smartoffice-suratkeluar-action-view svg,
+.smartoffice-suratkeluar-action-edit svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
 
-    background:linear-gradient(
-        180deg,
-        #ffffff 0%,
-        #f4f6f8 50%,
-        #edf0f3 100%
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* ======================================================
+   ACTIVE
+====================================================== */
+.smartoffice-suratkeluar-action-view:active,
+.smartoffice-suratkeluar-action-edit:active {
+    transform: scale(0.97);
+}
+
+
+
+/* ======================================================
+   SURAT TUGAS — PREMIUM GLOSSY BUTTON
+   Gradasi biru dengan efek kilau saat hover.
+====================================================== */
+
+.smartoffice-suratkeluar-action-tugas {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 40px;
+    border: 1px solid #3978d5;
+    border-radius: 11px;
+
+    background: linear-gradient(
+        135deg,
+        #397fe5 0%,
+        #2868ca 48%,
+        #1e55ae 100%
     );
 
-    color:#667085;
-    font-family:inherit;
-    font-size:11px;
-    font-weight:700;
-    cursor:pointer;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
 
     box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.9),
-        0 2px 5px rgba(71,85,105,0.08);
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        0 3px 8px rgba(37,99,190,0.20);
 
     transition:
-        background 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        transform 0.15s ease,
-        box-shadow 0.18s ease;
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
 }
 
-.smartoffice-suratkeluar-action-lock:hover{
-    background:linear-gradient(
-        180deg,
-        #ffffff 0%,
-        #f0f2f5 50%,
-        #e7eaee 100%
+/* Lapisan kilau yang bergerak saat hover. */
+.smartoffice-suratkeluar-action-tugas::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    top: -60%;
+    left: -75%;
+
+    width: 45%;
+    height: 220%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.48),
+        transparent
     );
 
-    border-color:#cbd3dc;
-    color:#52606f;
+    transform: skewX(-25deg);
+    transition: left 0.65s ease;
+}
+
+/* Efek hover premium. */
+.smartoffice-suratkeluar-action-tugas:hover {
+    transform: translateY(-2px);
+
+    border-color: #6da2f2;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.38),
+        0 7px 17px rgba(37,99,190,0.30);
+}
+
+.smartoffice-suratkeluar-action-tugas:hover::before {
+    left: 135%;
+}
+
+/* Ikon dan teks tetap berada di atas lapisan kilau. */
+.smartoffice-suratkeluar-action-tugas svg,
+.smartoffice-suratkeluar-action-tugas span {
+    position: relative;
+    z-index: 1;
+}
+
+.smartoffice-suratkeluar-action-tugas svg {
+    stroke: currentColor;
+}
+
+/* Efek ketika ditekan. */
+.smartoffice-suratkeluar-action-tugas:active {
+    transform: translateY(0) scale(0.97);
+}
+
+
+/* ======================================================
+   TOMBOL CETAK SURAT TUGAS — PREMIUM GLOSSY
+====================================================== */
+
+#smartofficeSuratTugasCetak {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 40px;
+    padding: 0 16px;
+
+    border: 1px solid #79c99a;
+    border-radius: 11px;
+
+    background: linear-gradient(
+        135deg,
+        #d9f7e5 0%,
+        #b8ebce 48%,
+        #9cddb8 100%
+    );
+
+    color: #176b40;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+
+    cursor: pointer;
 
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,0.9),
-        0 3px 7px rgba(71,85,105,0.12);
+        0 3px 8px rgba(38,145,83,0.14);
+
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
 }
 
-.smartoffice-suratkeluar-action-lock:active{
-    transform:scale(0.97);
+/* Efek kilau bergerak. */
+#smartofficeSuratTugasCetak::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    top: -60%;
+    left: -75%;
+
+    width: 45%;
+    height: 220%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.75),
+        transparent
+    );
+
+    transform: skewX(-25deg);
+    transition: left 0.65s ease;
 }
+
+/* Hover glossy. */
+#smartofficeSuratTugasCetak:hover {
+    transform: translateY(-2px);
+    border-color: #55b77d;
+
+    color: #125c35;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.95),
+        0 7px 17px rgba(38,145,83,0.24);
+}
+
+#smartofficeSuratTugasCetak:hover::before {
+    left: 135%;
+}
+
+/* Efek klik. */
+#smartofficeSuratTugasCetak:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Ikon tombol. */
+#smartofficeSuratTugasCetak svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke: currentColor;
+}
+
+
+
+
+
+/* ======================================================
+   BUKA LOCK — PREMIUM SILVER GLOSSY
+====================================================== */
+.smartoffice-suratkeluar-action-lock {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 36px;
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 0 12px;
+
+    border: 1px solid #cbd3dd;
+    border-radius: 11px;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #f0f3f7 48%,
+        #e1e6ed 100%
+    );
+
+    color: #596779;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+
+    cursor: pointer;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.95),
+        0 3px 7px rgba(71,85,105,0.10);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Lapisan kilau bergerak. */
+.smartoffice-suratkeluar-action-lock::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    top: -60%;
+    left: -75%;
+
+    width: 45%;
+    height: 220%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.85),
+        transparent
+    );
+
+    transform: skewX(-25deg);
+    transition: left 0.65s ease;
+}
+
+/* Hover glossy. */
+.smartoffice-suratkeluar-action-lock:hover {
+    transform: translateY(-2px);
+
+    border-color: #aebbc9;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #f5f7fa 48%,
+        #e9edf2 100%
+    );
+
+    color: #465568;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.98),
+        0 7px 15px rgba(71,85,105,0.18);
+}
+
+.smartoffice-suratkeluar-action-lock:hover::before {
+    left: 135%;
+}
+
+/* Ikon tetap jelas. */
+.smartoffice-suratkeluar-action-lock svg {
+    position: relative;
+    z-index: 1;
+    stroke: currentColor;
+}
+
+/* Efek tekan. */
+.smartoffice-suratkeluar-action-lock:active {
+    transform: scale(0.97);
+}
+
 
 
 /* ======================================================
