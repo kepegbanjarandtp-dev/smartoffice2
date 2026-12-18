@@ -1043,13 +1043,6 @@
               </div>
             </section>
           </section>
-
-          <!-- Keterangan penyimpanan dibuat eksplisit karena belum terhubung backend. -->
-          <p class="simbok-plan-notice">
-            Data Master Detail Menu dan RPD disimpan secara permanen
-            ke Firestore. Data Rencana Bulanan masih dalam tahap
-            pengembangan penyimpanan.
-          </p>
         </div>
 
         <!-- Modal tambah/edit Dokumen Master BOK. -->
@@ -1573,6 +1566,28 @@
                     </label>
 
                   </div>
+                </section>
+
+                <!-- ==================================================
+                     02. RINGKASAN KOMPONEN BELANJA
+                =================================================== -->
+                <section class="simbok-rpd-summary-section">
+
+                  <div class="simbok-rpd-section-heading">
+                    <div class="simbok-rpd-section-number">02</div>
+
+                    <div class="simbok-rpd-section-heading-copy">
+                      <h4>Komponen Belanja</h4>
+                      <p>Ringkasan volume dan total pagu per jenis belanja.</p>
+                    </div>
+                  </div>
+
+                  <!-- Diisi otomatis oleh JavaScript berdasarkan Master Detail Menu -->
+                  <div
+                    id="simbokRpdComponentSummary"
+                    class="simbok-rpd-component-summary"
+                  ></div>
+
                 </section>
                 
                 <!-- 03. RENCANA PENGGUNAAN DANA BULANAN -->
