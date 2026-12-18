@@ -2564,8 +2564,8 @@ body.simbok-modal-open {
 }
 
 .simbok-master-card-icon svg {
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -2746,7 +2746,7 @@ body.simbok-modal-open {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr) 245px;
   align-items: stretch;
-  gap: 16px;
+  gap: 8px;
   padding: 17px;
   border: 1px solid #d9e7fb;
   border-left: 5px solid #1680ff;
@@ -2764,8 +2764,8 @@ body.simbok-modal-open {
 }
 
 .simbok-master-card-premium > .simbok-master-card-icon {
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   border-radius: 16px;
   background: linear-gradient(145deg, #e8f2ff, #d8e9ff);
   color: #0866f5;
@@ -2899,37 +2899,40 @@ body.simbok-modal-open {
   background: #e3ecf8;
 }
 
+/* Area kode dan komponen */
 .simbok-master-card-bottom {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 190px minmax(0, 1fr);
   align-items: stretch;
-  gap: 22px;
-  padding-top: 12px;
+  gap: 18px;
+  padding-top: 9px;
   border-top: 1px solid #e3ecf8;
 }
 
+/* Kotak Kode Detail Menu */
 .simbok-master-detail-code {
   display: grid;
   align-content: center;
-  gap: 7px;
-  min-height: 76px;
-  padding: 9px 14px;
+  gap: 5px;
+  min-height: 60px;
+  padding: 5px 12px 5px 5px;
   border-right: 2px solid #dce8f8;
   border-radius: 0;
   background: transparent;
   box-sizing: border-box;
 }
 
+/* Nomor kode Detail Menu */
 .simbok-master-detail-code strong {
   display: block;
   width: 100%;
-  min-height: 46px;
-  padding: 9px 12px;
+  min-height: 36px;
+  padding: 7px 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 9px;
   background: #eaf1ff;
   color: #102b65;
-  font-size: 19px;
+  font-size: 14px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -2937,19 +2940,20 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
+/* Label Kode Detail Menu */
 .simbok-master-detail-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #405674;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 650;
 }
 
 .simbok-master-detail-label svg {
-  width: 19px;
-  height: 19px;
-  flex: 0 0 19px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 2;
@@ -2957,25 +2961,27 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* Area komponen belanja */
 .simbok-master-component-list {
   min-width: 0;
-  padding: 4px 0;
+  padding: 3px 0;
 }
 
+/* Judul jumlah komponen */
 .simbok-master-component-list > strong {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 11px;
+  gap: 6px;
+  margin: 0 0 7px;
   color: #102654;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .simbok-master-component-list > strong > svg {
-  width: 21px;
-  height: 21px;
-  flex: 0 0 21px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 2;
@@ -2983,9 +2989,10 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* Angka jumlah komponen */
 .simbok-master-component-count {
   color: #1768eb;
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .simbok-master-card-premium .simbok-master-card-components {
@@ -2999,19 +3006,19 @@ body.simbok-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: 34px;
   padding: 7px 18px;
   border: 1px solid #d9e8ff;
   border-radius: 999px;
   background: #e5efff;
   color: #123b91;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 750;
 }
 
 .simbok-master-component-empty {
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 /* ============================================================
@@ -3038,10 +3045,10 @@ body.simbok-modal-open {
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 9px;
+  gap: 7px;
   width: 100%;
-  min-height: 260px;
-  padding: 16px;
+  min-height: 200px;
+  padding: 13px;
   border-radius: 15px;
   background: linear-gradient(145deg, #f0fff7, #e0f8ec);
   box-sizing: border-box;
@@ -3089,8 +3096,8 @@ body.simbok-modal-open {
   justify-content: center;
   flex: 1;
   width: 100%;
-  min-height: 115px;
-  margin-top: 4px;
+  min-height: 75px;
+  margin-top: 2px;
   overflow: hidden;
   border-radius: 13px;
   background: linear-gradient(145deg, #e9fff2, #d5f6e4);
@@ -3100,8 +3107,8 @@ body.simbok-modal-open {
 .simbok-master-budget-illustration svg {
   display: block;
   width: 100%;
-  max-width: 190px;
-  height: 120px;
+  max-width: 160px;
+  height: 110px;
   fill: #50cb80;
   fill-opacity: 0.15;
   stroke: #25b96a;
@@ -3904,15 +3911,18 @@ body.simbok-modal-open {
 
 /* ============================================================
    KODE DETAIL MENU DAN KOMPONEN RPD
+   Versi Compact — Lebih Hemat Ruang
 ============================================================ */
 
+/* Layout kode dan komponen */
 .simbok-rpd-card-footer {
   display: grid;
-  grid-template-columns: 178px minmax(0, 1fr);
+  grid-template-columns: 155px minmax(0, 1fr);
   align-items: stretch;
-  gap: 16px;
-  margin-top: 12px;
-  padding-top: 12px;
+  column-gap: 22px;
+  row-gap: 0;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid #e3ecf8;
 }
 
@@ -3920,26 +3930,29 @@ body.simbok-modal-open {
 .simbok-rpd-code {
   display: grid;
   align-content: center;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
-  padding: 5px 14px 5px 0;
+  padding: 2px 16px 2px 0;
   border-right: 1px solid #dce8f8;
 }
 
+/* Label kode */
 .simbok-rpd-code-label {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: #405674;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 650;
+  white-space: nowrap;
 }
 
+/* Ikon label kode */
 .simbok-rpd-code-label svg {
   display: block;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 1.8;
@@ -3947,16 +3960,17 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* Kotak kode */
 .simbok-rpd-code strong {
   display: block;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 8px;
+  min-height: 34px;
+  padding: 7px 5px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 8px;
   background: #eaf1ff;
   color: #102b65;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -3964,25 +3978,26 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
-/* Komponen */
+/* Area komponen */
 .simbok-rpd-components {
   min-width: 0;
-  padding: 4px 0;
+  padding: 2px 0 2px 3px;
 }
 
+/* Judul jumlah komponen */
 .simbok-rpd-components-heading {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
+  gap: 6px;
+  margin: 0 0 7px;
   color: #102654;
 }
 
 .simbok-rpd-components-heading svg {
   display: block;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 2;
@@ -3992,51 +4007,56 @@ body.simbok-modal-open {
 
 .simbok-rpd-components-heading strong {
   color: #102654;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 800;
 }
 
+/* Daftar chip komponen */
 .simbok-rpd-component-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
 }
 
+/* Chip nama komponen */
 .simbok-rpd-component-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 35px;
-  padding: 7px 15px;
+  min-height: 29px;
+  padding: 5px 11px;
   border: 1px solid #d9e8ff;
   border-radius: 999px;
   background: #e5efff;
   color: #123b91;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
+  line-height: 1.2;
 }
 
+/* Keterangan jika belum ada komponen */
 .simbok-rpd-component-empty {
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 10px;
 }
 
+/* Informasi bulan terkunci */
 .simbok-rpd-locked-info {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 7px;
   color: #405674;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 650;
 }
 
 .simbok-rpd-locked-info svg {
   display: block;
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 1.9;
@@ -4046,7 +4066,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-locked-info strong {
   color: #102654;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 850;
 }
 
@@ -5887,6 +5907,202 @@ body.simbok-modal-open {
   cursor: default;
 }
 
+/* ======================================================
+   SIMBOK RPD — STATUS RPD PER BULAN
+   Desain mengikuti Status POA per Bulan
+====================================================== */
+
+/* Container status bulanan */
+.simbok-rpd-month-section {
+  width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #e3ecf8;
+}
+
+/* Header: judul dan badge sejajar di kiri */
+.simbok-rpd-month-section .simbok-rpd-month-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+  width: 100%;
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-heading strong {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #34445c;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-heading > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 20px;
+  background: #ecfdf3;
+  color: #16834b;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Dua belas bulan dalam satu baris */
+.simbok-rpd-month-section .simbok-rpd-month-status {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Chip setiap bulan */
+.simbok-rpd-month-section .simbok-rpd-month-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 7px;
+  border: 1px solid #e5eaf1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #7b8798;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.2;
+  box-sizing: border-box;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    color .18s ease;
+}
+
+/* Nama bulan */
+.simbok-rpd-month-section .simbok-rpd-month-chip > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Lingkaran ikon status */
+.simbok-rpd-month-section .simbok-rpd-month-icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* RPD sudah diisi */
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-filled {
+  border-color: #bce8ce;
+  background: #effaf3;
+  color: #16834b;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-filled
+.simbok-rpd-month-icon {
+  background: #d5f3df;
+  color: #16834b;
+}
+
+/* RPD belum diisi */
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-empty {
+  border-color: #e5eaf1;
+  background: #f8fafc;
+  color: #9aa5b4;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-empty
+.simbok-rpd-month-icon {
+  background: #edf1f5;
+  color: #8793a5;
+}
+
+/* Efek hover */
+.simbok-rpd-month-section .simbok-rpd-month-chip:hover {
+  border-color: #b8cce8;
+  box-shadow: 0 2px 6px rgba(31, 65, 114, 0.06);
+}
+
+/* Keterangan status */
+.simbok-rpd-month-section .simbok-rpd-month-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #8491a3;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* Simbol legenda centang dan plus */
+.simbok-rpd-month-section .simbok-rpd-month-legend b {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.simbok-rpd-month-section .simbok-rpd-legend-check {
+  color: #16834b;
+}
+
+.simbok-rpd-month-section .simbok-rpd-legend-plus {
+  color: #9aa5b4;
+}
+
+/* Tampilan tablet dan HP */
+@media (max-width: 560px) {
+  .simbok-rpd-month-section .simbok-rpd-month-status {
+    grid-template-columns: repeat(12, minmax(38px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .simbok-rpd-month-section .simbok-rpd-month-chip {
+    min-height: 34px;
+    padding: 6px;
+  }
+}
+
 
 
 /* ======================================================
@@ -6090,6 +6306,203 @@ body.simbok-modal-open {
     grid-column: auto;
   }
 }
+
+
+
+
+/* ======================================================
+   SIMBOK RPD — BAGIAN 02 KOMPONEN BELANJA
+   Ringkasan Volume, Harga Satuan, dan Total Pagu
+====================================================== */
+
+/* Container utama */
+.simbok-rpd-summary-section {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #dce8fa;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+/* Header bagian */
+.simbok-rpd-summary-section > .simbok-rpd-section-heading {
+  margin-bottom: 12px;
+}
+
+/* Area tabel */
+.simbok-rpd-component-summary {
+  width: 100%;
+  min-width: 0;
+}
+
+.simbok-rpd-summary-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+  border: 1px solid #dce6f3;
+  border-radius: 10px;
+}
+
+/* Struktur tabel */
+.simbok-rpd-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+/* Header kolom */
+.simbok-rpd-summary-table th {
+  padding: 10px;
+  background: #edf4ff;
+  color: #243b60;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Sel tabel */
+.simbok-rpd-summary-table td {
+  padding: 9px 10px;
+  border-top: 1px solid #e8edf5;
+  background: #ffffff;
+  color: #334155;
+  vertical-align: middle;
+}
+
+/* Nomor urut */
+.simbok-rpd-summary-no {
+  width: 38px;
+  color: #475569 !important;
+  text-align: center;
+}
+
+/* Jenis belanja */
+.simbok-rpd-summary-name {
+  min-width: 180px;
+}
+
+.simbok-rpd-summary-name strong {
+  display: block;
+  color: #263548;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* Kode dan nama rekening belanja */
+.simbok-rpd-summary-name small {
+  display: block;
+  margin-top: 4px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Rincian volume */
+.simbok-rpd-summary-volume {
+  min-width: 220px;
+  color: #334155 !important;
+  white-space: nowrap;
+}
+
+.simbok-rpd-summary-volume > span {
+  color: #334155;
+  font-weight: 600;
+}
+
+/* Keterangan total volume */
+.simbok-rpd-summary-volume small {
+  display: block;
+  margin-top: 4px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Harga satuan */
+.simbok-rpd-summary-unit-price {
+  min-width: 120px;
+  color: #263548 !important;
+  font-weight: 750;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Satuan harga: Per OK, Per Box, dan sebagainya */
+.simbok-rpd-summary-unit-price small {
+  display: block;
+  margin-top: 4px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* Total pagu per komponen */
+.simbok-rpd-summary-budget {
+  min-width: 130px;
+  color: #145caa !important;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Baris total keseluruhan */
+.simbok-rpd-summary-table tfoot td {
+  background: #edf4ff;
+  color: #173b78;
+  font-weight: 850;
+}
+
+/* Badge jumlah komponen */
+.simbok-rpd-summary-count {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 9px;
+  border: 1px solid #c6dcff;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #2458ad;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+/* Total nominal keseluruhan */
+.simbok-rpd-summary-table tfoot td:last-child {
+  background: #dceaff;
+  color: #124ca7;
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Sel kosong di bawah kolom harga satuan */
+.simbok-rpd-summary-table tfoot td:nth-child(4) {
+  background: #ffffff;
+}
+
+/* Kondisi belum ada komponen */
+.simbok-rpd-summary-empty {
+  padding: 18px;
+  border: 1px dashed #dce5f1;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Tampilan mobile */
+@media (max-width: 600px) {
+  .simbok-rpd-summary-section {
+    padding: 10px;
+  }
+
+  .simbok-rpd-summary-table {
+    min-width: 750px;
+  }
+}
+
 
 
 
