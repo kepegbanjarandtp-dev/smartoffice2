@@ -357,7 +357,7 @@
                 <div class="simbok-master-hero-copy">
                   <span class="simbok-plan-eyebrow">MASTER DATA PERENCANAAN</span>
                   <h3>Dokumen Master BOK</h3>
-                  <p>Kelola rincian menu, pemegang program, serta pagu untuk setiap jenis belanja.</p>
+                  <p>Kelola rincian menu, Penanggungjawab Kegiatan, serta pagu untuk setiap jenis belanja.</p>
                 </div>
                 <button type="button" class="simbok-master-add-button" id="simbokOpenMasterModal" hidden>
                   <span aria-hidden="true">＋</span>
@@ -377,12 +377,12 @@
 
                 <div class="simbok-master-list-filters">
                   <label class="simbok-master-search">
-                    <span class="simbok-filter-label">Cari Detail Menu / Jenis Belanja / Pemegang Program</span>
+                    <span class="simbok-filter-label">Cari Detail Menu / Jenis Belanja / PJ Kegiatan</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="10.8" cy="10.8" r="6.8"></circle>
                       <path d="m16 16 5 5"></path>
                     </svg>
-                    <input id="simbokMasterSearch" type="search" placeholder="Cari detail menu, jenis belanja, atau nama pemegang program..." autocomplete="off">
+                    <input id="simbokMasterSearch" type="search" placeholder="Cari detail menu, jenis belanja, atau nama PJ kegiatan..." autocomplete="off">
                   </label>
 
                   
@@ -447,7 +447,7 @@
                     <h3>Daftar Rencana Penggunaan Dana</h3>
 
                     <p>
-                      Kelola RPD berdasarkan Detail Menu dan pemegang program.
+                      Kelola RPD berdasarkan Detail Menu dan Penanggungjawab Kegiatan.
                     </p>
                   </div>
 
@@ -558,7 +558,7 @@
                     <!-- PENCARIAN -->
                     <label class="simbok-master-search">
                       <span class="simbok-filter-label">
-                        Cari Detail Menu / Jenis Belanja / Pemegang Program
+                        Cari Detail Menu / Jenis Belanja / PJ Kegiatan
                       </span>
 
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -569,7 +569,7 @@
                       <input
                         id="simbokRpdSearch"
                         type="search"
-                        placeholder="Cari detail menu, jenis belanja, atau nama pemegang program..."
+                        placeholder="Cari detail menu, jenis belanja, atau nama PJ Kegiatan..."
                         autocomplete="off"
                       >
                     </label>
@@ -1043,13 +1043,6 @@
               </div>
             </section>
           </section>
-
-          <!-- Keterangan penyimpanan dibuat eksplisit karena belum terhubung backend. -->
-          <p class="simbok-plan-notice">
-            Data Master Detail Menu dan RPD disimpan secara permanen
-            ke Firestore. Data Rencana Bulanan masih dalam tahap
-            pengembangan penyimpanan.
-          </p>
         </div>
 
         <!-- Modal tambah/edit Dokumen Master BOK. -->
@@ -1059,7 +1052,7 @@
               <div>
                 <span class="simbok-plan-eyebrow">FORMULIR MASTER BOK</span>
                 <h3 id="simbokMasterModalTitle">Tambah Detail Menu / Kegiatan</h3>
-                <p>Identitas kegiatan, pemegang program, dan komponen belanja.</p>
+                <p>Identitas kegiatan, PJ Kegiatan, dan komponen belanja.</p>
               </div>
               <button type="button" class="simbok-modal-close" id="simbokCloseMasterModal" aria-label="Tutup">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1247,7 +1240,7 @@
                 <div class="simbok-modal-section-title">
                   <span>02</span>
                   <div>
-                    <h4>Pemegang Program</h4>
+                    <h4>Penanggungjawab Kegiatan</h4>
                     <p>Pilih pegawai dari Master Pegawai Smart Office.</p>
                   </div>
                 </div>
@@ -1255,7 +1248,7 @@
                 <div class="simbok-master-grid">
 
                   <label>
-                    Nama Pemegang Program
+                    Nama Penanggungjawab Kegiatan
                     <select id="simbokMasterPemegang" required>
                       <option value="">Pilih nama pegawai</option>
                     </select>
@@ -1529,7 +1522,7 @@
                           Satuan Target
                           <select id="simbokRpdTargetSatuan">
                             <option value="">Pilih Satuan</option>
-                            <option value="Orang">Orang</option>
+                            <option value="Orang">Org</option>
                             <option value="Jiwa">Jiwa</option>
                             <option value="Kasus">Kasus</option>
                             <option value="Siswa">Siswa</option>
@@ -1549,7 +1542,7 @@
                     </div>
 
                     <label class="simbok-rpd-field pemegang">
-                      Nama Pemegang Program
+                      Nama Penanggungjawab Kegiatan
                       <input id="simbokRpdPemegang" type="text" readonly>
                     </label>
 
@@ -1573,6 +1566,28 @@
                     </label>
 
                   </div>
+                </section>
+
+                <!-- ==================================================
+                     02. RINGKASAN KOMPONEN BELANJA
+                =================================================== -->
+                <section class="simbok-rpd-summary-section">
+
+                  <div class="simbok-rpd-section-heading">
+                    <div class="simbok-rpd-section-number">02</div>
+
+                    <div class="simbok-rpd-section-heading-copy">
+                      <h4>Komponen Belanja</h4>
+                      <p>Ringkasan volume dan total pagu per jenis belanja.</p>
+                    </div>
+                  </div>
+
+                  <!-- Diisi otomatis oleh JavaScript berdasarkan Master Detail Menu -->
+                  <div
+                    id="simbokRpdComponentSummary"
+                    class="simbok-rpd-component-summary"
+                  ></div>
+
                 </section>
                 
                 <!-- 03. RENCANA PENGGUNAAN DANA BULANAN -->
@@ -2090,7 +2105,7 @@
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                           </svg>
                         </span>
-                        <strong>Pemegang Program</strong>
+                        <strong>Penanggungjawab Kegiatan</strong>
                       </div>
 
                       <div class="simbok-poa-holder-grid">
