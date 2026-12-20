@@ -14,7 +14,6 @@
 /* ============================================================
    01. KONTEN TAB DAN KARTU PENGEMBANGAN
 ============================================================ */
-
 .simbok-content-area {
   width: 100%;
   min-width: 0;
@@ -269,9 +268,148 @@
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — DEVELOPMENT CARD
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Area konten tab */
+  .simbok-content-area {
+    margin-top: 12px;
+  }
+
+  .simbok-content-panel {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Kartu pengembangan menjadi satu kolom */
+  .simbok-development-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: 16px;
+    box-shadow: 0 5px 16px rgba(31, 65, 114, .045);
+  }
+
+  /* Area ilustrasi */
+  .simbok-development-visual {
+    min-height: 150px;
+    padding: 16px;
+  }
+
+  /* Ukuran ikon ilustrasi */
+  .simbok-visual-icon {
+    width: 82px;
+    height: 82px;
+    border-radius: 22px;
+  }
+
+  .simbok-visual-icon svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Lingkaran dekoratif */
+  .simbok-visual-orb {
+    opacity: .07;
+  }
+
+  /* Label ilustrasi */
+  .simbok-visual-label {
+    margin-top: 11px;
+    padding: 5px 10px;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  /* Konten utama */
+  .simbok-development-body {
+    padding: 17px 16px;
+  }
+
+  /* Badge status */
+  .simbok-status {
+    gap: 6px;
+    padding: 6px 9px;
+    font-size: 9px;
+    letter-spacing: .4px;
+  }
+
+  .simbok-status-dot {
+    width: 6px;
+    height: 6px;
+    flex-basis: 6px;
+  }
+
+  /* Judul utama */
+  .simbok-development-body h2 {
+    margin: 13px 0 7px;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -.45px;
+  }
+
+  /* Deskripsi */
+  .simbok-development-description {
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  /* Tombol navigasi */
+  .simbok-planning-link {
+    gap: 8px;
+    margin-top: 15px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .simbok-planning-link svg {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+  }
+
+  /* Daftar fitur */
+  .simbok-feature-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .simbok-feature-item {
+    gap: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .simbok-feature-check {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+    font-size: 10px;
+  }
+
+  /* Footer kartu */
+  .simbok-development-footer {
+    gap: 7px;
+    margin-top: 17px;
+    padding-top: 12px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .simbok-footer-icon {
+    font-size: 15px;
+  }
+}
+
+
+/* ============================================================
    07. KOMPONEN PENDUKUNG
 ============================================================ */
-
 .simbok-orb-one {
   width: 230px;
   height: 230px;
@@ -491,9 +629,144 @@
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — 07. KOMPONEN PENDUKUNG
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Elemen dekoratif */
+  .simbok-orb-one {
+    width: 130px;
+    height: 130px;
+  }
+
+  .simbok-orb-two {
+    width: 170px;
+    height: 170px;
+  }
+
+  /* Tombol hapus komponen */
+  .simbok-plan-remove {
+    width: 29px;
+    height: 30px;
+    min-width: 29px;
+    border-radius: 7px;
+    font-size: 16px;
+  }
+
+  /* Judul bagian komponen */
+  .simbok-component-section-title {
+    gap: 8px;
+  }
+
+  .simbok-component-section-title > div {
+    min-width: 0;
+  }
+
+  /* Nomor urutan komponen */
+  .simbok-component-index {
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 8px;
+  }
+
+  /* Ilustrasi lembar dokumen */
+  .simbok-plan-art-sheet {
+    right: 20px;
+    gap: 6px;
+    width: 55px;
+    height: 65px;
+    padding: 12px 9px;
+    border-radius: 8px;
+  }
+
+  .simbok-plan-art-sheet span {
+    height: 4px;
+  }
+
+  .simbok-plan-art-sheet i {
+    top: 6px;
+    right: 6px;
+    font-size: 10px;
+  }
+
+  /* Ilustrasi folder */
+  .simbok-plan-art-folder {
+    width: 70px;
+    height: 35px;
+    border-radius: 8px 8px 10px 10px;
+    font-size: 12px;
+  }
+
+  /* Input tahun anggaran */
+  .simbok-year-control {
+    max-width: 120px;
+  }
+
+  .simbok-year-control input,
+  .simbok-recap-year-control input {
+    min-height: 34px;
+    padding: 6px 27px 6px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  .simbok-year-control span {
+    right: 8px;
+    font-size: 11px;
+  }
+
+  /* Filter tahun rekap */
+  .simbok-recap-year-control {
+    gap: 5px;
+    min-width: 115px;
+    font-size: 10px;
+  }
+
+  /* Kartu workspace dan konten perencanaan */
+  .simbok-master-workspace-card,
+  .simbok-plan-content-card {
+    padding: 11px;
+    border-radius: 13px;
+    box-shadow: 0 4px 13px rgba(31, 65, 114, 0.035);
+  }
+
+  /* Chip komponen belanja */
+  .simbok-master-component-chip {
+    padding: 4px 6px;
+    border-radius: 5px;
+    font-size: 8px;
+    line-height: 1.25;
+  }
+
+  /* Tampilan data master kosong */
+  .simbok-master-empty {
+    min-height: 145px;
+    gap: 6px;
+  }
+
+  .simbok-master-empty-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    font-size: 21px;
+  }
+
+  .simbok-master-empty strong {
+    font-size: 11px;
+  }
+
+  .simbok-master-empty p {
+    font-size: 9px;
+    line-height: 1.45;
+    text-align: center;
+  }
+}
+
+
+/* ============================================================
    06. WORKSPACE, RENCANA BULANAN, DAN REKAP PAGU
 ============================================================ */
-
 .simbok-plan-shell {
   --simbok-plan-ink: #172b4d;
   --simbok-plan-muted: #64748b;
@@ -712,6 +985,193 @@
   font-size: 20px;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — 06. WORKSPACE, RENCANA BULANAN,
+   DAN REKAP PAGU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Workspace utama */
+  .simbok-plan-shell {
+    font-size: 12px;
+  }
+
+  /* Heading halaman */
+  .simbok-plan-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+
+  .simbok-plan-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.1px;
+  }
+
+  .simbok-plan-heading h2 {
+    margin: 4px 0;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -.4px;
+  }
+
+  .simbok-plan-heading p,
+  .simbok-plan-section-head p,
+  .simbok-plan-component-head p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* Filter tahun */
+  .simbok-plan-year {
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    max-width: 150px;
+  }
+
+  /* Label form */
+  .simbok-plan-year label,
+  .simbok-plan-form label,
+  .simbok-plan-filter-row label {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  /* Input, select, dan field komponen */
+  .simbok-plan-year input,
+  .simbok-plan-form input,
+  .simbok-plan-form select,
+  .simbok-plan-filter-row select,
+  .simbok-plan-component-row input,
+  .simbok-plan-component-row select {
+    min-height: 36px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  /* Navigasi tab — dua kolom */
+  .simbok-plan-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 4px;
+    margin-bottom: 11px;
+    border-radius: 11px;
+  }
+
+  .simbok-plan-tab {
+    flex: 1 1 calc(50% - 5px);
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .simbok-plan-tab span {
+    font-size: 9px;
+  }
+
+  /* Panel konten tab */
+  .simbok-plan-view {
+    padding: 12px;
+    border-radius: 13px;
+    box-shadow: 0 4px 14px rgba(31, 65, 114, .03);
+  }
+
+  /* Header bagian dan daftar */
+  .simbok-plan-section-head,
+  .simbok-plan-component-head,
+  .simbok-plan-list-head {
+    gap: 9px;
+  }
+
+  .simbok-plan-section-head {
+    margin-bottom: 13px;
+  }
+
+  .simbok-plan-section-head h3,
+  .simbok-plan-list-head h3 {
+    margin-bottom: 4px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  /* Badge akses */
+  .simbok-plan-access {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+
+  /* Form utama */
+  .simbok-plan-form {
+    gap: 13px;
+  }
+
+  .simbok-plan-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  /* Header komponen */
+  .simbok-plan-component-head {
+    padding-top: 12px;
+  }
+
+  .simbok-plan-component-head h4 {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  /* Daftar komponen */
+  .simbok-plan-component-list {
+    gap: 8px;
+  }
+
+  .simbok-plan-component-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 9px;
+  }
+
+  .simbok-plan-component-row label {
+    font-size: 9px !important;
+  }
+
+  /* Footer dan kelompok tombol */
+  .simbok-plan-form-footer,
+  .simbok-plan-actions,
+  .simbok-plan-month-footer {
+    gap: 8px;
+  }
+
+  .simbok-plan-form-footer {
+    padding-top: 12px;
+  }
+
+  /* Ringkasan total */
+  .simbok-plan-live-total {
+    gap: 3px;
+  }
+
+  .simbok-plan-live-total span,
+  .simbok-plan-month-footer span {
+    font-size: 9px;
+  }
+
+  .simbok-plan-live-total strong,
+  .simbok-plan-month-footer strong {
+    font-size: 17px;
+  }
+}
+
 
 /* ============================================================
    SIMBOK PLAN BUTTON — PREMIUM
@@ -789,11 +1249,46 @@
   transition: left 550ms ease;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — SIMBOK PLAN BUTTON
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Ukuran dasar tombol */
+  .simbok-plan-button {
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  /* Ikon tombol */
+  .simbok-plan-button svg {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    stroke-width: 2;
+  }
+
+  /* Efek kilau tetap dipertahankan */
+  .simbok-plan-button::before {
+    width: 75%;
+  }
+
+  /* Kurangi efek gerakan pada perangkat sentuh */
+  .simbok-plan-button:hover {
+    transform: none;
+  }
+}
+
 
 /* ============================================================
    PRIMARY — PREMIUM BLUE
 ============================================================ */
-
 .simbok-plan-button.is-primary {
   border-color: #1765e9;
 
@@ -828,11 +1323,33 @@
   left: 140%;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — PRIMARY BUTTON
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Pertahankan warna biru, kurangi intensitas bayangan */
+  .simbok-plan-button.is-primary {
+    box-shadow: 0 2px 7px rgba(37, 99, 235, .16);
+  }
+
+  /* Nonaktifkan efek hover naik pada perangkat mobile */
+  .simbok-plan-button.is-primary:hover:not(:disabled) {
+    transform: none;
+    box-shadow: 0 2px 7px rgba(37, 99, 235, .16);
+  }
+
+  /* Efek kilau tetap dipertahankan tanpa animasi pergeseran */
+  .simbok-plan-button.is-primary:hover:not(:disabled)::before {
+    left: auto;
+  }
+}
+
 
 /* ============================================================
    SECONDARY — PREMIUM OUTLINE BLUE
 ============================================================ */
-
 .simbok-plan-button.is-secondary {
   border-color: #1765d8;
 
@@ -865,11 +1382,33 @@
   left: 140%;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — SECONDARY BUTTON
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Kurangi intensitas bayangan */
+  .simbok-plan-button.is-secondary {
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .07);
+  }
+
+  /* Nonaktifkan efek hover naik pada perangkat mobile */
+  .simbok-plan-button.is-secondary:hover:not(:disabled) {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .07);
+  }
+
+  /* Pertahankan efek kilau tanpa pergeseran */
+  .simbok-plan-button.is-secondary:hover:not(:disabled)::before {
+    left: auto;
+  }
+}
+
 
 /* ============================================================
    GHOST — PREMIUM SLATE
 ============================================================ */
-
 .simbok-plan-button.is-ghost {
   border-color: #cbd5e1;
 
@@ -902,11 +1441,33 @@
   left: 140%;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — GHOST BUTTON
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Kurangi intensitas bayangan */
+  .simbok-plan-button.is-ghost {
+    box-shadow: 0 2px 6px rgba(51, 65, 85, .08);
+  }
+
+  /* Nonaktifkan efek hover naik pada perangkat mobile */
+  .simbok-plan-button.is-ghost:hover:not(:disabled) {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(51, 65, 85, .08);
+  }
+
+  /* Pertahankan efek kilau tanpa pergeseran */
+  .simbok-plan-button.is-ghost:hover:not(:disabled)::before {
+    left: auto;
+  }
+}
+
 
 /* ============================================================
    ACTIVE, DISABLED, DAN FOCUS
 ============================================================ */
-
 .simbok-plan-button:active:not(:disabled) {
   transform: translateY(0) scale(.98);
 }
@@ -926,7 +1487,6 @@
   outline: 3px solid rgba(37, 99, 235, .2);
   outline-offset: 3px;
 }
-
 
 .simbok-plan-list-head {
   align-items: center;
@@ -1064,9 +1624,120 @@
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — PLAN LIST & TABLE
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Efek interaksi tombol */
+  .simbok-plan-button:active:not(:disabled) {
+    transform: scale(.98);
+  }
+
+  .simbok-plan-button:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
+  /* Header daftar */
+  .simbok-plan-list-head {
+    margin: 18px 0 9px;
+    gap: 8px;
+  }
+
+  .simbok-plan-list-head span {
+    font-size: 9px;
+  }
+
+  /* Pembungkus tabel tetap mendukung scroll horizontal */
+  .simbok-plan-table-wrap {
+    border-radius: 9px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .simbok-plan-table {
+    min-width: 620px;
+    font-size: 10px;
+  }
+
+  .simbok-plan-table th {
+    padding: 9px 10px;
+    font-size: 9px;
+  }
+
+  .simbok-plan-table td {
+    padding: 9px 10px;
+    font-size: 10px;
+  }
+
+  .simbok-plan-table-actions {
+    gap: 5px;
+  }
+
+  .simbok-plan-table-actions button {
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 9px;
+  }
+
+  /* Kondisi data kosong */
+  .simbok-plan-empty {
+    padding: 20px 12px;
+    font-size: 10px;
+  }
+
+  /* Filter */
+  .simbok-plan-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+
+  /* Footer rekap bulanan */
+  .simbok-plan-month-footer {
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 0 0;
+    font-size: 11px;
+  }
+
+  .simbok-plan-month-footer span {
+    font-size: 10px;
+  }
+
+  /* Catatan informasi */
+  .simbok-plan-notice {
+    margin-top: 10px;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  /* Input di dalam tabel atau form */
+  .simbok-plan-inline-input {
+    width: 120px;
+    min-height: 32px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* Progress bar */
+  .simbok-plan-progress {
+    width: 85px;
+    height: 6px;
+  }
+
+  /* Tab aktif */
+  .simbok-plan-tab.is-active {
+    box-shadow: 0 3px 8px rgba(8, 102, 245, .15);
+  }
+}
+
+
+/* ============================================================
    03. RINGKASAN DAN KARTU STATISTIK
 ============================================================ */
-
 .simbok-plan-stat span {
   color: #64748b;
   font-size: 12px;
@@ -1211,9 +1882,82 @@
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — RINGKASAN DAN KARTU STATISTIK
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Grid ringkasan menjadi 2 kolom */
+  .simbok-plan-summary,
+  .simbok-plan-summary-master {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* Kartu statistik lebih kompak */
+  .simbok-plan-stat {
+    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 8px;
+    row-gap: 3px;
+    gap: 3px;
+    min-height: 76px;
+    padding: 9px;
+    border-radius: 11px;
+    box-shadow: 0 2px 7px rgba(15, 45, 95, .04);
+  }
+
+  /* Ikon statistik */
+  .simbok-stat-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .simbok-stat-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
+  }
+
+  /* Label kartu */
+  .simbok-plan-stat > span:not(.simbok-stat-icon) {
+    font-size: 9px;
+    line-height: 1.25;
+  }
+
+  /* Angka utama */
+  .simbok-plan-stat > strong {
+    font-size: clamp(15px, 4vw, 19px);
+    letter-spacing: -.4px;
+    line-height: 1.2;
+  }
+
+  /* Keterangan kecil */
+  .simbok-plan-stat > small {
+    font-size: 8px;
+    line-height: 1.3;
+  }
+
+  .simbok-plan-stat span {
+    font-size: 9px;
+  }
+
+  .simbok-plan-stat small {
+    font-size: 8px;
+  }
+
+  /* Kontrol tahun */
+  .simbok-stat-year .simbok-year-control {
+    max-width: 120px;
+    font-size: 11px;
+  }
+}
+
+
+/* ============================================================
    05. MODAL MASTER DETAIL MENU DAN FORM
 ============================================================ */
-
 .simbok-plan-component-row .simbok-plan-component-total {
   display: grid;
   gap: 7px;
@@ -1371,11 +2115,116 @@ body.simbok-modal-open {
   gap: 14px;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — MODAL MASTER DETAIL MENU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Backdrop modal */
+  .simbok-modal-backdrop {
+    align-items: center;
+    padding: 8px;
+    backdrop-filter: blur(3px);
+  }
+
+  /* Kontainer modal */
+  .simbok-master-modal {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 13px;
+    border-width: 1px;
+  }
+
+  /* Header modal */
+  .simbok-master-modal-header {
+    gap: 10px;
+    padding: 13px 14px;
+  }
+
+  .simbok-master-modal-header h3 {
+    margin: 3px 0;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .simbok-master-modal-header p {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  /* Tombol tutup */
+  .simbok-modal-close {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    flex-basis: 32px;
+    border-radius: 8px;
+  }
+
+  .simbok-modal-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Area form yang dapat di-scroll */
+  .simbok-master-form {
+    padding: 14px 14px 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Bagian form */
+  .simbok-modal-section {
+    margin-bottom: 16px;
+    padding-bottom: 15px;
+  }
+
+  .simbok-modal-section-title {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .simbok-modal-section-title > span {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+    border-radius: 7px;
+    font-size: 9px;
+  }
+
+  .simbok-modal-section-title h4 {
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+
+  .simbok-modal-section-title p {
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  /* Grid form menjadi satu kolom */
+  .simbok-master-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* Ringkasan total komponen */
+  .simbok-plan-component-row .simbok-plan-component-total {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .simbok-plan-component-total strong {
+    min-height: 32px;
+    font-size: 11px;
+  }
+}
+
 
 /* ============================================================
    IDENTITAS DETAIL MENU — LAYOUT GRID BARU
 ============================================================ */
-
 .simbok-master-identity-grid {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -1600,11 +2449,117 @@ body.simbok-modal-open {
   font-size: 12px;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — IDENTITAS DETAIL MENU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Jarak antarfield identitas */
+  .simbok-master-identity-grid {
+    gap: 9px;
+  }
+
+  /* Baris kode dan nama */
+  .simbok-identity-row {
+    grid-template-columns: minmax(85px, .8fr) minmax(0, 3.2fr);
+    gap: 8px;
+  }
+
+  /* Header section dan tahun anggaran */
+  .simbok-modal-section-head {
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .simbok-field-year {
+    flex-basis: 88px;
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .simbok-field-year input {
+    min-height: 33px;
+    padding: 6px 7px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* Input nama detail dan rincian */
+  .simbok-field-detail-name select,
+  .simbok-field-rincian-name textarea {
+    min-height: 46px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  #simbokMasterDetailMenu {
+    min-height: 43px;
+    height: 43px;
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  /* Tombol custom dropdown */
+  .simbok-custom-select-trigger {
+    min-height: 43px;
+    padding: 8px 32px 8px 9px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .simbok-custom-select-trigger > span:first-child {
+    line-height: 1.4;
+  }
+
+  .simbok-custom-select-arrow {
+    right: 8px;
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Panel pilihan dropdown */
+  .simbok-custom-select-options {
+    max-height: 220px;
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .simbok-custom-option {
+    padding: 8px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  /* Pencarian detail menu */
+  .simbok-detail-search {
+    padding: 7px;
+  }
+
+  .simbok-detail-search-input {
+    height: 33px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  /* Daftar pilihan */
+  .simbok-detail-option-list {
+    max-height: 170px;
+    padding: 3px;
+  }
+
+  .simbok-detail-no-result {
+    padding: 12px 8px;
+    font-size: 10px;
+  }
+}
+
 
 /* ============================================================
    KODE DAN NAMA REKENING KEGIATAN — SATU BARIS
 ============================================================ */
-
 .simbok-rekening-kegiatan-row {
   display: grid;
   grid-template-columns: minmax(155px, 0.7fr) minmax(0, 3.3fr);
@@ -1635,12 +2590,6 @@ body.simbok-modal-open {
   font: inherit;
   font-size: 12px;
   box-sizing: border-box;
-}
-
-@media (max-width: 480px) {
-  .simbok-rekening-kegiatan-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .simbok-master-grid label {
@@ -1718,9 +2667,81 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — REKENING KEGIATAN & FORM
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Kode dan nama rekening kegiatan */
+  .simbok-rekening-kegiatan-row {
+    grid-template-columns: minmax(90px, .8fr) minmax(0, 3.2fr);
+    gap: 8px;
+  }
+
+  .simbok-rekening-kegiatan-row label,
+  .simbok-master-grid label {
+    gap: 5px;
+    font-size: 9px;
+  }
+
+  .simbok-rekening-kegiatan-row input {
+    min-height: 34px;
+    padding: 7px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* Input, dropdown, dan textarea */
+  .simbok-master-grid input,
+  .simbok-master-grid select,
+  .simbok-master-grid textarea {
+    min-height: 35px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .simbok-master-grid textarea {
+    min-height: 62px;
+    line-height: 1.45;
+  }
+
+  .simbok-master-grid small {
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  /* Field yang melebar */
+  .simbok-field-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  /* Kartu komponen belanja */
+  .simbok-component-card {
+    margin-bottom: 9px;
+    padding: 11px;
+    border-radius: 10px;
+  }
+
+  .simbok-component-card-head {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .simbok-component-card-head > div {
+    gap: 6px;
+  }
+
+  .simbok-component-card-head h5 {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+}
+
+
+/* ============================================================
    KOMPONEN BELANJA — LAYOUT BARU
 ============================================================ */
-
 .simbok-component-grid {
   display: grid;
   gap: 14px;
@@ -1865,45 +2886,6 @@ body.simbok-modal-open {
   color: #087443;
 }
 
-
-/* Tablet */
-@media (max-width: 760px) {
-  .simbok-component-main-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-component-type,
-  .simbok-component-name-field {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-component-volume-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .simbok-component-summary-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* HP */
-@media (max-width: 480px) {
-  .simbok-component-main-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .simbok-component-type,
-  .simbok-component-code-field,
-  .simbok-component-name-field {
-    grid-column: 1;
-  }
-
-  .simbok-component-volume-row,
-  .simbok-component-summary-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .simbok-master-modal-footer {
   position: sticky;
   bottom: 0;
@@ -1953,9 +2935,122 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — KOMPONEN BELANJA
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Grid utama komponen */
+  .simbok-component-grid {
+    gap: 10px;
+  }
+
+  .simbok-component-grid label {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .simbok-component-grid input,
+  .simbok-component-grid select {
+    min-height: 34px;
+    padding: 7px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* Baris jenis belanja dan rekening */
+  .simbok-component-main-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  /* Volume kegiatan: 3 kolom */
+  .simbok-component-volume-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Ringkasan perhitungan: 2 kolom */
+  .simbok-component-summary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .simbok-component-summary-row .simbok-component-total {
+    gap: 6px;
+    min-height: 60px;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  .simbok-summary-icon {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+    stroke-width: 1.8;
+  }
+
+  .simbok-component-total > div {
+    gap: 3px;
+  }
+
+  .simbok-component-total span {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .simbok-component-total strong {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Total Belanja dibuat selebar penuh */
+  .simbok-component-summary-row .simbok-component-total.is-budget {
+    grid-column: 1 / -1;
+    min-height: 54px;
+  }
+
+  /* Footer modal */
+  .simbok-master-modal-footer {
+    gap: 9px;
+    margin: 0 -14px;
+    padding: 11px 14px;
+    box-shadow: 0 -3px 10px rgba(31, 65, 114, .025);
+  }
+
+  .simbok-master-modal-footer .simbok-plan-live-total {
+    font-size: 10px;
+  }
+
+  .simbok-master-modal-footer .simbok-plan-live-total strong {
+    font-size: 13px;
+  }
+
+  /* Ringkasan komponen */
+  .simbok-master-component-summary {
+    gap: 2px;
+    margin: 3px 0;
+  }
+
+  .simbok-master-component-summary strong {
+    font-size: 10px;
+  }
+
+  .simbok-master-component-summary span,
+  .simbok-table-subtext {
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  .simbok-table-subtext {
+    margin-top: 3px;
+  }
+}
+
+
+/* ============================================================
    02. JUDUL HALAMAN PERENCANAAN
 ============================================================ */
-
 .simbok-plan-title-copy {
   position: relative;
   z-index: 1;
@@ -2024,6 +3119,53 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — JUDUL HALAMAN PERENCANAAN
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-plan-title-card {
+    min-height: 82px;
+    gap: 10px;
+    margin-bottom: 11px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(31, 91, 177, .05);
+  }
+
+  .simbok-plan-title-accent {
+    width: 4px;
+    flex-basis: 4px;
+    height: 45px;
+  }
+
+  .simbok-plan-title-copy h2 {
+    margin: 2px 0 3px;
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: -.4px;
+  }
+
+  .simbok-plan-title-copy p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .simbok-plan-title-art {
+    width: 105px;
+    height: 65px;
+    flex: 0 0 105px;
+    margin-left: auto;
+  }
+
+  .simbok-title-illustration {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+
+/* ============================================================
    04. DOKUMEN MASTER BOK
    CSS dipisahkan berdasarkan fungsi: Header, Filter, dan List
 ============================================================ */
@@ -2031,7 +3173,6 @@ body.simbok-modal-open {
 /* ============================================================
    04A. HEADER MASTER DETAIL MENU
 ============================================================ */
-
 .simbok-master-hero-icon svg {
   width: 24px;
   height: 24px;
@@ -2122,9 +3263,65 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — HEADER MASTER DETAIL MENU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-master-hero {
+    gap: 9px;
+    min-height: 66px;
+    padding: 9px 10px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+  }
+
+  .simbok-master-hero-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 10px;
+  }
+
+  .simbok-master-hero-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .simbok-master-hero-copy h3 {
+    margin: 2px 0;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .simbok-master-hero-copy p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .simbok-master-add-button {
+    gap: 5px;
+    min-height: 33px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 9px;
+    box-shadow: 0 2px 7px rgba(8, 102, 245, .15);
+  }
+
+  .simbok-master-add-button span:first-child {
+    font-size: 14px;
+  }
+
+  .simbok-master-add-button:hover {
+    transform: none;
+    box-shadow: 0 2px 7px rgba(8, 102, 245, .15);
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — RINGKASAN ANGGARAN
 ============================================================ */
-
 .simbok-rpd-overview {
   margin: 0 0 18px;
   padding: 18px;
@@ -2259,58 +3456,94 @@ body.simbok-modal-open {
   color: #087c43;
 }
 
-@media (max-width: 900px) {
-  .simbok-rpd-overview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+/* ============================================================
+   RESPONSIVE MOBILE — RPD RINGKASAN ANGGARAN
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
 
-@media (max-width: 600px) {
+  /* Kontainer ringkasan */
   .simbok-rpd-overview {
-    padding: 13px;
+    margin: 0 0 12px;
+    padding: 11px;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(31, 65, 114, .035);
   }
 
+  /* Header ringkasan */
   .simbok-rpd-overview-heading {
-    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+
+  .simbok-rpd-overview-icon {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+    border-radius: 9px;
+  }
+
+  .simbok-rpd-overview-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .simbok-rpd-overview-copy h3 {
+    margin-bottom: 2px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .simbok-rpd-overview-copy p {
+    font-size: 9px;
+    line-height: 1.4;
   }
 
   .simbok-rpd-overview-year {
-    margin-left: 61px;
+    padding: 5px 8px;
+    border-radius: 20px;
+    font-size: 9px;
   }
 
+  /* Empat kartu menjadi dua kolom */
   .simbok-rpd-overview-grid {
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
   }
 
   .simbok-rpd-overview-stat {
-    gap: 8px;
-    padding: 11px 9px;
+    gap: 7px;
+    padding: 9px;
+    border-radius: 9px;
   }
 
   .simbok-rpd-overview-stat-icon {
-    width: 29px;
-    height: 29px;
-    flex-basis: 29px;
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
   }
 
   .simbok-rpd-overview-stat-icon svg {
-    width: 23px;
-    height: 23px;
+    width: 19px;
+    height: 19px;
   }
 
   .simbok-rpd-overview-stat span {
-    font-size: 10px;
+    margin-bottom: 3px;
+    font-size: 9px;
+    line-height: 1.3;
   }
 
   .simbok-rpd-overview-stat strong {
-    font-size: 13px;
+    font-size: clamp(11px, 3.2vw, 15px);
+    line-height: 1.25;
   }
 }
+
 
 /* ============================================================
    04B. FILTER DETAIL MENU
 ============================================================ */
-
 .simbok-master-list-toolbar {
   display: grid;
   gap: 13px;
@@ -2352,7 +3585,6 @@ body.simbok-modal-open {
 }
 
 .simbok-master-search,
-
 .simbok-master-menu-filter {
   position: relative;
   display: flex;
@@ -2361,7 +3593,6 @@ body.simbok-modal-open {
 }
 
 .simbok-master-search input,
-
 .simbok-master-menu-filter select {
   width: 100%;
   min-width: 0;
@@ -2377,11 +3608,8 @@ body.simbok-modal-open {
 }
 
 .simbok-master-search input:focus,
-
 .simbok-master-menu-filter select:focus,
-
 .simbok-year-control input:focus,
-
 .simbok-recap-year-control input:focus {
   outline: 3px solid rgba(37, 99, 235, 0.1);
   border-color: #8ab4f8;
@@ -2413,7 +3641,6 @@ body.simbok-modal-open {
   grid-template-columns: minmax(0, 1fr)
 
     minmax(0, 1fr)
-
     minmax(112px, 132px)
 
     40px;
@@ -2422,9 +3649,7 @@ body.simbok-modal-open {
 }
 
 .simbok-master-search,
-
 .simbok-master-menu-filter,
-
 .simbok-master-year-filter {
   display: flex;
   flex-direction: column;
@@ -2472,9 +3697,7 @@ body.simbok-modal-open {
 }
 
 .simbok-master-search input,
-
 .simbok-master-menu-filter select,
-
 .simbok-master-year-filter select {
   display: block;
   width: 100%;
@@ -2497,7 +3720,6 @@ body.simbok-modal-open {
 }
 
 .simbok-master-menu-filter select,
-
 .simbok-master-year-filter select {
   padding: 9px 30px 9px 11px;
   cursor: pointer;
@@ -2526,18 +3748,120 @@ body.simbok-modal-open {
 }
 
 .simbok-master-search input:focus,
-
 .simbok-master-menu-filter select:focus,
-
 .simbok-master-year-filter select:focus {
   outline: 3px solid rgba(37, 99, 235, 0.1);
   border-color: #8ab4f8;
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — FILTER DETAIL MENU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Toolbar daftar */
+  .simbok-master-list-toolbar {
+    gap: 9px;
+    margin: 12px 0 9px;
+  }
+
+  .simbok-master-list-title {
+    gap: 8px;
+  }
+
+  .simbok-master-list-title h3 {
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+
+  .simbok-master-list-title p {
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  .simbok-master-count {
+    min-height: 22px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  /* Filter: pencarian dan menu di baris pertama,
+     tahun dan tombol reset di baris kedua */
+  .simbok-master-list-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .simbok-master-search,
+  .simbok-master-menu-filter,
+  .simbok-master-year-filter {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .simbok-filter-label {
+    min-height: 11px;
+    font-size: 9px;
+  }
+
+  /* Input pencarian dan dropdown */
+  .simbok-master-search input,
+  .simbok-master-menu-filter select,
+  .simbok-master-year-filter select {
+    min-height: 34px;
+    height: 34px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .simbok-master-search input {
+    padding-left: 29px;
+    padding-right: 7px;
+  }
+
+  .simbok-master-search svg {
+    top: 27px;
+    left: 9px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .simbok-master-menu-filter select,
+  .simbok-master-year-filter select {
+    padding-right: 22px;
+    padding-left: 8px;
+  }
+
+  .simbok-master-year-filter {
+    flex-basis: auto;
+  }
+
+  /* Tombol reset filter */
+  .simbok-master-list-filters > .simbok-icon-button {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    align-self: end;
+    border-radius: 7px;
+    font-size: 16px;
+  }
+
+  /* Fokus input lebih proporsional */
+  .simbok-master-search input:focus,
+  .simbok-master-menu-filter select:focus,
+  .simbok-master-year-filter select:focus {
+    outline-width: 2px;
+    outline-offset: 1px;
+  }
+}
+
+
+/* ============================================================
    04C. LIST DETAIL MENU - STYLE DASAR DAN KARTU
 ============================================================ */
-
 .simbok-master-card-list {
   display: grid;
   gap: 9px;
@@ -2564,8 +3888,8 @@ body.simbok-modal-open {
 }
 
 .simbok-master-card-icon svg {
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -2739,14 +4063,143 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — LIST DETAIL MENU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Jarak antar kartu */
+  .simbok-master-card-list {
+    gap: 7px;
+  }
+
+  /* Susunan kartu menjadi lebih ringkas */
+  .simbok-master-card {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 7px 9px;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(31, 65, 114, .025);
+  }
+
+  .simbok-master-card:hover {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(31, 65, 114, .025);
+  }
+
+  /* Ikon kartu */
+  .simbok-master-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .simbok-master-card-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Kode detail menu */
+  .simbok-master-card-code {
+    gap: 3px;
+  }
+
+  .simbok-master-card-code span {
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+
+  .simbok-master-card-code small {
+    font-size: 8px;
+  }
+
+  /* Informasi utama memenuhi lebar kartu */
+  .simbok-master-card-main {
+    grid-column: 1 / -1;
+  }
+
+  .simbok-master-card-main h4 {
+    margin-bottom: 3px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .simbok-master-card-main p {
+    font-size: 9px;
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Informasi tambahan */
+  .simbok-master-card-meta {
+    gap: 5px 10px;
+    margin-top: 6px;
+  }
+
+  .simbok-master-card-meta span {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .simbok-master-card-meta svg {
+    width: 12px;
+    height: 12px;
+    flex-basis: 12px;
+  }
+
+  /* Daftar komponen */
+  .simbok-master-card-components {
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  /* Total pagu di kiri bawah */
+  .simbok-master-card-budget {
+    grid-column: 1;
+    justify-items: start;
+    align-self: center;
+    gap: 2px;
+    white-space: normal;
+  }
+
+  .simbok-master-card-budget small {
+    font-size: 8px;
+  }
+
+  .simbok-master-card-budget strong {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Tombol aksi di kanan bawah */
+  .simbok-master-card-actions {
+    grid-column: 2;
+    justify-self: end;
+    align-self: center;
+    gap: 5px;
+  }
+
+  .simbok-master-card-actions button {
+    width: 29px;
+    height: 29px;
+    border-radius: 7px;
+  }
+
+  .simbok-master-card-actions svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+
+/* ============================================================
    TAHAP 3 - PREMIUM DETAIL MENU CARD
 ============================================================ */
-
 .simbok-master-card-premium {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr) 245px;
   align-items: stretch;
-  gap: 16px;
+  gap: 8px;
   padding: 17px;
   border: 1px solid #d9e7fb;
   border-left: 5px solid #1680ff;
@@ -2764,8 +4217,8 @@ body.simbok-modal-open {
 }
 
 .simbok-master-card-premium > .simbok-master-card-icon {
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   border-radius: 16px;
   background: linear-gradient(145deg, #e8f2ff, #d8e9ff);
   color: #0866f5;
@@ -2899,37 +4352,40 @@ body.simbok-modal-open {
   background: #e3ecf8;
 }
 
+/* Area kode dan komponen */
 .simbok-master-card-bottom {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 190px minmax(0, 1fr);
   align-items: stretch;
-  gap: 22px;
-  padding-top: 12px;
+  gap: 18px;
+  padding-top: 9px;
   border-top: 1px solid #e3ecf8;
 }
 
+/* Kotak Kode Detail Menu */
 .simbok-master-detail-code {
   display: grid;
   align-content: center;
-  gap: 7px;
-  min-height: 76px;
-  padding: 9px 14px;
+  gap: 5px;
+  min-height: 60px;
+  padding: 5px 12px 5px 5px;
   border-right: 2px solid #dce8f8;
   border-radius: 0;
   background: transparent;
   box-sizing: border-box;
 }
 
+/* Nomor kode Detail Menu */
 .simbok-master-detail-code strong {
   display: block;
   width: 100%;
-  min-height: 46px;
-  padding: 9px 12px;
+  min-height: 36px;
+  padding: 7px 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 9px;
   background: #eaf1ff;
   color: #102b65;
-  font-size: 19px;
+  font-size: 14px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -2937,19 +4393,20 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
+/* Label Kode Detail Menu */
 .simbok-master-detail-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #405674;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 650;
 }
 
 .simbok-master-detail-label svg {
-  width: 19px;
-  height: 19px;
-  flex: 0 0 19px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 2;
@@ -2957,25 +4414,27 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* Area komponen belanja */
 .simbok-master-component-list {
   min-width: 0;
-  padding: 4px 0;
+  padding: 3px 0;
 }
 
+/* Judul jumlah komponen */
 .simbok-master-component-list > strong {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 11px;
+  gap: 6px;
+  margin: 0 0 7px;
   color: #102654;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .simbok-master-component-list > strong > svg {
-  width: 21px;
-  height: 21px;
-  flex: 0 0 21px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 2;
@@ -2983,9 +4442,10 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* Angka jumlah komponen */
 .simbok-master-component-count {
   color: #1768eb;
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .simbok-master-card-premium .simbok-master-card-components {
@@ -2999,25 +4459,204 @@ body.simbok-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: 34px;
   padding: 7px 18px;
   border: 1px solid #d9e8ff;
   border-radius: 999px;
   background: #e5efff;
   color: #123b91;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 750;
 }
 
 .simbok-master-component-empty {
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 10px;
 }
+
+/* ============================================================
+   RESPONSIVE MOBILE — PREMIUM DETAIL MENU CARD
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Kartu utama */
+  .simbok-master-card-premium {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 11px;
+    border-left-width: 3px;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(31, 65, 114, .035);
+  }
+
+  .simbok-master-card-premium:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(31, 65, 114, .035);
+  }
+
+  /* Ikon utama */
+  .simbok-master-card-premium > .simbok-master-card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .simbok-master-card-premium > .simbok-master-card-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Konten kartu */
+  .simbok-master-card-content {
+    min-width: 0;
+  }
+
+  .simbok-master-card-heading {
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+
+  .simbok-master-card-heading h4 {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .simbok-master-year-badge {
+    padding: 4px 7px;
+    font-size: 8px;
+  }
+
+  /* Baris informasi */
+  .simbok-master-info-row {
+    grid-template-columns: 15px 85px minmax(0, 1fr);
+    gap: 5px;
+    min-height: 30px;
+    padding: 5px 7px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .simbok-master-info-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .simbok-master-info-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .simbok-master-info-label {
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  .simbok-master-info-row > strong,
+  .simbok-master-info-row > span:last-child {
+    font-size: 10px;
+  }
+
+  /* Pemegang program */
+  .simbok-master-holder-content {
+    gap: 4px 8px;
+  }
+
+  .simbok-master-holder-content strong {
+    font-size: 10px;
+  }
+
+  .simbok-master-holder-nip {
+    gap: 5px;
+    padding-left: 7px;
+    font-size: 9px;
+  }
+
+  .simbok-master-holder-nip b {
+    font-size: 9px;
+  }
+
+  .simbok-master-card-divider {
+    margin: 8px 0;
+  }
+
+  /* Area kode dan komponen menjadi vertikal */
+  .simbok-master-card-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  /* Kode detail menu */
+  .simbok-master-detail-code {
+    gap: 4px;
+    min-height: auto;
+    padding: 0 0 7px;
+    border-right: 0;
+    border-bottom: 1px solid #dce8f8;
+  }
+
+  .simbok-master-detail-code strong {
+    min-height: 30px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .simbok-master-detail-label {
+    gap: 5px;
+    font-size: 9px;
+  }
+
+  .simbok-master-detail-label svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+  }
+
+  /* Komponen belanja */
+  .simbok-master-component-list {
+    padding: 2px 0;
+  }
+
+  .simbok-master-component-list > strong {
+    gap: 5px;
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+
+  .simbok-master-component-list > strong > svg {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+  }
+
+  .simbok-master-component-count {
+    font-size: 12px;
+  }
+
+  .simbok-master-card-premium .simbok-master-card-components {
+    gap: 5px;
+  }
+
+  .simbok-master-card-premium .simbok-master-component-chip {
+    min-height: 27px;
+    padding: 5px 10px;
+    font-size: 9px;
+  }
+
+  .simbok-master-component-empty {
+    font-size: 9px;
+  }
+}
+
 
 /* ============================================================
    PANEL TOTAL PAGU DAN AKSI KARTU DETAIL MENU
 ============================================================ */
-
 .simbok-master-card-side {
   display: flex;
   flex-direction: column;
@@ -3030,18 +4669,38 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — PANEL TOTAL PAGU DAN AKSI
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-master-card-side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 0 0;
+    margin-top: 2px;
+    border-left: 0;
+    border-top: 1px solid #dce8f8;
+  }
+}
+
+
+/* ============================================================
    PANEL TOTAL PAGU
 ============================================================ */
-
 .simbok-master-card-side .simbok-master-card-budget {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 9px;
+  gap: 7px;
   width: 100%;
-  min-height: 260px;
-  padding: 16px;
+  min-height: 200px;
+  padding: 13px;
   border-radius: 15px;
   background: linear-gradient(145deg, #f0fff7, #e0f8ec);
   box-sizing: border-box;
@@ -3089,8 +4748,8 @@ body.simbok-modal-open {
   justify-content: center;
   flex: 1;
   width: 100%;
-  min-height: 115px;
-  margin-top: 4px;
+  min-height: 75px;
+  margin-top: 2px;
   overflow: hidden;
   border-radius: 13px;
   background: linear-gradient(145deg, #e9fff2, #d5f6e4);
@@ -3100,8 +4759,8 @@ body.simbok-modal-open {
 .simbok-master-budget-illustration svg {
   display: block;
   width: 100%;
-  max-width: 190px;
-  height: 120px;
+  max-width: 160px;
+  height: 110px;
   fill: #50cb80;
   fill-opacity: 0.15;
   stroke: #25b96a;
@@ -3116,9 +4775,59 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — PANEL TOTAL PAGU
+   Khusus layar maksimal 768px
+============================================================ */
+@media (max-width: 768px) {
+
+  /* Kartu total pagu */
+  .simbok-master-card-side .simbok-master-card-budget {
+    min-height: 0;
+    gap: 5px;
+    padding: 9px;
+    border-radius: 9px;
+  }
+
+  /* Heading total pagu */
+  .simbok-master-budget-heading {
+    gap: 6px;
+  }
+
+  .simbok-master-budget-heading svg {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
+  }
+
+  .simbok-master-budget-heading small {
+    font-size: 9px;
+  }
+
+  /* Nominal total pagu */
+  .simbok-master-card-side .simbok-master-card-budget strong {
+    font-size: clamp(13px, 3.8vw, 17px);
+    line-height: 1.25;
+  }
+
+  /* Ilustrasi koin */
+  .simbok-master-budget-illustration {
+    flex: 0 0 42px;
+    min-height: 42px;
+    margin-top: 1px;
+    border-radius: 7px;
+  }
+
+  .simbok-master-budget-illustration svg {
+    width: 100%;
+    max-width: 95px;
+    height: 42px;
+  }
+}
+
+
+/* ============================================================
    TOMBOL AKSI: DETAIL, EDIT, HAPUS
 ============================================================ */
-
 .simbok-master-card-side .simbok-master-card-actions {
   display: flex;
   flex-direction: row;
@@ -3202,59 +4911,52 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   RESPONSIVE PANEL
+   RESPONSIVE MOBILE — TOMBOL AKSI DETAIL MENU
+   Khusus layar maksimal 768px
 ============================================================ */
-
-@media (max-width: 900px) {
-  .simbok-master-card-side {
-    grid-column: 2;
-    flex-direction: row;
-    align-items: stretch;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 12px 0 0;
-    border-left: 0;
-    border-top: 1px solid #e3ecf8;
-  }
-
-  .simbok-master-card-side .simbok-master-card-budget {
-    flex: 1 1 180px;
-    min-height: 190px;
-  }
+@media (max-width: 768px) {
 
   .simbok-master-card-side .simbok-master-card-actions {
-    flex: 1 1 100%;
-  }
-}
-
-@media (max-width: 560px) {
-  .simbok-master-card-side {
-    grid-column: 1 / -1;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .simbok-master-card-side .simbok-master-card-budget {
+    gap: 5px;
     width: 100%;
-    min-height: 220px;
   }
 
-  .simbok-master-card-side .simbok-master-card-actions {
-    width: 100%;
-    flex-wrap: nowrap;
-  }
-
+  /* Ukuran dasar tombol */
   .simbok-master-card-side .simbok-master-card-actions button {
-    flex: 1 1 0;
-    min-width: 0;
+    gap: 4px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 5px;
+    border-radius: 7px;
+    font-size: 9px;
+    box-shadow: none;
+  }
+
+  /* Tombol Detail */
+  .simbok-master-card-side .simbok-master-card-actions button.simbok-master-view {
+    min-height: 32px;
     padding: 0 6px;
+    box-shadow: 0 2px 6px rgba(8, 102, 245, .12);
+  }
+
+  /* Nonaktifkan efek hover pada perangkat sentuh */
+  .simbok-master-card-side .simbok-master-card-actions button:hover {
+    transform: none;
+  }
+
+  /* Ikon tombol */
+  .simbok-master-card-side .simbok-master-card-actions svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+    stroke-width: 1.8;
   }
 }
+
 
 /* ============================================================
    TOMBOL AKSI: DETAIL, EDIT, HAPUS
 ============================================================ */
-
 .simbok-master-card-side .simbok-master-card-actions {
   display: flex;
   flex-direction: row;
@@ -3339,140 +5041,48 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   RESPONSIVE PANEL AKSI
+   RESPONSIVE MOBILE — TOMBOL AKSI DETAIL, EDIT, HAPUS
 ============================================================ */
-
-@media (max-width: 900px) {
-  .simbok-master-card-side {
-    grid-column: 2;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 12px 0 0;
-    border-left: 0;
-    border-top: 1px solid #e3ecf8;
-  }
-
-  .simbok-master-card-side .simbok-master-card-budget {
-    flex: 1 1 180px;
-    min-height: 110px;
-  }
+@media (max-width: 768px) {
 
   .simbok-master-card-side .simbok-master-card-actions {
-    flex: 1 1 100%;
-  }
-}
-
-@media (max-width: 560px) {
-  .simbok-master-card-side {
-    grid-column: 1 / -1;
-    flex-direction: column;
-    align-items: stretch;
+    gap: 5px;
   }
 
-  .simbok-master-card-side .simbok-master-card-budget {
-    width: 100%;
-    min-height: auto;
-  }
-
-  .simbok-master-card-side .simbok-master-card-actions {
-    width: 100%;
-    flex-wrap: nowrap;
-  }
-
+  /* Tombol aksi umum */
   .simbok-master-card-side .simbok-master-card-actions button {
-    flex: 1 1 0;
-    min-width: 0;
+    gap: 4px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 5px;
+    border-radius: 7px;
+    font-size: 9px;
+  }
+
+  /* Tombol Detail */
+  .simbok-master-card-side .simbok-master-card-actions button.simbok-master-view {
+    min-height: 32px;
     padding: 0 6px;
+    box-shadow: 0 2px 6px rgba(8, 102, 245, .12);
+  }
+
+  /* Hilangkan efek pergeseran hover di layar sentuh */
+  .simbok-master-card-side .simbok-master-card-actions button:hover {
+    transform: none;
+  }
+
+  /* Ikon tombol */
+  .simbok-master-card-side .simbok-master-card-actions svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
   }
 }
-
-/* ============================================================
-   04D. RESPONSIVE LIST DETAIL MENU
-============================================================ */
-
-/* Responsif */
-@media (max-width: 900px) {
-  .simbok-master-card-premium {
-    grid-template-columns: 46px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .simbok-master-card-premium > .simbok-master-card-icon {
-    width: 46px;
-    height: 46px;
-  }
-
-  .simbok-master-card-content {
-    grid-column: 2;
-  }
-
-  .simbok-master-card-side {
-    grid-column: 2;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    padding: 12px 0 0;
-    border-left: 0;
-    border-top: 1px solid #e3ecf8;
-  }
-
-  .simbok-master-card-side .simbok-master-card-budget {
-    flex: 1 1 180px;
-  }
-}
-
-@media (max-width: 560px) {
-  .simbok-master-card-premium {
-    padding: 12px;
-    gap: 10px;
-  }
-
-  .simbok-master-card-heading {
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .simbok-master-card-heading h4 {
-    font-size: 14px;
-  }
-
-  .simbok-master-info-row {
-    grid-template-columns: 1fr;
-    gap: 3px;
-  }
-
-  .simbok-master-card-bottom {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .simbok-master-card-side {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-master-card-side .simbok-master-card-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .simbok-master-card-side .simbok-master-card-actions button {
-    flex: 1 1 auto;
-  }
-
-  .simbok-master-card-side .simbok-master-card-actions button span {
-    display: inline;
-  }
-}
-
-
 
 
 /* ======================================================
    SIMBOK — PREMIUM FEEDBACK MODAL
 ====================================================== */
-
 .simbok-feedback-backdrop {
   position: fixed;
   inset: 0;
@@ -3680,37 +5290,88 @@ body.simbok-modal-open {
   transform: translateY(-1px);
 }
 
-/* RESPONSIVE MOBILE */
-@media (max-width: 480px) {
+/* ======================================================
+   RESPONSIVE MOBILE — PREMIUM FEEDBACK MODAL
+====================================================== */
+@media (max-width: 768px) {
+
+  /* BACKDROP */
   .simbok-feedback-backdrop {
-    padding: 16px;
+    padding: 12px;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
   }
 
+  /* KOTAK MODAL */
   .simbok-feedback-dialog {
-    width: 100%;
-    padding: 30px 20px 24px;
-    border-radius: 20px;
+    width: min(100%, 360px);
+    padding: 25px 18px 19px;
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, .18);
   }
 
-  .simbok-feedback-content h3 {
-    font-size: 18px;
+  /* TOMBOL CLOSE */
+  .simbok-feedback-close {
+    top: 9px;
+    right: 9px;
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
   }
 
+  .simbok-feedback-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* IKON STATUS */
   .simbok-feedback-icon {
-    width: 62px;
-    height: 62px;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 14px;
+  }
+
+  .simbok-feedback-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* KONTEN MODAL */
+  .simbok-feedback-content h3 {
+    margin-bottom: 7px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .simbok-feedback-content p {
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  /* TOMBOL AKSI */
+  .simbok-feedback-actions {
+    gap: 7px;
+    margin-top: 19px;
+  }
+
+  .simbok-feedback-btn {
+    min-height: 37px;
+    padding: 0 15px;
+    border-radius: 9px;
+    font-size: 11px;
+  }
+
+  /* Hilangkan efek pergeseran pada layar sentuh */
+  .simbok-feedback-btn:hover {
+    transform: none;
   }
 }
-
-
-
 
 
 /* ============================================================
    SIMBOK — RPD CARD
    CSS MANDIRI, TIDAK BERGANTUNG PADA MASTER DETAIL MENU
 ============================================================ */
-
 #simbokRpdCardList {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3810,11 +5471,70 @@ body.simbok-modal-open {
   white-space: nowrap;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — SIMBOK RPD CARD
+============================================================ */
+@media (max-width: 768px) {
+
+  #simbokRpdCardList {
+    gap: 9px;
+    margin-top: 9px;
+  }
+
+  /* KARTU RPD */
+  .simbok-rpd-card {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px;
+    border-left-width: 3px;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(31, 65, 114, .04);
+  }
+
+  .simbok-rpd-card:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(31, 65, 114, .04);
+  }
+
+  /* IKON */
+  .simbok-rpd-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .simbok-rpd-card-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* KONTEN UTAMA */
+  .simbok-rpd-card-content {
+    min-width: 0;
+  }
+
+  .simbok-rpd-card-heading {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .simbok-rpd-card-heading h4 {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* BADGE TAHUN */
+  .simbok-rpd-year-badge {
+    padding: 4px 7px;
+    border-radius: 20px;
+    font-size: 9px;
+  }
+}
+
 
 /* ============================================================
    INFORMASI MENU RPD
 ============================================================ */
-
 .simbok-rpd-info-list {
   display: grid;
   gap: 6px;
@@ -3901,18 +5621,83 @@ body.simbok-modal-open {
   font-weight: 700;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — INFORMASI MENU RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  /* DAFTAR INFORMASI */
+  .simbok-rpd-info-list {
+    gap: 5px;
+  }
+
+  /* BARIS INFORMASI */
+  .simbok-rpd-info-row {
+    grid-template-columns: 15px 100px minmax(0, 1fr);
+    gap: 5px;
+    min-height: 31px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  /* IKON */
+  .simbok-rpd-info-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .simbok-rpd-info-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* LABEL */
+  .simbok-rpd-info-label {
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  /* NILAI */
+  .simbok-rpd-info-row > strong,
+  .simbok-rpd-holder > strong {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* PEMEGANG PROGRAM */
+  .simbok-rpd-holder {
+    gap: 4px 9px;
+  }
+
+  .simbok-rpd-holder-nip {
+    gap: 5px;
+    padding-left: 8px;
+    border-left-width: 1px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-holder-nip b {
+    font-size: 9px;
+  }
+}
+
 
 /* ============================================================
    KODE DETAIL MENU DAN KOMPONEN RPD
+   Versi Compact — Lebih Hemat Ruang
 ============================================================ */
 
+/* Layout kode dan komponen */
 .simbok-rpd-card-footer {
   display: grid;
-  grid-template-columns: 178px minmax(0, 1fr);
+  grid-template-columns: 155px minmax(0, 1fr);
   align-items: stretch;
-  gap: 16px;
-  margin-top: 12px;
-  padding-top: 12px;
+  column-gap: 22px;
+  row-gap: 0;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid #e3ecf8;
 }
 
@@ -3920,26 +5705,29 @@ body.simbok-modal-open {
 .simbok-rpd-code {
   display: grid;
   align-content: center;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
-  padding: 5px 14px 5px 0;
+  padding: 2px 16px 2px 0;
   border-right: 1px solid #dce8f8;
 }
 
+/* Label kode */
 .simbok-rpd-code-label {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: #405674;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 650;
+  white-space: nowrap;
 }
 
+/* Ikon label kode */
 .simbok-rpd-code-label svg {
   display: block;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 1.8;
@@ -3947,16 +5735,17 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* Kotak kode */
 .simbok-rpd-code strong {
   display: block;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 8px;
+  min-height: 34px;
+  padding: 7px 5px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 8px;
   background: #eaf1ff;
   color: #102b65;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -3964,25 +5753,26 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
-/* Komponen */
+/* Area komponen */
 .simbok-rpd-components {
   min-width: 0;
-  padding: 4px 0;
+  padding: 2px 0 2px 3px;
 }
 
+/* Judul jumlah komponen */
 .simbok-rpd-components-heading {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
+  gap: 6px;
+  margin: 0 0 7px;
   color: #102654;
 }
 
 .simbok-rpd-components-heading svg {
   display: block;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 2;
@@ -3992,51 +5782,56 @@ body.simbok-modal-open {
 
 .simbok-rpd-components-heading strong {
   color: #102654;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 800;
 }
 
+/* Daftar chip komponen */
 .simbok-rpd-component-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
 }
 
+/* Chip nama komponen */
 .simbok-rpd-component-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 35px;
-  padding: 7px 15px;
+  min-height: 29px;
+  padding: 5px 11px;
   border: 1px solid #d9e8ff;
   border-radius: 999px;
   background: #e5efff;
   color: #123b91;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
+  line-height: 1.2;
 }
 
+/* Keterangan jika belum ada komponen */
 .simbok-rpd-component-empty {
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 10px;
 }
 
+/* Informasi bulan terkunci */
 .simbok-rpd-locked-info {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 7px;
   color: #405674;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 650;
 }
 
 .simbok-rpd-locked-info svg {
   display: block;
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 1.9;
@@ -4046,12 +5841,11 @@ body.simbok-modal-open {
 
 .simbok-rpd-locked-info strong {
   color: #102654;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 850;
 }
 
 /* PANEL ANGGARAN */
-
 .simbok-rpd-card-side {
   display: flex;
   flex-direction: column;
@@ -4072,7 +5866,6 @@ body.simbok-modal-open {
   border-radius: 14px;
   background: linear-gradient(145deg, #f0fff7, #e0f8ec);
 }
-
 
 .simbok-rpd-budget-item {
   display: grid;
@@ -4113,7 +5906,6 @@ body.simbok-modal-open {
   overflow-wrap: anywhere;
 }
 
-
 .simbok-rpd-status {
   display: inline-flex;
   align-items: center;
@@ -4140,11 +5932,147 @@ body.simbok-modal-open {
   color: #dc2626;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — KODE, KOMPONEN, DAN ANGGARAN RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  /* FOOTER: KODE DAN KOMPONEN */
+  .simbok-rpd-card-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+
+  /* KODE DETAIL MENU */
+  .simbok-rpd-code {
+    gap: 4px;
+    padding: 0 0 7px;
+    border-right: 0;
+    border-bottom: 1px solid #dce8f8;
+  }
+
+  .simbok-rpd-code-label {
+    gap: 5px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-code-label svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+  }
+
+  .simbok-rpd-code strong {
+    min-height: 29px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  /* AREA KOMPONEN */
+  .simbok-rpd-components {
+    padding: 0;
+  }
+
+  .simbok-rpd-components-heading {
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+
+  .simbok-rpd-components-heading svg {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+
+  .simbok-rpd-components-heading strong {
+    font-size: 10px;
+  }
+
+  /* CHIP KOMPONEN */
+  .simbok-rpd-component-chips {
+    gap: 4px;
+  }
+
+  .simbok-rpd-component-chip {
+    min-height: 24px;
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-component-empty {
+    font-size: 9px;
+  }
+
+  /* INFORMASI BULAN TERKUNCI */
+  .simbok-rpd-locked-info {
+    gap: 5px;
+    margin-top: 5px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-locked-info svg {
+    width: 12px;
+    height: 12px;
+    flex-basis: 12px;
+  }
+
+  .simbok-rpd-locked-info strong {
+    font-size: 9px;
+  }
+
+  /* PANEL ANGGARAN */
+  .simbok-rpd-card-side {
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid #dce8f8;
+  }
+
+  .simbok-rpd-budget {
+    gap: 7px;
+    padding: 10px;
+    border-radius: 9px;
+  }
+
+  .simbok-rpd-budget-item {
+    gap: 4px;
+  }
+
+  .simbok-rpd-budget-heading {
+    gap: 6px;
+  }
+
+  .simbok-rpd-budget-heading svg {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+
+  .simbok-rpd-budget-heading span {
+    font-size: 9px;
+  }
+
+  .simbok-rpd-budget-item > strong {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  /* STATUS RPD */
+  .simbok-rpd-status {
+    min-height: 23px;
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+}
+
 
 /* ============================================================
    PERSENTASE PENGGUNAAN PAGU RPD
 ============================================================ */
-
 .simbok-rpd-usage {
   display: grid;
   gap: 6px;
@@ -4243,11 +6171,54 @@ body.simbok-modal-open {
   margin-top: 2px;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — PERSENTASE PENGGUNAAN PAGU RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  /* AREA PENGGUNAAN PAGU */
+  .simbok-rpd-usage {
+    gap: 5px;
+    margin-top: 0;
+  }
+
+  .simbok-rpd-usage-heading {
+    gap: 6px;
+  }
+
+  .simbok-rpd-usage-heading span {
+    font-size: 9px;
+  }
+
+  .simbok-rpd-usage-heading strong {
+    font-size: 10px;
+  }
+
+  /* PROGRESS BAR */
+  .simbok-rpd-progress {
+    height: 5px;
+  }
+
+  /* JARAK ANTAR INFORMASI ANGGARAN */
+  .simbok-rpd-budget-item + .simbok-rpd-budget-item {
+    padding-top: 7px;
+  }
+
+  .simbok-rpd-budget {
+    gap: 7px;
+  }
+
+  /* PEMISAH PENGGUNAAN PAGU DAN SISA ANGGARAN */
+  .simbok-rpd-usage + .simbok-rpd-budget-item {
+    padding-top: 7px;
+    margin-top: 1px;
+  }
+}
+
 
 /* ============================================================
    TOMBOL RPD — PREMIUM BLUE & OUTLINE
-   ============================================================ */
-
+============================================================ */
 .simbok-rpd-actions {
   display: flex;
   align-items: center;
@@ -4308,11 +6279,50 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — TOMBOL RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-actions {
+    gap: 6px;
+  }
+
+  /* Tombol Edit dan Lihat */
+  .simbok-rpd-edit-button,
+  .simbok-rpd-view-button {
+    gap: 5px;
+    min-height: 35px;
+    padding: 0 7px;
+    border-radius: 8px;
+    font-size: 10px;
+    line-height: 1.2;
+    transition:
+      box-shadow 150ms ease,
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+
+  /* Ikon tombol */
+  .simbok-rpd-edit-button svg,
+  .simbok-rpd-view-button svg {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+    stroke-width: 1.8;
+  }
+
+  /* Nonaktifkan efek pergeseran pada layar sentuh */
+  .simbok-rpd-edit-button:hover,
+  .simbok-rpd-view-button:hover {
+    transform: none;
+  }
+}
+
 
 /* ============================================================
    EDIT RPD — PREMIUM BLUE
-   ============================================================ */
-
+============================================================ */
 .simbok-rpd-edit-button {
   border: 1px solid #1765e9;
 
@@ -4395,11 +6405,51 @@ body.simbok-modal-open {
   display: none;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — EDIT RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-edit-button {
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .14);
+    transition:
+      box-shadow 150ms ease,
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+
+  /* Efek kilau dibuat lebih singkat */
+  .simbok-rpd-edit-button::before {
+    width: 65%;
+    transition: left 400ms ease;
+  }
+
+  /* Nonaktifkan pergeseran hover */
+  .simbok-rpd-edit-button:hover:not(:disabled) {
+    transform: none;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, .18);
+  }
+
+  .simbok-rpd-edit-button:hover:not(:disabled)::before {
+    left: 140%;
+  }
+
+  /* Efek saat ditekan */
+  .simbok-rpd-edit-button:active:not(:disabled) {
+    transform: scale(.98);
+    box-shadow: 0 2px 5px rgba(37, 99, 235, .16);
+  }
+
+  /* Kondisi disabled tetap dipertahankan */
+  .simbok-rpd-edit-button:disabled {
+    box-shadow: none;
+  }
+}
+
 
 /* ============================================================
    LIHAT DETAIL — PREMIUM OUTLINE
-   ============================================================ */
-
+============================================================ */
 .simbok-rpd-view-button {
   border: 1px solid #1765d8;
 
@@ -4460,11 +6510,45 @@ body.simbok-modal-open {
   transform: translateY(0) scale(.98);
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — LIHAT DETAIL RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-view-button {
+    box-shadow: 0 2px 5px rgba(37, 99, 235, .08);
+    transition:
+      box-shadow 150ms ease,
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+
+  /* Efek kilau lebih ringan */
+  .simbok-rpd-view-button::before {
+    width: 65%;
+    transition: left 400ms ease;
+  }
+
+  /* Nonaktifkan pergeseran hover */
+  .simbok-rpd-view-button:hover {
+    transform: none;
+    box-shadow: 0 3px 7px rgba(37, 99, 235, .12);
+  }
+
+  .simbok-rpd-view-button:hover::before {
+    left: 140%;
+  }
+
+  /* Efek saat ditekan */
+  .simbok-rpd-view-button:active {
+    transform: scale(.98);
+  }
+}
+
 
 /* ============================================================
    FOCUS KEYBOARD
-   ============================================================ */
-
+============================================================ */
 .simbok-rpd-edit-button:focus-visible,
 .simbok-rpd-view-button:focus-visible {
   outline: 3px solid rgba(37, 99, 235, .2);
@@ -4473,7 +6557,6 @@ body.simbok-modal-open {
 
 
 /* EMPTY STATE */
-
 .simbok-rpd-empty {
   display: grid;
   justify-items: center;
@@ -4501,89 +6584,44 @@ body.simbok-modal-open {
   font-size: 12px;
 }
 
-/* RESPONSIVE TABLET */
+/* ============================================================
+   RESPONSIVE MOBILE — FOCUS KEYBOARD & EMPTY STATE RPD
+============================================================ */
+@media (max-width: 768px) {
 
-@media (max-width: 900px) {
-  .simbok-rpd-card {
-    grid-template-columns: 46px minmax(0, 1fr);
-    gap: 12px;
-    padding: 14px;
+  /* FOCUS KEYBOARD */
+  .simbok-rpd-edit-button:focus-visible,
+  .simbok-rpd-view-button:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
   }
 
-  .simbok-rpd-card-icon {
-    width: 46px;
-    height: 46px;
+  /* EMPTY STATE */
+  .simbok-rpd-empty {
+    gap: 6px;
+    padding: 25px 12px;
+    border-radius: 10px;
   }
 
-  .simbok-rpd-card-content {
-    grid-column: 2;
+  .simbok-rpd-empty-icon {
+    font-size: 23px;
   }
 
-  .simbok-rpd-card-side {
-    grid-column: 2;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(140px, 190px);
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0 0;
-    border-left: 0;
-    border-top: 1px solid #e3ecf8;
-  }
-}
-
-/* RESPONSIVE HP */
-
-@media (max-width: 560px) {
-  .simbok-rpd-card {
-    grid-template-columns: 1fr;
-    gap: 11px;
-    padding: 13px;
+  .simbok-rpd-empty strong {
+    font-size: 11px;
+    line-height: 1.4;
   }
 
-  .simbok-rpd-card-icon {
-    width: 43px;
-    height: 43px;
-  }
-
-  .simbok-rpd-card-content,
-  .simbok-rpd-card-side {
-    grid-column: 1;
-  }
-
-  .simbok-rpd-card-heading h4 {
-    font-size: 13px;
-  }
-
-  .simbok-rpd-info-row {
-    grid-template-columns: 1fr;
-    gap: 3px;
-  }
-
-  .simbok-rpd-card-footer {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .simbok-rpd-code {
-    padding-right: 0;
-    padding-bottom: 12px;
-    border-right: 0;
-    border-bottom: 1px solid #dce8f8;
-  }
-
-  .simbok-rpd-card-side {
-    grid-template-columns: 1fr;
+  .simbok-rpd-empty p {
+    font-size: 10px;
+    line-height: 1.5;
   }
 }
-
-
-
 
 
 /* ============================================================
    SIMBOK RPD — MODAL UTAMA
 ============================================================ */
-
 .simbok-rpd-modal {
   display: flex;
   flex-direction: column;
@@ -4600,9 +6638,25 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — SIMBOK RPD MODAL UTAMA
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-modal {
+    width: calc(100vw - 16px);
+    height: 94dvh;
+    max-height: 94dvh;
+    min-height: 0;
+    border-radius: 13px;
+    border-width: 1px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .2);
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — HEADER
 ============================================================ */
-
 .simbok-rpd-modal-header {
   display: flex;
   align-items: center;
@@ -4639,7 +6693,6 @@ body.simbok-modal-open {
 }
 
 /* Tombol tutup */
-
 .simbok-rpd-modal-close {
   display: flex;
   align-items: center;
@@ -4691,9 +6744,56 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — SIMBOK RPD HEADER
+============================================================ */
+@media (max-width: 768px) {
+
+  /* HEADER */
+  .simbok-rpd-modal-header {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .simbok-rpd-modal-header .simbok-plan-eyebrow {
+    margin-bottom: 2px;
+    font-size: 8px;
+    letter-spacing: .6px;
+  }
+
+  .simbok-rpd-modal-header h3 {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-modal-header p {
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  /* TOMBOL TUTUP */
+  .simbok-rpd-modal-close {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    flex-basis: 30px;
+  }
+
+  .simbok-rpd-modal-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .simbok-rpd-modal-close:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — FORM
 ============================================================ */
-
 .simbok-rpd-modal-form {
   display: flex;
   flex-direction: column;
@@ -4703,11 +6803,24 @@ body.simbok-modal-open {
   padding: 0;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — SIMBOK RPD FORM
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-modal-form {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+  }
+}
+
 
 /* ============================================================
    SIMBOK RPD — RINGKASAN ANGGARAN DI BAWAH HEADER
 ============================================================ */
-
 .simbok-rpd-summary-fixed {
   display: grid;
   grid-template-columns: minmax(210px, .95fr) minmax(0, 2.5fr);
@@ -4843,38 +6956,7 @@ body.simbok-modal-open {
   color: #15803d;
 }
 
-/* RESPONSIVE */
-@media (max-width: 640px) {
-  .simbok-rpd-summary-fixed {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .simbok-rpd-budget-summary {
-    gap: 8px;
-  }
-
-  .simbok-rpd-summary-fixed .simbok-rpd-budget-item {
-    min-height: 62px;
-    padding: 9px 11px;
-    gap: 9px;
-  }
-
-  .simbok-rpd-budget-icon {
-    width: 27px;
-    height: 27px;
-    flex-basis: 27px;
-  }
-
-  .simbok-rpd-budget-icon svg {
-    width: 25px;
-    height: 25px;
-  }
-}
-
-
 /* Warning ketika Total RPD melebihi Pagu */
-
 #simbokRpdBudgetWarning {
   display: flex;
   align-items: center;
@@ -4916,8 +6998,6 @@ body.simbok-modal-open {
   font-weight: 700;
 }
 
-
-
 /* Sisa anggaran footer ketika melebihi pagu */
 #simbokRpdFooterSisa.is-over-budget {
   color: #dc2626 !important;
@@ -4930,12 +7010,123 @@ body.simbok-modal-open {
   filter: grayscale(0.3);
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — RINGKASAN ANGGARAN RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  /* AREA RINGKASAN */
+  .simbok-rpd-summary-fixed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  /* PENGANTAR RINGKASAN */
+  .simbok-rpd-summary-intro {
+    gap: 9px;
+    padding: 0 0 9px;
+    border-right: 0;
+    border-bottom: 1px solid #dbe3ef;
+  }
+
+  .simbok-rpd-summary-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 9px;
+  }
+
+  .simbok-rpd-summary-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .simbok-rpd-summary-intro h4 {
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+
+  .simbok-rpd-summary-intro p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* TIGA KARTU ANGGARAN */
+  .simbok-rpd-budget-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .simbok-rpd-summary-fixed .simbok-rpd-budget-item {
+    min-height: 65px;
+    gap: 5px;
+    padding: 7px 5px;
+    border-radius: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  /* IKON */
+  .simbok-rpd-budget-icon {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+
+  .simbok-rpd-budget-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* LABEL DAN NOMINAL */
+  .simbok-rpd-budget-content {
+    gap: 3px;
+    width: 100%;
+  }
+
+  .simbok-rpd-summary-fixed .simbok-rpd-budget-content span {
+    font-size: 8px;
+    line-height: 1.25;
+  }
+
+  .simbok-rpd-summary-fixed .simbok-rpd-budget-content strong {
+    font-size: 10px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* WARNING MELEBIHI PAGU */
+  #simbokRpdBudgetWarning {
+    gap: 7px;
+    margin: 7px 0;
+    padding: 8px 9px;
+    border-radius: 8px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  #simbokRpdBudgetWarning svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* FOOTER SISA ANGGARAN */
+  #simbokRpdFooterSisa.is-over-budget {
+    font-size: 10px;
+  }
+
+  /* TOMBOL SIMPAN DISABLED */
+  #simbokSaveRpd:disabled {
+    opacity: .5;
+  }
+}
 
 
 /* ============================================================
    SIMBOK RPD — AREA SCROLL
 ============================================================ */
-
 .simbok-rpd-scroll-area {
   flex: 1 1 auto;
   min-height: 0;
@@ -4961,9 +7152,40 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — SIMBOK RPD SCROLL AREA
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-scroll-area {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 12px 11px 16px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .simbok-rpd-scroll-area::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .simbok-rpd-scroll-area::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #cbd5e1;
+  }
+
+  .simbok-rpd-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — JUDUL BAGIAN
 ============================================================ */
-
 .simbok-rpd-section-heading {
   display: flex;
   align-items: center;
@@ -5004,7 +7226,6 @@ body.simbok-modal-open {
 }
 
 /* Tahun anggaran di kanan judul identitas */
-
 .simbok-rpd-year-control {
   display: flex;
   align-items: center;
@@ -5035,9 +7256,58 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — JUDUL BAGIAN RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  /* HEADER BAGIAN */
+  .simbok-rpd-section-heading {
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+
+  .simbok-rpd-section-number {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .simbok-rpd-section-heading-copy h4 {
+    margin-bottom: 3px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-section-heading-copy p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* KONTROL TAHUN ANGGARAN */
+  .simbok-rpd-year-control {
+    gap: 5px;
+    padding-left: 8px;
+  }
+
+  .simbok-rpd-year-control label {
+    font-size: 9px;
+  }
+
+  .simbok-rpd-year-control input {
+    width: 62px;
+    height: 33px;
+    padding: 0 5px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — IDENTITAS DETAIL MENU
 ============================================================ */
-
 .simbok-rpd-identity-section {
   padding-bottom: 24px;
   border-bottom: 1px solid #e8edf4;
@@ -5105,9 +7375,52 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — IDENTITAS DETAIL MENU RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-identity-section {
+    padding-bottom: 14px;
+  }
+
+  .simbok-rpd-identity-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  /* Semua field menjadi satu kolom */
+  .simbok-rpd-field.kode,
+  .simbok-rpd-field.nama,
+  .simbok-rpd-field.full,
+  .simbok-rpd-field.pemegang,
+  .simbok-rpd-field.nip,
+  .simbok-rpd-field.status {
+    grid-column: 1 / -1;
+  }
+
+  .simbok-rpd-field {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .simbok-rpd-field input,
+  .simbok-rpd-field textarea {
+    min-height: 35px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .simbok-rpd-field textarea {
+    min-height: 58px;
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — TARGET PROGRAM
 ============================================================ */
-
 .simbok-rpd-target-section {
   grid-column: 1 / -1;
   display: flex;
@@ -5176,9 +7489,66 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — TARGET PROGRAM RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  /* PANEL TARGET PROGRAM */
+  .simbok-rpd-target-section {
+    gap: 9px;
+    padding: 10px;
+    border-radius: 9px;
+  }
+
+  /* HEADING */
+  .simbok-rpd-target-heading {
+    gap: 7px;
+  }
+
+  .simbok-rpd-target-heading strong {
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+
+  .simbok-rpd-target-heading small {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* GRID TARGET */
+  .simbok-rpd-target-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  /* INPUT DAN TEXTAREA */
+  .simbok-rpd-target-section .simbok-rpd-field input:not([readonly]),
+  .simbok-rpd-target-section .simbok-rpd-field textarea:not([readonly]) {
+    background: #fff;
+  }
+
+  .simbok-rpd-target-section .simbok-rpd-field input:focus,
+  .simbok-rpd-target-section .simbok-rpd-field textarea:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .10);
+  }
+
+  /* SELECT SATUAN TARGET */
+  #simbokRpdTargetSatuan {
+    min-height: 35px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  #simbokRpdTargetSatuan:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .12);
+  }
+}
+
+
+/* ============================================================
    SIMBOK RPD — BAGIAN BULANAN
 ============================================================ */
-
 .simbok-rpd-monthly-section {
   padding-top: 22px;
 }
@@ -5187,11 +7557,24 @@ body.simbok-modal-open {
   margin-bottom: 16px;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — BAGIAN BULANAN RPD
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-rpd-monthly-section {
+    padding-top: 14px;
+  }
+
+  .simbok-rpd-monthly-section > .simbok-rpd-section-heading {
+    margin-bottom: 10px;
+  }
+}
+
 
 /* ======================================================
    RPD — HEADING RENCANA PENGGUNAAN DANA BULANAN
 ====================================================== */
-
 .simbok-rpd-monthly-heading {
   display: flex;
   align-items: center;
@@ -5224,11 +7607,40 @@ body.simbok-modal-open {
   line-height: 1.5;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — HEADING RENCANA DANA BULANAN
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-monthly-heading {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .simbok-rpd-monthly-heading .simbok-rpd-section-number {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  .simbok-rpd-section-heading-copy h4 {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-section-heading-copy p {
+    margin-top: 2px;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+}
+
 
 /* ======================================================
    RPD — TOMBOL KUNCI BULAN
 ====================================================== */
-
 .simbok-rpd-lock-open-button {
   display: inline-flex;
   align-items: center;
@@ -5288,11 +7700,50 @@ body.simbok-modal-open {
   display: none !important;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — TOMBOL KUNCI BULAN RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-lock-open-button {
+    gap: 5px;
+    min-height: 31px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 9px;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .simbok-rpd-lock-open-button svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+  }
+
+  /* Hilangkan efek pergeseran hover di layar sentuh */
+  .simbok-rpd-lock-open-button:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .simbok-rpd-lock-open-button:active {
+    transform: scale(.97);
+  }
+
+  .simbok-rpd-lock-open-button:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+}
+
 
 /* ======================================================
    RPD — PENAMPUNG PANEL BULANAN
 ====================================================== */
-
 .simbok-rpd-monthly-list {
   display: flex;
   flex-direction: column;
@@ -5300,26 +7751,13 @@ body.simbok-modal-open {
   width: 100%;
 }
 
-
 /* ======================================================
-   RPD — RESPONSIVE MOBILE
+   RESPONSIVE MOBILE — PENAMPUNG PANEL BULANAN RPD
 ====================================================== */
+@media (max-width: 768px) {
 
-@media (max-width: 600px) {
-  .simbok-rpd-monthly-heading {
-    gap: 9px;
-    flex-wrap: wrap;
-  }
-
-  .simbok-rpd-monthly-heading .simbok-rpd-section-heading-copy {
-    flex: 1 1 calc(100% - 50px);
-  }
-
-  .simbok-rpd-lock-open-button {
-    min-height: 36px;
-    margin-left: auto;
-    padding: 0 12px;
-    font-size: 10px;
+  .simbok-rpd-monthly-list {
+    gap: 7px;
   }
 }
 
@@ -5327,7 +7765,6 @@ body.simbok-modal-open {
 /* ============================================================
    SIMBOK RPD — FOOTER
 ============================================================ */
-
 .simbok-rpd-modal-footer {
   display: flex;
   align-items: center;
@@ -5364,169 +7801,48 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   SIMBOK RPD — RESPONSIVE
+   RESPONSIVE MOBILE — SIMBOK RPD FOOTER
 ============================================================ */
-
-@media (max-width: 900px) {
-  .simbok-rpd-summary-fixed {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .simbok-rpd-summary-intro {
-    padding: 0;
-    border: 0;
-  }
-
-  .simbok-rpd-budget-item {
-    min-height: 64px;
-    padding: 10px;
-  }
-
-  .simbok-rpd-budget-item strong {
-    font-size: 14px;
-  }
-}
-
-@media (max-width: 640px) {
-  .simbok-rpd-modal {
-    width: calc(100vw - 16px);
-    height: 94vh;
-    max-height: 94vh;
-    border-radius: 15px;
-  }
-
-  .simbok-rpd-modal-header {
-    padding: 12px 15px;
-  }
-
-  .simbok-rpd-modal-header h3 {
-    font-size: 16px;
-  }
-
-  .simbok-rpd-modal-header p {
-    font-size: 10px;
-  }
-
-  .simbok-rpd-summary-fixed {
-    padding: 12px 15px;
-  }
-
-  .simbok-rpd-summary-icon {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-  }
-
-  .simbok-rpd-summary-intro h4 {
-    font-size: 14px;
-  }
-
-  .simbok-rpd-summary-intro p {
-    font-size: 10px;
-  }
-
-  .simbok-rpd-budget-summary {
-    gap: 7px;
-  }
-
-  .simbok-rpd-budget-item {
-    min-height: 58px;
-    padding: 8px;
-  }
-
-  .simbok-rpd-budget-item span {
-    font-size: 10px;
-  }
-
-  .simbok-rpd-budget-item strong {
-    font-size: 11px;
-  }
-
-  .simbok-rpd-scroll-area {
-    padding: 16px 15px 22px;
-  }
-
-  .simbok-rpd-section-heading {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .simbok-rpd-section-number {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
-    font-size: 14px;
-  }
-
-  .simbok-rpd-section-heading-copy h4 {
-    font-size: 15px;
-  }
-
-  .simbok-rpd-section-heading-copy p {
-    font-size: 10px;
-  }
-
-  .simbok-rpd-year-control {
-    width: 100%;
-    justify-content: space-between;
-    padding: 10px 0 0;
-    border-left: 0;
-    border-top: 1px solid #e8edf4;
-  }
-
-  .simbok-rpd-year-control input {
-    width: 110px;
-  }
-
-  .simbok-rpd-identity-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .simbok-rpd-field.kode,
-  .simbok-rpd-field.nama,
-  .simbok-rpd-field.full,
-  .simbok-rpd-field.pemegang,
-  .simbok-rpd-field.nip {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-rpd-target-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+@media (max-width: 768px) {
 
   .simbok-rpd-modal-footer {
-    padding: 10px 15px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 12px;
+    box-shadow: 0 -3px 10px rgba(31, 65, 114, .03);
+  }
+
+  /* TOTAL ANGGARAN */
+  .simbok-rpd-modal-footer .simbok-plan-live-total {
+    gap: 2px;
+  }
+
+  .simbok-rpd-modal-footer .simbok-plan-live-total span {
+    font-size: 9px;
   }
 
   .simbok-rpd-modal-footer .simbok-plan-live-total strong {
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  /* TOMBOL AKSI */
+  .simbok-rpd-modal-footer .simbok-plan-actions {
+    gap: 6px;
+    width: 100%;
+  }
+
+  .simbok-rpd-modal-footer .simbok-plan-actions button {
+    min-height: 34px;
+    font-size: 10px;
   }
 }
-
-@media (max-width: 380px) {
-  .simbok-rpd-budget-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-rpd-target-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-rpd-modal-footer .simbok-plan-live-total strong {
-    font-size: 14px;
-  }
-}
-
-
 
 
 /* ======================================================
    RPD — PANEL RENCANA PENGGUNAAN DANA BULANAN
 ====================================================== */
-
 .simbok-rpd-view-notice {
   display: flex;
   flex-direction: column;
@@ -5554,9 +7870,32 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — NOTICE PANEL RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-view-notice {
+    gap: 3px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .simbok-rpd-view-notice strong {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-view-notice span {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+}
+
+
+/* ======================================================
    KARTU BULAN
 ====================================================== */
-
 .simbok-rpd-month {
   margin-bottom: 10px;
   overflow: hidden;
@@ -5686,9 +8025,92 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — KARTU BULAN RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  /* KARTU BULAN */
+  .simbok-rpd-month {
+    margin-bottom: 7px;
+    border-radius: 9px;
+  }
+
+  .simbok-rpd-month.is-open {
+    box-shadow: 0 2px 8px rgba(37, 99, 235, .06);
+  }
+
+  /* HEADER BULAN */
+  .simbok-rpd-month-header {
+    min-height: 53px;
+    gap: 8px;
+    padding: 8px 39px 8px 9px;
+  }
+
+  .simbok-rpd-month-header:hover {
+    background: #fff;
+  }
+
+  /* NOMOR BULAN */
+  .simbok-rpd-month-number {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  /* NAMA DAN KETERANGAN BULAN */
+  .simbok-rpd-month-heading {
+    gap: 3px;
+  }
+
+  .simbok-rpd-month-heading strong {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .simbok-rpd-month-heading small {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  /* META BULAN */
+  .simbok-rpd-month-meta {
+    gap: 4px;
+  }
+
+  .simbok-rpd-locked-label {
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-locked-label svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* TOTAL ANGGARAN BULAN */
+  .simbok-rpd-month-total {
+    font-size: 10px;
+  }
+
+  /* CHEVRON */
+  .simbok-rpd-month-chevron {
+    width: 24px;
+    height: 24px;
+    right: 8px;
+  }
+
+  .simbok-rpd-month-chevron svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+
+/* ======================================================
    ISI PANEL BULAN
 ====================================================== */
-
 .simbok-rpd-month-body {
   padding: 15px;
   border-top: 1px solid #edf1f7;
@@ -5696,9 +8118,19 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — ISI PANEL BULAN RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-month-body {
+    padding: 9px;
+  }
+}
+
+
+/* ======================================================
    PILIH KOMPONEN BELANJA
 ====================================================== */
-
 .simbok-rpd-month-component-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5758,9 +8190,48 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — PILIH KOMPONEN BELANJA RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-month-component-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .simbok-rpd-month-component-option {
+    gap: 6px;
+    padding: 8px;
+    border-radius: 7px;
+  }
+
+  .simbok-rpd-month-component-option input {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+    margin-top: 1px;
+  }
+
+  .simbok-rpd-month-component-option span {
+    gap: 3px;
+  }
+
+  .simbok-rpd-month-component-option strong {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-month-component-option small {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+}
+
+
+/* ======================================================
    DAFTAR KARTU DETAIL KOMPONEN
 ====================================================== */
-
 .simbok-rpd-month-detail {
   display: flex;
   flex-direction: column;
@@ -5777,9 +8248,25 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — KARTU DETAIL KOMPONEN RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-month-detail {
+    gap: 8px;
+  }
+
+  .simbok-rpd-month-detail-card {
+    padding: 10px;
+    border-radius: 9px;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, .02);
+  }
+}
+
+
+/* ======================================================
    HEADER DETAIL KOMPONEN
 ====================================================== */
-
 .simbok-rpd-detail-top {
   display: flex;
   align-items: center;
@@ -5828,11 +8315,48 @@ body.simbok-modal-open {
   font-weight: 750;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — HEADER DETAIL KOMPONEN RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-rpd-detail-top {
+    gap: 7px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .simbok-rpd-detail-title {
+    gap: 3px;
+  }
+
+  .simbok-rpd-detail-eyebrow {
+    font-size: 8px;
+    letter-spacing: .07em;
+  }
+
+  .simbok-rpd-detail-title strong {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-detail-title small {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  .simbok-rpd-lock-label {
+    padding: 4px 7px;
+    border-radius: 15px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+}
+
 
 /* ======================================================
    FIELD REKENING DAN VOLUME
 ====================================================== */
-
 .simbok-rpd-month-fields {
   display: grid;
   gap: 11px 12px;
@@ -5887,12 +8411,310 @@ body.simbok-modal-open {
   cursor: default;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — FIELD REKENING DAN VOLUME RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  /* JARAK ANTARFIELD */
+  .simbok-rpd-month-fields {
+    gap: 8px;
+  }
+
+  .simbok-rpd-month-fields label {
+    gap: 4px;
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  /* BARIS PERTAMA — REKENING */
+  .simbok-rpd-fields-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  /* BARIS KEDUA — VOLUME */
+  .simbok-rpd-fields-volume {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* INPUT */
+  .simbok-rpd-month-detail-card input {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .simbok-rpd-month-detail-card input:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .10);
+  }
+}
+
+
+/* ======================================================
+   SIMBOK RPD — STATUS RPD PER BULAN
+   Desain mengikuti Status POA per Bulan
+====================================================== */
+
+/* Container status bulanan */
+.simbok-rpd-month-section {
+  width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #e3ecf8;
+}
+
+/* Header: judul dan badge sejajar di kiri */
+.simbok-rpd-month-section .simbok-rpd-month-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+  width: 100%;
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-heading strong {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #34445c;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-heading > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 20px;
+  background: #ecfdf3;
+  color: #16834b;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Dua belas bulan dalam satu baris */
+.simbok-rpd-month-section .simbok-rpd-month-status {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Chip setiap bulan */
+.simbok-rpd-month-section .simbok-rpd-month-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 7px;
+  border: 1px solid #e5eaf1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #7b8798;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.2;
+  box-sizing: border-box;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    color .18s ease;
+}
+
+/* Nama bulan */
+.simbok-rpd-month-section .simbok-rpd-month-chip > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Lingkaran ikon status */
+.simbok-rpd-month-section .simbok-rpd-month-icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* RPD sudah diisi */
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-filled {
+  border-color: #bce8ce;
+  background: #effaf3;
+  color: #16834b;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-filled
+.simbok-rpd-month-icon {
+  background: #d5f3df;
+  color: #16834b;
+}
+
+/* RPD belum diisi */
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-empty {
+  border-color: #e5eaf1;
+  background: #f8fafc;
+  color: #9aa5b4;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-chip.is-empty
+.simbok-rpd-month-icon {
+  background: #edf1f5;
+  color: #8793a5;
+}
+
+/* Efek hover */
+.simbok-rpd-month-section .simbok-rpd-month-chip:hover {
+  border-color: #b8cce8;
+  box-shadow: 0 2px 6px rgba(31, 65, 114, 0.06);
+}
+
+/* Keterangan status */
+.simbok-rpd-month-section .simbok-rpd-month-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.simbok-rpd-month-section .simbok-rpd-month-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #8491a3;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* Simbol legenda centang dan plus */
+.simbok-rpd-month-section .simbok-rpd-month-legend b {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.simbok-rpd-month-section .simbok-rpd-legend-check {
+  color: #16834b;
+}
+
+.simbok-rpd-month-section .simbok-rpd-legend-plus {
+  color: #9aa5b4;
+}
+
+/* ======================================================
+   RESPONSIVE MOBILE — STATUS RPD PER BULAN
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CONTAINER STATUS */
+  .simbok-rpd-month-section {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+
+  /* HEADER STATUS */
+  .simbok-rpd-month-section .simbok-rpd-month-heading {
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+
+  .simbok-rpd-month-section .simbok-rpd-month-heading strong {
+    font-size: 10px;
+  }
+
+  .simbok-rpd-month-section .simbok-rpd-month-heading > span {
+    padding: 3px 7px;
+    font-size: 8px;
+  }
+
+  /* GRID 12 BULAN */
+  .simbok-rpd-month-section .simbok-rpd-month-status {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  /* CHIP BULAN */
+  .simbok-rpd-month-section .simbok-rpd-month-chip {
+    gap: 3px;
+    min-height: 29px;
+    padding: 5px 6px;
+    border-radius: 7px;
+    font-size: 9px;
+  }
+
+  /* NAMA BULAN */
+  .simbok-rpd-month-section .simbok-rpd-month-chip > span:first-child {
+    font-size: 9px;
+  }
+
+  /* IKON STATUS */
+  .simbok-rpd-month-section .simbok-rpd-month-icon {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+    font-size: 10px;
+  }
+
+  /* HOVER */
+  .simbok-rpd-month-section .simbok-rpd-month-chip:hover {
+    box-shadow: none;
+  }
+
+  /* LEGENDA */
+  .simbok-rpd-month-section .simbok-rpd-month-legend {
+    gap: 8px;
+    margin-top: 7px;
+  }
+
+  .simbok-rpd-month-section .simbok-rpd-month-legend span {
+    gap: 4px;
+    font-size: 8px;
+  }
+
+  .simbok-rpd-month-section .simbok-rpd-month-legend b {
+    font-size: 10px;
+  }
+}
 
 
 /* ======================================================
    RINGKASAN PERHITUNGAN KOMPONEN
 ====================================================== */
-
 .simbok-rpd-volume-summary {
   display: grid;
   grid-template-columns: 1.7fr .9fr 1fr 1fr 1.15fr;
@@ -5977,11 +8799,58 @@ body.simbok-modal-open {
   color: #087b43;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — RINGKASAN PERHITUNGAN KOMPONEN RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  /* GRID RINGKASAN */
+  .simbok-rpd-volume-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  /* KARTU RINGKASAN */
+  .simbok-rpd-summary-item {
+    gap: 6px;
+    min-height: 54px;
+    padding: 7px;
+    border-radius: 8px;
+  }
+
+  /* KARTU VOLUME MEMENUHI DUA KOLOM */
+  .simbok-rpd-summary-volume {
+    grid-column: 1 / -1;
+  }
+
+  /* IKON */
+  .simbok-rpd-summary-item svg {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+
+  /* LABEL DAN NILAI */
+  .simbok-rpd-summary-item div {
+    gap: 3px;
+  }
+
+  .simbok-rpd-summary-item span {
+    font-size: 8px;
+    line-height: 1.3;
+  }
+
+  .simbok-rpd-summary-item strong {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}
+
 
 /* ======================================================
    TAMPILAN KOSONG
 ====================================================== */
-
 .simbok-rpd-month-body .simbok-plan-empty {
   padding: 18px;
   border: 1px dashed #cbd5e1;
@@ -5992,106 +8861,308 @@ body.simbok-modal-open {
   text-align: center;
 }
 
-
 /* ======================================================
-   RESPONSIVE TABLET
+   RESPONSIVE MOBILE — TAMPILAN KOSONG RPD
 ====================================================== */
+@media (max-width: 768px) {
 
-@media (max-width: 900px) {
-  .simbok-rpd-fields-top {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-rpd-fields-top label:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-rpd-fields-volume {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .simbok-rpd-volume-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .simbok-rpd-month-body .simbok-plan-empty {
+    padding: 12px 9px;
+    border-radius: 7px;
+    font-size: 10px;
   }
 }
 
+
 /* ======================================================
-   RESPONSIVE HP
+   SIMBOK RPD — BAGIAN 02 KOMPONEN BELANJA
+   Ringkasan Volume, Harga Satuan, dan Total Pagu
 ====================================================== */
 
-@media (max-width: 640px) {
-  .simbok-rpd-month-header {
-    gap: 9px;
-    padding: 10px;
+/* Container utama */
+.simbok-rpd-summary-section {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #dce8fa;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+/* Header bagian */
+.simbok-rpd-summary-section > .simbok-rpd-section-heading {
+  margin-bottom: 12px;
+}
+
+/* Area tabel */
+.simbok-rpd-component-summary {
+  width: 100%;
+  min-width: 0;
+}
+
+.simbok-rpd-summary-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+  border: 1px solid #dce6f3;
+  border-radius: 10px;
+}
+
+/* Struktur tabel */
+.simbok-rpd-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+/* Header kolom */
+.simbok-rpd-summary-table th {
+  padding: 10px;
+  background: #edf4ff;
+  color: #243b60;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Sel tabel */
+.simbok-rpd-summary-table td {
+  padding: 9px 10px;
+  border-top: 1px solid #e8edf5;
+  background: #ffffff;
+  color: #334155;
+  vertical-align: middle;
+}
+
+/* Nomor urut */
+.simbok-rpd-summary-no {
+  width: 38px;
+  color: #475569 !important;
+  text-align: center;
+}
+
+/* Jenis belanja */
+.simbok-rpd-summary-name {
+  min-width: 180px;
+}
+
+.simbok-rpd-summary-name strong {
+  display: block;
+  color: #263548;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* Kode dan nama rekening belanja */
+.simbok-rpd-summary-name small {
+  display: block;
+  margin-top: 4px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Rincian volume */
+.simbok-rpd-summary-volume {
+  min-width: 220px;
+  color: #334155 !important;
+  white-space: nowrap;
+}
+
+.simbok-rpd-summary-volume > span {
+  color: #334155;
+  font-weight: 600;
+}
+
+/* Keterangan total volume */
+.simbok-rpd-summary-volume small {
+  display: block;
+  margin-top: 4px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Harga satuan */
+.simbok-rpd-summary-unit-price {
+  min-width: 120px;
+  color: #263548 !important;
+  font-weight: 750;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Satuan harga: Per OK, Per Box, dan sebagainya */
+.simbok-rpd-summary-unit-price small {
+  display: block;
+  margin-top: 4px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* Total pagu per komponen */
+.simbok-rpd-summary-budget {
+  min-width: 130px;
+  color: #145caa !important;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Baris total keseluruhan */
+.simbok-rpd-summary-table tfoot td {
+  background: #edf4ff;
+  color: #173b78;
+  font-weight: 850;
+}
+
+/* Badge jumlah komponen */
+.simbok-rpd-summary-count {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 9px;
+  border: 1px solid #c6dcff;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #2458ad;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+/* Total nominal keseluruhan */
+.simbok-rpd-summary-table tfoot td:last-child {
+  background: #dceaff;
+  color: #124ca7;
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Sel kosong di bawah kolom harga satuan */
+.simbok-rpd-summary-table tfoot td:nth-child(4) {
+  background: #ffffff;
+}
+
+/* Kondisi belum ada komponen */
+.simbok-rpd-summary-empty {
+  padding: 18px;
+  border: 1px dashed #dce5f1;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ======================================================
+   RESPONSIVE MOBILE — RINGKASAN KOMPONEN BELANJA RPD
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CONTAINER */
+  .simbok-rpd-summary-section {
+    margin: 10px 0;
+    padding: 9px;
+    border-radius: 10px;
   }
 
-  .simbok-rpd-month-total {
+  .simbok-rpd-summary-section > .simbok-rpd-section-heading {
+    margin-bottom: 8px;
+  }
+
+  /* TABEL HORIZONTAL SCROLL */
+  .simbok-rpd-summary-table-wrap {
+    border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .simbok-rpd-summary-table {
+    min-width: 680px;
+    font-size: 10px;
+  }
+
+  /* HEADER DAN SEL */
+  .simbok-rpd-summary-table th {
+    padding: 8px 7px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-summary-table td {
+    padding: 7px;
+    font-size: 9px;
+  }
+
+  /* NOMOR */
+  .simbok-rpd-summary-no {
+    width: 30px;
+  }
+
+  /* JENIS BELANJA */
+  .simbok-rpd-summary-name {
+    min-width: 160px;
+  }
+
+  .simbok-rpd-summary-name strong {
+    font-size: 10px;
+  }
+
+  .simbok-rpd-summary-name small {
+    margin-top: 3px;
+    font-size: 8px;
+  }
+
+  /* VOLUME */
+  .simbok-rpd-summary-volume {
+    min-width: 190px;
+  }
+
+  .simbok-rpd-summary-volume > span {
+    font-size: 9px;
+  }
+
+  .simbok-rpd-summary-volume small {
+    margin-top: 3px;
+    font-size: 8px;
+  }
+
+  /* HARGA SATUAN */
+  .simbok-rpd-summary-unit-price {
+    min-width: 110px;
+    font-size: 9px;
+  }
+
+  .simbok-rpd-summary-unit-price small {
+    margin-top: 3px;
+    font-size: 8px;
+  }
+
+  /* TOTAL PAGU */
+  .simbok-rpd-summary-budget {
+    min-width: 120px;
+    font-size: 9px;
+  }
+
+  /* FOOTER TOTAL */
+  .simbok-rpd-summary-table tfoot td:last-child {
     font-size: 11px;
   }
 
-  .simbok-rpd-month-body {
-    padding: 10px;
+  /* BADGE JUMLAH KOMPONEN */
+  .simbok-rpd-summary-count {
+    margin-left: 5px;
+    padding: 3px 7px;
+    font-size: 8px;
   }
 
-  .simbok-rpd-month-component-list {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-rpd-month-detail-card {
-    padding: 12px;
-  }
-
-  .simbok-rpd-fields-top {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-rpd-fields-top label:last-child {
-    grid-column: auto;
-  }
-
-  .simbok-rpd-fields-volume {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-rpd-volume-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-rpd-summary-volume {
-    grid-column: 1 / -1;
+  /* KONDISI KOSONG */
+  .simbok-rpd-summary-empty {
+    padding: 12px 9px;
+    border-radius: 7px;
+    font-size: 9px;
   }
 }
-
-/* ======================================================
-   RESPONSIVE HP KECIL
-====================================================== */
-
-@media (max-width: 380px) {
-  .simbok-rpd-month-number {
-    width: 30px;
-    height: 30px;
-    flex-basis: 30px;
-  }
-
-  .simbok-rpd-month-total {
-    white-space: normal;
-    text-align: right;
-  }
-
-  .simbok-rpd-fields-volume {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-rpd-volume-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-rpd-summary-volume {
-    grid-column: auto;
-  }
-}
-
-
 
 
 /* ======================================================
@@ -6101,7 +9172,6 @@ body.simbok-modal-open {
 ====================================================== */
 
 /* BACKDROP / LAPISAN MODAL */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal) {
   position: fixed !important;
   inset: 0 !important;
@@ -6130,11 +9200,25 @@ body.simbok-modal-open {
   display: none !important;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — MODAL KUNCI BULAN RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* BACKDROP MODAL */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal) {
+    align-items: center;
+    justify-content: center;
+    padding: 10px !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 
 /* ======================================================
    KOTAK MODAL
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-dialog {
   position: relative;
@@ -6159,11 +9243,25 @@ body.simbok-modal-open {
   box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — KOTAK MODAL KUNCI RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh !important;
+    border-radius: 13px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .2);
+  }
+}
+
 
 /* ======================================================
    HEADER
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-header {
   display: flex !important;
@@ -6247,11 +9345,67 @@ body.simbok-modal-open {
   transform: translateY(-1px);
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — HEADER MODAL KUNCI RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* HEADER */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-header {
+    gap: 9px;
+    padding: 12px 13px;
+  }
+
+  /* IKON */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-icon {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    flex-basis: 36px !important;
+    border-radius: 9px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+    max-width: 18px !important;
+    max-height: 18px !important;
+  }
+
+  /* JUDUL DAN DESKRIPSI */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-header h3 {
+    font-size: 13px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-header p {
+    margin-top: 3px;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* TOMBOL TUTUP */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-close {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-close span {
+    font-size: 17px;
+  }
+}
+
 
 /* ======================================================
    ISI MODAL
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-content {
   padding: 20px 22px !important;
@@ -6285,11 +9439,39 @@ body.simbok-modal-open {
   font-size: 12px;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — ISI MODAL KUNCI RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* AREA ISI MODAL */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-content {
+    padding: 13px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* LABEL */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-label {
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+
+  /* DROPDOWN TINDAKAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  :is(#simbokRpdLockAction, #simbokPoaLockAction) {
+    min-height: 38px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+}
+
 
 /* ======================================================
    HEADER PILIHAN BULAN
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-selection-header {
   display: flex;
@@ -6327,11 +9509,44 @@ body.simbok-modal-open {
   cursor: pointer;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — HEADER PILIHAN BULAN RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* HEADER PILIHAN BULAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-selection-header {
+    gap: 7px;
+    margin: 15px 0 8px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-selection-header strong {
+    font-size: 11px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-selection-header small {
+    margin-top: 3px;
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  /* TOMBOL PILIH SEMUA */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  :is(#simbokRpdLockSelectAll, #simbokPoaLockSelectAll) {
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+}
+
 
 /* ======================================================
    GRID PILIHAN BULAN
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-month-grid {
   display: grid !important;
@@ -6429,11 +9644,71 @@ body.simbok-modal-open {
   cursor: not-allowed;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — GRID PILIHAN BULAN RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* GRID BULAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* KARTU BULAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month {
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: 8px;
+  }
+
+  /* CHECKBOX */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month input {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+
+  /* NOMOR BULAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month-number {
+    width: 23px;
+    height: 23px;
+    flex-basis: 23px;
+    border-radius: 6px;
+    font-size: 9px;
+  }
+
+  /* NAMA BULAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month-name {
+    gap: 2px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month-name strong {
+    font-size: 9px;
+  }
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-month-name small {
+    font-size: 8px;
+  }
+
+  /* STATUS BULAN */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-status {
+    font-size: 8px;
+  }
+}
+
 
 /* ======================================================
    INFORMASI
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-info {
   margin-top: 16px;
@@ -6449,11 +9724,25 @@ body.simbok-modal-open {
   line-height: 1.6;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — INFORMASI MODAL KUNCI RPD & POA
+====================================================== */
+@media (max-width: 768px) {
+
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-info {
+    margin-top: 11px;
+    padding: 9px;
+    border-radius: 7px;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+}
+
 
 /* ======================================================
    FOOTER
 ====================================================== */
-
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-footer {
   display: flex !important;
@@ -6498,59 +9787,32 @@ body.simbok-modal-open {
   cursor: not-allowed;
 }
 
-
 /* ======================================================
-   RESPONSIVE MOBILE
+   RESPONSIVE MOBILE — FOOTER MODAL KUNCI RPD & POA
 ====================================================== */
+@media (max-width: 768px) {
 
-@media (max-width: 600px) {
-
-  :is(#simbokRpdLockModal, #simbokPoaLockModal) {
-    padding: 12px !important;
-  }
-
-  :is(#simbokRpdLockModal, #simbokPoaLockModal)
-  .simbok-rpd-lock-dialog {
-    max-height: 92dvh !important;
-    border-radius: 14px;
-  }
-
-  :is(#simbokRpdLockModal, #simbokPoaLockModal)
-  .simbok-rpd-lock-header,
-  :is(#simbokRpdLockModal, #simbokPoaLockModal)
-  .simbok-rpd-lock-content {
-    padding: 15px !important;
-  }
-
-  :is(#simbokRpdLockModal, #simbokPoaLockModal)
-  .simbok-rpd-lock-month-grid {
-    gap: 7px;
-  }
-
-  :is(#simbokRpdLockModal, #simbokPoaLockModal)
-  .simbok-rpd-lock-month {
-    gap: 6px;
-    padding: 8px;
-  }
-
-  :is(#simbokRpdLockModal, #simbokPoaLockModal)
-  .simbok-rpd-lock-status {
-    display: none;
-  }
-
+  /* FOOTER */
   :is(#simbokRpdLockModal, #simbokPoaLockModal)
   .simbok-rpd-lock-footer {
-    padding: 12px 15px;
+    gap: 7px;
+    padding: 10px 13px;
+  }
+
+  /* TOMBOL FOOTER */
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-footer button {
+    min-height: 35px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 10px;
   }
 }
-
-
 
 
 /* ======================================================
    SIMBOK — FEEDBACK MODAL
 ====================================================== */
-
 #simbokFeedbackModal {
   position: fixed;
   inset: 0;
@@ -6661,7 +9923,52 @@ body.simbok-modal-open {
   background: #1d4ed8;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — FEEDBACK MODAL SIMBOK
+====================================================== */
+@media (max-width: 768px) {
 
+  /* BACKDROP */
+  #simbokFeedbackModal {
+    padding: 12px;
+  }
+
+  /* KOTAK MODAL */
+  .simbok-feedback-dialog {
+    max-width: 320px;
+    padding: 22px 17px 18px;
+    border-radius: 14px;
+  }
+
+  /* IKON FEEDBACK */
+  .simbok-feedback-icon {
+    width: 45px;
+    height: 45px;
+    margin-bottom: 11px;
+    font-size: 23px;
+  }
+
+  /* JUDUL */
+  .simbok-feedback-dialog h3 {
+    font-size: 14px;
+  }
+
+  /* PESAN */
+  .simbok-feedback-dialog p {
+    margin: 7px 0 16px;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  /* TOMBOL */
+  #simbokFeedbackButton {
+    min-width: 100px;
+    min-height: 36px;
+    padding: 0 15px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+}
 
 
 /* ============================================================
@@ -6670,7 +9977,6 @@ body.simbok-modal-open {
 ============================================================ */
 
 /* KONTEN UTAMA */
-
 .simbok-poa-content-card {
   display: flex;
   flex-direction: column;
@@ -6684,7 +9990,6 @@ body.simbok-modal-open {
 }
 
 /* HEADER POA */
-
 .simbok-poa-workspace-card {
   display: flex;
   flex-direction: column;
@@ -6756,7 +10061,6 @@ body.simbok-modal-open {
 }
 
 /* RINGKASAN ANGGARAN */
-
 .simbok-poa-overview {
   margin-top: 0px;
   padding: 15px;
@@ -6896,7 +10200,6 @@ body.simbok-modal-open {
 }
 
 /* TOOLBAR DAN FILTER */
-
 .simbok-poa-toolbar {
   display: grid;
   gap: 13px;
@@ -6936,6 +10239,158 @@ body.simbok-modal-open {
   font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
+}
+
+/* ============================================================
+   RESPONSIVE MOBILE — SIMBOK POA RENCANA BULANAN
+   Bagian: Workspace, Hero, Overview, Toolbar
+============================================================ */
+@media (max-width: 768px) {
+
+  /* KONTEN UTAMA */
+  .simbok-poa-content-card {
+    gap: 8px;
+    padding: 9px;
+    border-radius: 12px;
+  }
+
+  /* WORKSPACE */
+  .simbok-poa-workspace-card {
+    padding: 6px;
+    border-radius: 11px;
+  }
+
+  /* HERO */
+  .simbok-poa-hero {
+    gap: 9px;
+    min-height: 62px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+  }
+
+  .simbok-poa-hero-icon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+    border-radius: 10px;
+  }
+
+  .simbok-poa-hero-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .simbok-poa-eyebrow {
+    font-size: 8px;
+    letter-spacing: .8px;
+  }
+
+  .simbok-poa-hero-copy h3 {
+    margin: 3px 0;
+    font-size: 13px;
+  }
+
+  .simbok-poa-hero-copy p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* RINGKASAN ANGGARAN */
+  .simbok-poa-overview {
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .simbok-poa-overview-heading {
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .simbok-poa-overview-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: 9px;
+  }
+
+  .simbok-poa-overview-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .simbok-poa-overview-copy h3 {
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+
+  .simbok-poa-overview-copy p {
+    font-size: 8px;
+  }
+
+  .simbok-poa-overview-year {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+
+  /* GRID STATISTIK — 2 KOLOM */
+  .simbok-poa-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .simbok-poa-overview-stat {
+    gap: 6px;
+    min-height: 55px;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  .simbok-poa-overview-stat-icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  .simbok-poa-overview-stat-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .simbok-poa-overview-stat span {
+    margin-bottom: 3px;
+    font-size: 8px;
+  }
+
+  .simbok-poa-overview-stat strong {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* TOOLBAR */
+  .simbok-poa-toolbar {
+    gap: 9px;
+    margin-top: 10px;
+  }
+
+  .simbok-poa-list-title {
+    gap: 7px;
+  }
+
+  .simbok-poa-list-title h3 {
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+
+  .simbok-poa-list-title p {
+    font-size: 9px;
+  }
+
+  .simbok-poa-count {
+    min-height: 22px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
 }
 
 
@@ -6993,12 +10448,44 @@ body.simbok-modal-open {
   display: none !important;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — AKSI HEADER POA
+============================================================ */
+@media (max-width: 768px) {
+
+  /* AREA AKSI HEADER */
+  .simbok-poa-list-actions {
+    gap: 5px;
+  }
+
+  /* TOMBOL KUNCI BULAN */
+  .simbok-poa-lock-button {
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 9px;
+  }
+
+  /* HILANGKAN EFEK GERAK SAAT HOVER */
+  .simbok-poa-lock-button:hover {
+    box-shadow: none;
+  }
+
+  .simbok-poa-lock-button:active {
+    transform: none;
+  }
+
+  .simbok-poa-lock-button:focus-visible {
+    outline-width: 2px;
+    outline-offset: 1px;
+  }
+}
 
 
 /* ============================================================
    SIMBOK POA — FILTER RENCANA BULANAN
-   ============================================================ */
-
+============================================================ */
 .simbok-poa-filters {
   display: flex;
   flex-direction: column;
@@ -7009,9 +10496,19 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   BARIS FILTER
-   ============================================================ */
+   RESPONSIVE MOBILE — FILTER RENCANA BULANAN POA
+============================================================ */
+@media (max-width: 768px) {
 
+  .simbok-poa-filters {
+    gap: 7px;
+  }
+}
+
+
+/* ============================================================
+   BARIS FILTER
+============================================================ */
 .simbok-poa-filter-row {
   display: grid;
   align-items: end;
@@ -7039,9 +10536,27 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   LABEL FILTER
-   ============================================================ */
+   RESPONSIVE MOBILE — BARIS FILTER POA
+============================================================ */
+@media (max-width: 768px) {
 
+  /* BARIS FILTER 1 */
+  .simbok-poa-filter-row.primary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  /* BARIS FILTER 2 */
+  .simbok-poa-filter-row.secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+}
+
+
+/* ============================================================
+   LABEL FILTER
+============================================================ */
 .simbok-poa-filter-label {
   display: block;
   margin-bottom: 6px;
@@ -7052,9 +10567,21 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   TAHUN, BULAN, MENU, RINCIAN MENU
-   ============================================================ */
+   RESPONSIVE MOBILE — LABEL FILTER POA
+============================================================ */
+@media (max-width: 768px) {
 
+  .simbok-poa-filter-label {
+    margin-bottom: 4px;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+}
+
+
+/* ============================================================
+   TAHUN, BULAN, MENU, RINCIAN MENU
+============================================================ */
 .simbok-poa-month-filter,
 .simbok-poa-year-filter,
 .simbok-poa-menu-filter,
@@ -7096,7 +10623,6 @@ body.simbok-modal-open {
 }
 
 /* TAHUN OTOMATIS / READ ONLY */
-
 .simbok-poa-year-filter select:disabled {
   background-color: #f5f8fc;
   color: #64748b;
@@ -7105,17 +10631,49 @@ body.simbok-modal-open {
 }
 
 /* RINCIAN MENU DISABLED */
-
 .simbok-poa-rincian-filter select:disabled {
   background: #f5f7fb;
   color: #94a3b8;
   cursor: not-allowed;
 }
 
+/* ============================================================
+   RESPONSIVE MOBILE — SELECT FILTER POA
+============================================================ */
+@media (max-width: 768px) {
+
+  /* LABEL FILTER */
+  .simbok-poa-month-filter,
+  .simbok-poa-year-filter,
+  .simbok-poa-menu-filter,
+  .simbok-poa-rincian-filter {
+    font-size: 9px;
+  }
+
+  /* DROPDOWN FILTER */
+  .simbok-poa-month-filter select,
+  .simbok-poa-year-filter select,
+  .simbok-poa-menu-filter select,
+  .simbok-poa-rincian-filter select {
+    height: 35px;
+    padding: 0 25px 0 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* FOCUS */
+  .simbok-poa-month-filter select:focus,
+  .simbok-poa-year-filter select:focus,
+  .simbok-poa-menu-filter select:focus,
+  .simbok-poa-rincian-filter select:focus {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, .09);
+  }
+}
+
 
 /* ============================================================
    CUSTOM DROPDOWN RINCIAN MENU
-   ============================================================ */
+============================================================ */
 
 /* Menjaga kolom filter tetap sesuai lebar grid. */
 .simbok-poa-rincian-filter {
@@ -7248,9 +10806,47 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   TOMBOL ADD POA — PREMIUM
-   ============================================================ */
+   RESPONSIVE MOBILE — CUSTOM DROPDOWN RINCIAN MENU POA
+============================================================ */
+@media (max-width: 768px) {
 
+  /* TOMBOL DROPDOWN */
+  .simbok-poa-rincian-trigger {
+    gap: 6px;
+    height: 35px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* IKON PANAH */
+  .simbok-poa-rincian-trigger svg {
+    flex-basis: 12px;
+    width: 12px;
+    height: 12px;
+  }
+
+  /* PANEL DROPDOWN */
+  .simbok-poa-rincian-dropdown {
+    top: calc(100% + 4px);
+    max-height: 220px;
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  /* ITEM PILIHAN */
+  .simbok-poa-rincian-option {
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+}
+
+
+/* ============================================================
+   TOMBOL ADD POA — PREMIUM
+============================================================ */
 .simbok-poa-add-button {
   position: relative;
   display: inline-flex;
@@ -7339,10 +10935,48 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   RESPONSIVE MOBILE — TOMBOL ADD POA
+============================================================ */
+@media (max-width: 768px) {
+
+  .simbok-poa-add-button {
+    gap: 5px;
+    height: 35px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .14);
+  }
+
+  .simbok-poa-add-button span {
+    font-size: 15px;
+  }
+
+  /* Kurangi efek animasi saat hover di perangkat mobile */
+  .simbok-poa-add-button:hover {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .14);
+  }
+
+  .simbok-poa-add-button:hover::before {
+    left: -120%;
+  }
+
+  .simbok-poa-add-button:active {
+    transform: scale(.98);
+  }
+
+  .simbok-poa-add-button:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+}
+
+
+/* ============================================================
    DETAIL MENU MULTISELECT
    DESAIN LAMA DIPERTAHANKAN
-   ============================================================ */
-
+============================================================ */
 .simbok-poa-detail-filter {
   position: relative;
   display: flex;
@@ -7394,7 +11028,6 @@ body.simbok-modal-open {
 }
 
 /* DROPDOWN */
-
 .simbok-poa-detail-dropdown {
   position: absolute;
   top: calc(100% + 5px);
@@ -7415,7 +11048,6 @@ body.simbok-modal-open {
 }
 
 /* SEARCH DETAIL MENU */
-
 .simbok-poa-detail-search {
   margin-bottom: 9px;
 }
@@ -7438,7 +11070,6 @@ body.simbok-modal-open {
 }
 
 /* PILIH SEMUA */
-
 .simbok-poa-detail-select-all {
   display: flex;
   align-items: center;
@@ -7452,7 +11083,6 @@ body.simbok-modal-open {
 }
 
 /* CHECKBOX DETAIL */
-
 .simbok-poa-detail-options {
   display: flex;
   flex-direction: column;
@@ -7497,7 +11127,6 @@ body.simbok-modal-open {
 }
 
 /* FOOTER DROPDOWN */
-
 .simbok-poa-detail-footer {
   display: flex;
   align-items: center;
@@ -7522,9 +11151,112 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   CETAK POA
-   ============================================================ */
+   RESPONSIVE MOBILE — DETAIL MENU MULTISELECT POA
+============================================================ */
+@media (max-width: 768px) {
 
+  /* LABEL FILTER */
+  .simbok-poa-detail-filter {
+    font-size: 9px;
+  }
+
+  /* TOMBOL MULTISELECT */
+  .simbok-poa-detail-trigger {
+    gap: 6px;
+    height: 35px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-detail-trigger svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+  }
+
+  .simbok-poa-detail-trigger:focus {
+    outline-width: 2px;
+  }
+
+  /* PANEL DROPDOWN */
+  .simbok-poa-detail-dropdown {
+    top: calc(100% + 4px);
+    min-width: 0;
+    padding: 7px;
+    border-radius: 9px;
+    box-shadow: 0 8px 20px rgba(15, 35, 70, .14);
+  }
+
+  /* PENCARIAN */
+  .simbok-poa-detail-search {
+    margin-bottom: 6px;
+  }
+
+  .simbok-poa-detail-search input {
+    height: 33px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-detail-search input:focus {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, .09);
+  }
+
+  /* PILIH SEMUA */
+  .simbok-poa-detail-select-all {
+    gap: 6px;
+    padding: 7px 4px;
+    font-size: 10px;
+  }
+
+  /* DAFTAR PILIHAN */
+  .simbok-poa-detail-options {
+    max-height: 190px;
+    gap: 1px;
+    padding: 4px 0;
+  }
+
+  .simbok-poa-detail-option {
+    gap: 6px;
+    padding: 7px 4px;
+    border-radius: 6px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .simbok-poa-detail-option input,
+  .simbok-poa-detail-select-all input {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+
+  /* KONDISI KOSONG */
+  .simbok-poa-detail-empty {
+    padding: 11px 6px;
+    font-size: 10px;
+  }
+
+  /* FOOTER DROPDOWN */
+  .simbok-poa-detail-footer {
+    gap: 6px;
+    padding-top: 7px;
+    font-size: 9px;
+  }
+
+  .simbok-poa-detail-footer button {
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 9px;
+  }
+}
+
+
+/* ============================================================
+   CETAK POA
+============================================================ */
 .simbok-poa-print-button {
   display: inline-flex;
   align-items: center;
@@ -7581,82 +11313,35 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
-   RESPONSIVE TABLET
-   ============================================================ */
-
-@media (max-width: 900px) {
-
-  .simbok-poa-filter-row.primary {
-    grid-template-columns:
-      100px
-      110px
-      minmax(150px, 1fr)
-      110px;
-    gap: 8px;
-  }
-
-  .simbok-poa-filter-row.secondary {
-    grid-template-columns:
-      minmax(130px, 1fr)
-      minmax(150px, 1fr)
-      110px;
-    gap: 8px;
-  }
-
-}
-
-/* ============================================================
-   RESPONSIVE MOBILE
-   ============================================================ */
-
-@media (max-width: 600px) {
-  .simbok-poa-filters {
-    gap: 12px;
-  }
-
-  .simbok-poa-filter-row.primary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .simbok-poa-filter-row.secondary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .simbok-poa-detail-filter {
-    grid-column: 1 / -1;
-  }
+   RESPONSIVE MOBILE — TOMBOL CETAK POA
+============================================================ */
+@media (max-width: 768px) {
 
   .simbok-poa-print-button {
-    grid-column: 1 / -1;
+    gap: 5px;
+    height: 35px;
+    min-height: 35px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    box-shadow: 0 2px 6px rgba(8, 102, 245, .13);
   }
 
-  .simbok-poa-add-button {
-    width: 100%;
-  }
-}
-
-/* LAYAR SANGAT KECIL */
-
-@media (max-width: 360px) {
-  .simbok-poa-filter-row.primary,
-  .simbok-poa-filter-row.secondary {
-    grid-template-columns: minmax(0, 1fr);
+  .simbok-poa-print-button svg {
+    width: 14px;
+    height: 14px;
   }
 
-  .simbok-poa-detail-filter,
-  .simbok-poa-print-button {
-    grid-column: auto;
+  .simbok-poa-print-button:hover:not(:disabled) {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(8, 102, 245, .13);
   }
 }
-
 
 
 /* ======================================================
    SIMBOK POA — CARD LIST
 ====================================================== */
-
 #simbokPoaCardList {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -7735,7 +11420,6 @@ body.simbok-modal-open {
   overflow-wrap: anywhere;
 }
 
-
 /* Empty state POA premium dengan ilustrasi SVG. */
 .simbok-poa-empty {
   display: flex;
@@ -7790,25 +11474,97 @@ body.simbok-modal-open {
   }
 }
 
-@media (max-width: 600px) {
+/* ======================================================
+   RESPONSIVE MOBILE — CARD LIST POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CONTAINER DAFTAR */
+  #simbokPoaCardList {
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  /* KARTU POA */
+  .simbok-poa-card {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+    border-left-width: 3px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(31, 65, 114, .04);
+  }
+
+  /* IKON */
+  .simbok-poa-card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+
+  /* INFORMASI KARTU */
+  .simbok-poa-card-content h4 {
+    margin-bottom: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .simbok-poa-card-meta {
+    gap: 4px 8px;
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  /* TOTAL ANGGARAN */
+  .simbok-poa-card-side {
+    grid-column: 1 / -1;
+    gap: 0;
+  }
+
+  .simbok-poa-card-total {
+    padding: 7px 9px;
+    border-radius: 7px;
+  }
+
+  .simbok-poa-card-total span {
+    margin-bottom: 2px;
+    font-size: 8px;
+  }
+
+  .simbok-poa-card-total strong {
+    font-size: 12px;
+  }
+
+  /* EMPTY STATE */
   .simbok-poa-empty {
-    min-height: 210px;
-    padding: 24px 15px;
+    min-height: 180px;
+    padding: 20px 12px;
   }
 
   .simbok-poa-empty-icon {
-    width: 85px;
-    height: 78px;
+    width: 75px;
+    height: 68px;
+    margin-bottom: 9px;
+  }
+
+  .simbok-poa-empty-title {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .simbok-poa-empty-description {
+    max-width: 300px;
+    font-size: 9px;
+    line-height: 1.5;
   }
 }
-
 
 
 /* ============================================================
    SIMBOK POA — MODAL BACKDROP KHUSUS
    Modal dan area scroll tumbuh bersama
 ============================================================ */
-
 .simbok-poa-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -7882,16 +11638,44 @@ body.simbok-modal-open {
   background: #fff;
 }
 
-@media (max-width: 700px) {
+/* ============================================================
+   RESPONSIVE MOBILE — MODAL POA
+============================================================ */
+@media (max-width: 768px) {
+
+  /* BACKDROP */
   .simbok-poa-modal-backdrop {
-    padding: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
   }
 
+  /* KOTAK MODAL */
   .simbok-poa-modal-backdrop > .simbok-poa-modal {
     width: 100%;
-    height: 94vh;
-    max-height: 94vh;
-    border-radius: 15px;
+    height: 94dvh;
+    max-height: 94dvh;
+    border-radius: 12px;
+    border-width: 1px;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, .22);
+  }
+
+  /* FORM */
+  #simbokPoaModal #simbokPoaForm {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* AREA SCROLL */
+  .simbok-poa-modal-scroll {
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* FOOTER TETAP DI BAWAH */
+  .simbok-poa-modal-footer {
+    flex-shrink: 0;
   }
 }
 
@@ -8049,12 +11833,101 @@ body.simbok-modal-open {
   stroke-linejoin: round;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — HEADER & ISI MODAL POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* HEADER MODAL */
+  .simbok-poa-modal-header {
+    gap: 8px;
+    padding: 9px 12px;
+    min-height: 58px;
+  }
+
+  .simbok-poa-modal-header h3 {
+    margin: 2px 0;
+    font-size: 13px;
+  }
+
+  .simbok-poa-modal-header p {
+    font-size: 9px;
+  }
+
+  .simbok-poa-modal-header .simbok-plan-eyebrow {
+    font-size: 8px;
+  }
+
+  /* RINGKASAN DETAIL MENU */
+  .simbok-poa-master-summary {
+    top: -9px;
+    margin: -9px 0 10px;
+    padding: 9px;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, .05);
+  }
+
+  .simbok-poa-master-summary-title {
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+
+  .simbok-poa-master-summary-title span {
+    font-size: 8px;
+  }
+
+  .simbok-poa-master-summary-grid {
+    gap: 6px;
+    padding-top: 7px;
+  }
+
+  .simbok-poa-master-summary-grid > div {
+    gap: 3px;
+  }
+
+  .simbok-poa-master-summary-grid span {
+    font-size: 8px;
+    line-height: 1.3;
+  }
+
+  .simbok-poa-master-summary-grid strong {
+    font-size: 10px;
+  }
+
+  /* AREA SCROLL */
+  .simbok-poa-modal-scroll {
+    padding: 10px 12px 15px;
+  }
+
+  /* JUDUL PANEL */
+  #simbokPoaEditorSection .simbok-poa-section-title {
+    gap: 7px;
+  }
+
+  #simbokPoaEditorSection .simbok-poa-section-title strong {
+    font-size: 12px;
+  }
+
+  /* IKON PANEL */
+  #simbokPoaEditorSection .simbok-poa-section-icon {
+    flex-basis: 29px;
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    font-size: 17px;
+  }
+
+  #simbokPoaEditorSection .simbok-poa-section-icon svg {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+}
 
 
 /* ======================================================
    IDENTITAS DETAIL MENU — LAYOUT FINAL
 ====================================================== */
-
 .simbok-poa-identity-panel {
   margin-bottom: 12px;
   padding: 0 14px 14px;
@@ -8127,12 +12000,60 @@ body.simbok-modal-open {
   font-size: 11px;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — IDENTITAS DETAIL MENU POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PANEL IDENTITAS */
+  .simbok-poa-identity-panel {
+    margin-bottom: 9px;
+    padding: 0 8px 9px;
+    border-radius: 10px;
+  }
+
+  .simbok-poa-identity-panel > .simbok-poa-section-title {
+    margin: 0 -8px 8px;
+    padding: 8px 10px;
+  }
+
+  .simbok-poa-identity-panel > .simbok-poa-section-title strong {
+    font-size: 13px;
+  }
+
+  /* GRID IDENTITAS — 1 KOLOM */
+  .simbok-poa-identity {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 5px;
+  }
+
+  /* BARIS LABEL DAN NILAI */
+  .simbok-poa-identity > div {
+    grid-template-columns: 105px minmax(0, 1fr);
+    gap: 5px;
+    padding: 6px 7px;
+    border-radius: 6px;
+  }
+
+  .simbok-poa-identity span {
+    font-size: 9px;
+  }
+
+  .simbok-poa-identity strong {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .simbok-poa-identity > div:first-child strong {
+    font-size: 9px;
+  }
+}
 
 
 /* ======================================================
    DEFINISI OPERASIONAL
 ====================================================== */
-
 .simbok-poa-definition-panel {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -8165,9 +12086,35 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — DEFINISI OPERASIONAL POA
+====================================================== */
+@media (max-width: 768px) {
+
+  .simbok-poa-definition-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin-bottom: 9px;
+    padding: 9px;
+    border-radius: 9px;
+  }
+
+  .simbok-poa-definition-panel .simbok-poa-section-title {
+    padding-right: 0;
+    padding-bottom: 7px;
+    border-right: 0;
+    border-bottom: 1px solid #d8cff5;
+  }
+
+  .simbok-poa-definition-panel p {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+}
+
+
+/* ======================================================
    PEMEGANG PROGRAM
 ====================================================== */
-
 .simbok-poa-holder-panel {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -8225,11 +12172,55 @@ body.simbok-modal-open {
   overflow-wrap: anywhere;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — PEMEGANG PROGRAM POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PANEL UTAMA */
+  .simbok-poa-holder-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 9px;
+    padding: 9px;
+    border-radius: 9px;
+  }
+
+  /* JUDUL PANEL */
+  .simbok-poa-holder-panel > .simbok-poa-section-title {
+    padding-right: 0;
+    padding-bottom: 7px;
+    border-right: 0;
+    border-bottom: 1px solid #c8e3df;
+  }
+
+  /* GRID INFORMASI */
+  .simbok-poa-holder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .simbok-poa-holder-grid > div:not(:last-child) {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  /* LABEL DAN NILAI */
+  .simbok-poa-holder-grid span {
+    margin-bottom: 3px;
+    font-size: 8px;
+  }
+
+  .simbok-poa-holder-grid strong {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}
+
 
 /* ======================================================
    LOKASI DAN TENAGA PELAKSANA — MOCKUP
 ====================================================== */
-
 .simbok-poa-manual-meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8305,13 +12296,58 @@ body.simbok-modal-open {
   color: #718198;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — LOKASI & TENAGA PELAKSANA POA
+====================================================== */
+@media (max-width: 768px) {
 
+  /* GRID LOKASI DAN TENAGA */
+  .simbok-poa-manual-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* PANEL INPUT */
+  .simbok-poa-manual-field {
+    gap: 6px;
+    padding: 9px;
+    border-radius: 9px;
+  }
+
+  /* JUDUL PANEL */
+  .simbok-poa-manual-heading {
+    gap: 7px;
+    min-height: 19px;
+  }
+
+  .simbok-poa-manual-heading svg {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px;
+  }
+
+  .simbok-poa-manual-heading strong {
+    font-size: 12px;
+  }
+
+  /* INPUT */
+  .simbok-poa-manual-field input {
+    height: 35px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-manual-field input:focus {
+    box-shadow: 0 0 0 2px rgba(54, 120, 232, .10);
+  }
+}
 
 
 /* ======================================================
    RENCANA AKTUAL — SATU CARD UTAMA
 ====================================================== */
-
 .simbok-poa-component-section {
   margin-top: 8px;
   padding: 16px;
@@ -8385,12 +12421,67 @@ body.simbok-modal-open {
   box-shadow: 0 1px 4px rgba(25, 55, 100, .04);
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — RENCANA AKTUAL POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CARD UTAMA */
+  .simbok-poa-component-section {
+    margin-top: 7px;
+    padding: 10px;
+    border-radius: 11px;
+  }
+
+  /* HEADER CARD */
+  .simbok-poa-component-heading {
+    gap: 8px;
+    margin: -10px -10px 10px;
+    padding: 9px 10px;
+    border-radius: 11px 11px 0 0;
+  }
+
+  .simbok-poa-component-title {
+    gap: 8px;
+  }
+
+  .simbok-poa-component-title .simbok-poa-section-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: 8px;
+  }
+
+  .simbok-poa-component-title .simbok-poa-section-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .simbok-poa-component-heading h4 {
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  .simbok-poa-component-heading p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* DAFTAR KOMPONEN */
+  #simbokPoaComponentList {
+    gap: 8px;
+  }
+
+  /* CARD JENIS BELANJA */
+  #simbokPoaComponentList .simbok-poa-rpd-component {
+    border-radius: 9px;
+  }
+}
 
 
 /* ======================================================
    FOOTER
 ====================================================== */
-
 .simbok-poa-modal-footer {
   display: flex;
   align-items: center;
@@ -8431,84 +12522,49 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
-   RESPONSIVE
+   RESPONSIVE MOBILE — FOOTER MODAL POA
 ====================================================== */
+@media (max-width: 768px) {
 
-@media (max-width: 900px) {
-  .simbok-poa-definition-panel,
-  .simbok-poa-holder-panel {
-    grid-template-columns: 190px minmax(0, 1fr);
-  }
-
-  .simbok-poa-holder-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .simbok-poa-holder-grid > div:not(:last-child) {
-    padding: 0;
-    border: 0;
-  }
-}
-
-@media (max-width: 700px) {
-  .simbok-poa-modal-header,
-  .simbok-poa-modal-scroll {
-    padding: 15px;
-  }
-
-  .simbok-poa-identity {
-    grid-template-columns: 1fr 1.4fr;
-    column-gap: 12px;
-  }
-
-  .simbok-poa-definition-panel,
-  .simbok-poa-holder-panel {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .simbok-poa-definition-panel .simbok-poa-section-title,
-  .simbok-poa-holder-panel > .simbok-poa-section-title {
-    padding: 0;
-    border: 0;
-  }
-
-  .simbok-poa-holder-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-poa-manual-meta-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
+  /* FOOTER */
   .simbok-poa-modal-footer {
-    align-items: stretch;
     flex-direction: column;
-    padding: 13px 15px;
+    align-items: stretch;
+    gap: 9px;
+    padding: 10px 12px;
   }
 
+  /* TOTAL ANGGARAN */
+  .simbok-poa-total span {
+    font-size: 9px;
+  }
+
+  .simbok-poa-total strong {
+    margin: 2px 0;
+    font-size: 16px;
+  }
+
+  .simbok-poa-total small {
+    font-size: 9px;
+  }
+
+  /* TOMBOL AKSI */
   .simbok-poa-modal-footer .simbok-plan-actions {
     width: 100%;
+    gap: 7px;
   }
 
-  .simbok-poa-modal-footer .simbok-plan-actions button {
+  .simbok-poa-modal-footer .simbok-plan-actions > * {
     flex: 1;
-  }
-
-  .simbok-poa-component-heading h4 {
-    font-size: 15px;
+    min-width: 0;
   }
 }
-
 
 
 /* ======================================================
    SIMBOK POA — DETAIL MENU PICKER
    Menyesuaikan class yang dihasilkan JavaScript
 ====================================================== */
-
 #simbokPoaPickerSection {
   margin-top: 0px;
 }
@@ -8635,26 +12691,80 @@ body.simbok-modal-open {
   color: #a66300;
 }
 
-/* Tampilan layar kecil */
-@media (max-width: 600px) {
-  #simbokPoaDetailChoices {
-    max-height: 320px;
+/* ======================================================
+   RESPONSIVE MOBILE — POA DETAIL MENU PICKER
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PERIODE TAHUN DAN BULAN */
+  #simbokPoaPickerSection > .simbok-poa-period {
+    margin-bottom: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
   }
 
+  /* HEADER PILIH DETAIL MENU */
+  #simbokPoaPickerSection > .simbok-poa-component-heading {
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 8px 9px;
+    border-radius: 8px;
+  }
+
+  /* PENCARIAN */
+  #simbokPoaDetailSearchModal {
+    height: 36px;
+    margin-bottom: 8px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  #simbokPoaDetailSearchModal:focus {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, .10);
+  }
+
+  /* DAFTAR PILIHAN */
+  #simbokPoaDetailChoices {
+    gap: 7px;
+    height: clamp(250px, calc(90dvh - 310px), 480px);
+    padding: 2px;
+    scrollbar-gutter: auto;
+  }
+
+  /* CARD DETAIL MENU */
   .simbok-poa-detail-choice {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 9px;
-    padding: 12px;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
+  }
+
+  .simbok-poa-detail-choice-info {
+    gap: 3px;
+  }
+
+  .simbok-poa-detail-choice-info strong {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .simbok-poa-detail-choice-info small {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  /* STATUS RPD */
+  .simbok-poa-rpd-status {
+    padding: 4px 7px;
+    border-radius: 15px;
+    font-size: 8px;
   }
 }
-
 
 
 /* ============================================================
    SIMBOK POA — PERIODE PERENCANAAN
 ============================================================ */
-
 #simbokPoaModal .simbok-poa-period-panel {
   display: grid;
   grid-template-columns:
@@ -8732,28 +12842,63 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
-@media (max-width: 900px) {
+/* ======================================================
+   RESPONSIVE MOBILE — PERIODE PERENCANAAN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PANEL PERIODE */
   #simbokPoaModal .simbok-poa-period-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 9px;
+    border-radius: 10px;
   }
 
+  /* JUDUL PERIODE */
   #simbokPoaModal .simbok-poa-period-panel >
   .simbok-poa-section-title {
     grid-column: 1 / -1;
   }
-}
 
-@media (max-width: 600px) {
-  #simbokPoaModal .simbok-poa-period-panel {
-    grid-template-columns: minmax(0, 1fr);
+  /* FIELD TAHUN */
+  #simbokPoaModal .simbok-poa-period-panel input#simbokPoaEditorYear {
+    width: 100%;
+    max-width: none;
   }
 
-  #simbokPoaModal .simbok-poa-period-panel >
-  .simbok-poa-section-title {
-    grid-column: auto;
+  /* RESET PERGESERAN DESKTOP */
+  #simbokPoaModal .simbok-poa-period-panel > label:nth-of-type(2),
+  #simbokPoaModal .simbok-poa-period-panel .simbok-poa-source {
+    transform: none;
+  }
+
+  /* LABEL FIELD */
+  #simbokPoaModal .simbok-poa-period-panel > label {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  /* INPUT DAN SELECT */
+  #simbokPoaModal .simbok-poa-period-panel input,
+  #simbokPoaModal .simbok-poa-period-panel select {
+    height: 35px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+
+  /* INFORMASI SUMBER DATA */
+  #simbokPoaModal .simbok-poa-period-panel .simbok-poa-source {
+    grid-column: 1 / -1;
+    align-self: stretch;
+    min-height: 32px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 9px;
   }
 }
-
 
 
 /* ======================================================
@@ -8771,9 +12916,21 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — LIST KOMPONEN BELANJA POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CONTAINER KOMPONEN */
+  #simbokPoaComponentList {
+    gap: 8px;
+    margin-top: 9px;
+  }
+}
+
+
+/* ======================================================
    CARD SETIAP JENIS BELANJA
 ====================================================== */
-
 #simbokPoaComponentList .simbok-poa-rpd-component {
   display: block;
   min-width: 0;
@@ -8787,9 +12944,22 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — CARD JENIS BELANJA POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CARD SETIAP JENIS BELANJA */
+  #simbokPoaComponentList .simbok-poa-rpd-component {
+    padding: 9px;
+    border-radius: 9px;
+    box-shadow: 0 1px 3px rgba(15, 35, 70, .04);
+  }
+}
+
+
+/* ======================================================
    HEADER KOMPONEN
 ====================================================== */
-
 #simbokPoaComponentList .simbok-rpd-month-detail-heading {
   display: flex;
   align-items: center;
@@ -8845,9 +13015,46 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — HEADER KOMPONEN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* HEADER KOMPONEN */
+  #simbokPoaComponentList .simbok-rpd-month-detail-heading {
+    gap: 7px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+
+  /* CHECKBOX DAN NAMA JENIS BELANJA */
+  #simbokPoaComponentList .simbok-poa-component-toggle {
+    gap: 7px;
+  }
+
+  #simbokPoaComponentList .simbok-poa-component-toggle input[type="checkbox"] {
+    flex-basis: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  #simbokPoaComponentList .simbok-poa-component-toggle strong {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* KODE REKENING */
+  #simbokPoaComponentList .simbok-poa-account-code {
+    max-width: 42%;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 9px;
+  }
+}
+
+
+/* ======================================================
    FIELD REKENING BELANJA
 ====================================================== */
-
 #simbokPoaComponentList .simbok-rpd-month-fields {
   display: grid;
   min-width: 0;
@@ -8911,9 +13118,60 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — FIELD REKENING BELANJA POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* JARAK ANTAR-FIELD */
+  #simbokPoaComponentList .simbok-rpd-month-fields {
+    gap: 7px;
+  }
+
+  /* FIELD UTAMA */
+  #simbokPoaComponentList .simbok-rpd-fields-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  /* FIELD NAMA REKENING MEMAKAI LEBAR PENUH */
+  #simbokPoaComponentList .simbok-rpd-fields-top > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* FIELD VOLUME */
+  #simbokPoaComponentList .simbok-rpd-fields-volume {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+
+  /* LABEL */
+  #simbokPoaComponentList .simbok-rpd-month-fields label {
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  /* INPUT DAN SELECT */
+  #simbokPoaComponentList .simbok-rpd-month-fields input,
+  #simbokPoaComponentList .simbok-rpd-month-fields select {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* FOKUS INPUT */
+  #simbokPoaComponentList .simbok-rpd-month-fields input:focus,
+  #simbokPoaComponentList .simbok-rpd-month-fields select:focus {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, .09);
+  }
+}
+
+
+/* ======================================================
    RINGKASAN VOLUME DAN ANGGARAN
 ====================================================== */
-
 #simbokPoaComponentList .simbok-rpd-volume-summary {
   display: grid;
   grid-template-columns: 1.5fr .85fr .85fr .9fr 1.05fr;
@@ -9021,12 +13279,67 @@ body.simbok-modal-open {
   opacity: .55;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — RINGKASAN VOLUME & ANGGARAN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* GRID RINGKASAN */
+  #simbokPoaComponentList .simbok-rpd-volume-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* ITEM RINGKASAN */
+  #simbokPoaComponentList .simbok-rpd-summary-item {
+    gap: 6px;
+    min-height: 54px;
+    padding: 7px;
+    border-radius: 8px;
+  }
+
+  #simbokPoaComponentList .simbok-rpd-summary-item > svg {
+    flex-basis: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  #simbokPoaComponentList .simbok-rpd-summary-item > div {
+    gap: 2px;
+  }
+
+  #simbokPoaComponentList .simbok-rpd-summary-item span {
+    font-size: 8px;
+  }
+
+  #simbokPoaComponentList .simbok-rpd-summary-item strong {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  /* VOLUME MENGGUNAKAN LEBAR PENUH */
+  #simbokPoaComponentList .simbok-rpd-summary-volume {
+    grid-column: 1 / -1;
+  }
+
+  /* INPUT HARGA SATUAN */
+  #simbokPoaComponentList .simbok-rpd-summary-price input {
+    height: 29px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  /* TOTAL AJUAN */
+  #simbokPoaComponentList .simbok-rpd-summary-total strong {
+    font-size: 10px;
+  }
+}
 
 
 /* ======================================================
    FIX SCROLL MODAL POA
 ====================================================== */
-
 /* Form menjadi wadah flex vertikal */
 #simbokPoaModal > .simbok-poa-modal > #simbokPoaForm {
   display: flex;
@@ -9054,20 +13367,43 @@ body.simbok-modal-open {
   background: #ffffff;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — FIX SCROLL MODAL POA
+====================================================== */
+@media (max-width: 768px) {
 
+  /* FORM MODAL */
+  #simbokPoaModal > .simbok-poa-modal > #simbokPoaForm {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
 
+  /* AREA KONTEN YANG SCROLL */
+  #simbokPoaModal .simbok-poa-modal-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
 
-
-
-
-
+  /* FOOTER TETAP DI BAWAH */
+  #simbokPoaModal .simbok-poa-modal-footer {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
 
 
 /* =========================================================
    SIMBOK — POA CARD
    FINAL IMPLEMENTATION — MOCKUP MATCH
 ========================================================= */
-
 .simbok-poa-card-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -9528,6 +13864,190 @@ body.simbok-modal-open {
   outline-offset: 2px;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — SIMBOK POA CARD
+====================================================== */
+@media (max-width: 768px) {
+
+  /* LIST CARD */
+  .simbok-poa-card-list {
+    gap: 9px;
+  }
+
+  /* CARD UTAMA */
+  .simbok-poa-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-radius: 11px;
+    box-shadow: 0 2px 6px rgba(15, 35, 70, .04);
+  }
+
+  /* AREA INFORMASI */
+  .simbok-poa-card-main {
+    gap: 9px;
+  }
+
+  /* HEADER */
+  .simbok-poa-card-header {
+    gap: 9px;
+    padding-bottom: 9px;
+  }
+
+  .simbok-poa-card-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    font-size: 18px;
+  }
+
+  .simbok-poa-card-identity {
+    gap: 4px;
+  }
+
+  .simbok-poa-card-identity h3 {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .simbok-poa-card-year {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+
+  .simbok-poa-saved-status {
+    gap: 4px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  /* INFORMASI MASTER */
+  .simbok-poa-card-meta {
+    gap: 4px;
+  }
+
+  .simbok-poa-meta-row {
+    gap: 7px;
+    min-height: 32px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-meta-icon {
+    flex-basis: 16px;
+    width: 16px;
+    font-size: 12px;
+  }
+
+  .simbok-poa-meta-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .simbok-poa-meta-label {
+    flex: 0 0 105px;
+    width: 105px;
+    min-width: 105px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-meta-row strong,
+  .simbok-poa-meta-nip {
+    font-size: 10px;
+  }
+
+  /* KODE DAN STATUS BULAN */
+  .simbok-poa-card-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin-top: 0;
+    padding-top: 9px;
+  }
+
+  .simbok-poa-card-code-box {
+    gap: 5px;
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .simbok-poa-card-code-box span {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .simbok-poa-card-code-box strong {
+    padding: 7px;
+    border-radius: 7px;
+    font-size: 13px;
+  }
+
+  /* JUDUL STATUS BULAN */
+  .simbok-poa-month-heading {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+
+  .simbok-poa-month-heading strong {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .simbok-poa-month-heading strong i {
+    font-size: 13px;
+  }
+
+  .simbok-poa-month-heading .simbok-poa-saved-status {
+    padding: 4px 7px;
+    font-size: 8px;
+  }
+
+  .simbok-poa-section-label {
+    gap: 5px;
+  }
+
+  .simbok-poa-section-label svg {
+    flex-basis: 15px;
+    width: 15px;
+    height: 15px;
+  }
+
+  /* STATUS 12 BULAN */
+  .simbok-poa-month-status {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .simbok-poa-month-chip {
+    gap: 3px;
+    min-height: 43px;
+    padding: 4px 2px;
+    border-radius: 7px;
+  }
+
+  .simbok-poa-chip-name {
+    font-size: 10px;
+  }
+
+  .simbok-poa-chip-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
+
+  .simbok-poa-chip-icon svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .simbok-poa-month-chip:focus-visible {
+    outline-width: 2px;
+    outline-offset: 1px;
+  }
+}
+
 
 /* =========================================================
    PANEL KANAN — RINGKASAN ANGGARAN POA
@@ -9557,11 +14077,23 @@ body.simbok-modal-open {
   box-sizing: border-box;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — PANEL RINGKASAN ANGGARAN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PANEL RINGKASAN ANGGARAN */
+  .simbok-poa-card-summary {
+    gap: 0;
+    padding: 10px 11px;
+    border-radius: 10px;
+  }
+}
+
 
 /* =========================================================
    ITEM RINGKASAN: TOTAL PAGU, TOTAL RENCANA, SISA PAGU
 ========================================================= */
-
 .simbok-poa-card-summary .simbok-poa-summary-item {
   display: flex;
   flex-direction: row;
@@ -9624,11 +14156,42 @@ body.simbok-modal-open {
   white-space: nowrap;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — ITEM RINGKASAN ANGGARAN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* ITEM RINGKASAN */
+  .simbok-poa-card-summary .simbok-poa-summary-item {
+    gap: 7px;
+    min-height: 45px;
+    padding: 8px 0;
+  }
+
+  /* LABEL DAN IKON */
+  .simbok-poa-card-summary .simbok-poa-summary-item > span {
+    gap: 7px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .simbok-poa-card-summary .simbok-poa-summary-item > span svg {
+    flex-basis: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* NOMINAL ANGGARAN */
+  .simbok-poa-card-summary .simbok-poa-summary-item > strong {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}
+
 
 /* =========================================================
    PERSENTASE RENCANA
 ========================================================= */
-
 .simbok-poa-card-summary .simbok-poa-summary-progress {
   display: flex;
   flex-direction: column;
@@ -9744,22 +14307,70 @@ body.simbok-modal-open {
   background: #16a34a;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — PERSENTASE RENCANA POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* AREA PERSENTASE */
+  .simbok-poa-card-summary .simbok-poa-summary-progress {
+    gap: 8px;
+    min-height: 70px;
+    padding: 9px 0;
+  }
+
+  /* HEADER PERSENTASE */
+  .simbok-poa-progress-heading {
+    gap: 7px;
+  }
+
+  .simbok-poa-progress-heading > span {
+    gap: 7px;
+    font-size: 10px;
+  }
+
+  /* IKON */
+  .simbok-poa-progress-heading > span svg {
+    flex-basis: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* NILAI PERSENTASE */
+  .simbok-poa-progress-heading .simbok-poa-summary-percent {
+    font-size: 15px;
+  }
+
+  /* PROGRESS BAR */
+  .simbok-poa-progress-track {
+    height: 8px;
+    border-radius: 10px;
+  }
+}
+
 
 /* =========================================================
    SISA PAGU
 ========================================================= */
-
 .simbok-poa-card-summary .simbok-poa-summary-remaining {
   border-bottom: 0;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — SISA PAGU POA
+====================================================== */
+@media (max-width: 768px) {
 
+  /* HILANGKAN GARIS PEMBATAS PADA ITEM TERAKHIR */
+  .simbok-poa-card-summary .simbok-poa-summary-remaining {
+    border-bottom: 0;
+  }
+}
 
 
 /* ============================================================
    TOMBOL EDIT POA & LIHAT DETAIL — PREMIUM
-   ============================================================ */
-
+============================================================ */
 .simbok-poa-card-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -9826,11 +14437,39 @@ body.simbok-modal-open {
   isolation: isolate;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — TOMBOL AKSI POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CONTAINER TOMBOL */
+  .simbok-poa-card-actions {
+    gap: 7px;
+    margin-top: 9px;
+  }
+
+  /* DASAR TOMBOL */
+  .simbok-poa-card-actions button {
+    gap: 5px;
+    min-height: 36px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  /* IKON TOMBOL */
+  .simbok-poa-card-actions button svg {
+    flex-basis: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+
 
 /* ============================================================
    EDIT POA — PREMIUM BLUE
-   ============================================================ */
-
+============================================================ */
 .simbok-poa-card-actions button.simbok-poa-action-edit {
   border: 1px solid #1765e9;
 
@@ -9894,11 +14533,42 @@ body.simbok-modal-open {
   box-shadow: 0 3px 7px rgba(37, 99, 235, .2);
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — TOMBOL EDIT POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* TOMBOL EDIT */
+  .simbok-poa-card-actions button.simbok-poa-action-edit {
+    box-shadow: 0 2px 5px rgba(37, 99, 235, .14);
+  }
+
+  /* NONAKTIFKAN GERAKAN HOVER */
+  .simbok-poa-card-actions button.simbok-poa-action-edit:hover {
+    transform: none;
+    box-shadow: 0 2px 5px rgba(37, 99, 235, .14);
+  }
+
+  /* NONAKTIFKAN ANIMASI KILAU */
+  .simbok-poa-action-edit::before {
+    transition: none;
+  }
+
+  .simbok-poa-action-edit:hover::before {
+    left: -120%;
+  }
+
+  /* EFEK SAAT DITEKAN */
+  .simbok-poa-card-actions button.simbok-poa-action-edit:active {
+    transform: scale(.98);
+    box-shadow: 0 1px 3px rgba(37, 99, 235, .16);
+  }
+}
+
 
 /* ============================================================
    LIHAT DETAIL — PREMIUM OUTLINE
-   ============================================================ */
-
+============================================================ */
 .simbok-poa-card-actions button.simbok-poa-action-view {
   border: 1px solid #1765d8;
 
@@ -9959,284 +14629,62 @@ body.simbok-modal-open {
   transform: translateY(0) scale(.98);
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — TOMBOL LIHAT DETAIL POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* TOMBOL LIHAT DETAIL */
+  .simbok-poa-card-actions button.simbok-poa-action-view {
+    box-shadow: 0 2px 4px rgba(37, 99, 235, .07);
+  }
+
+  /* NONAKTIFKAN GERAKAN HOVER */
+  .simbok-poa-card-actions button.simbok-poa-action-view:hover {
+    transform: none;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, .07);
+  }
+
+  /* NONAKTIFKAN ANIMASI KILAU */
+  .simbok-poa-action-view::before {
+    transition: none;
+  }
+
+  .simbok-poa-action-view:hover::before {
+    left: -120%;
+  }
+
+  /* EFEK SAAT DITEKAN */
+  .simbok-poa-card-actions button.simbok-poa-action-view:active {
+    transform: scale(.98);
+  }
+}
+
 
 /* ============================================================
    FOCUS KEYBOARD
-   ============================================================ */
-
+============================================================ */
 .simbok-poa-card-actions button:focus-visible {
   outline: 3px solid rgba(37, 99, 235, .2);
   outline-offset: 3px;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — FOCUS KEYBOARD POA
+====================================================== */
+@media (max-width: 768px) {
 
-/* ============================================================
-   RESPONSIVE MOBILE
-   ============================================================ */
-
-@media (max-width: 560px) {
-  .simbok-poa-card-actions {
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .simbok-poa-card-actions button {
-    min-height: 43px;
-    gap: 6px;
-    padding: 0 7px;
-    font-size: 10px;
-  }
-
-  .simbok-poa-card-actions button svg {
-    flex-basis: 16px;
-    width: 16px;
-    height: 16px;
+  /* OUTLINE FOKUS TOMBOL AKSI */
+  .simbok-poa-card-actions button:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
   }
 }
-
-
-
-/* =========================================================
-   RESPONSIVE MOBILE
-========================================================= */
-
-@media (max-width: 560px) {
-
-  .simbok-poa-card-summary {
-    padding: 12px 14px;
-    border-radius: 12px;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-item {
-    min-height: 53px;
-    padding: 10px 0;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-item > span {
-    font-size: 11px;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-item > span svg {
-    flex-basis: 20px;
-    width: 20px;
-    height: 20px;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-item > strong {
-    font-size: 15px;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-progress {
-    min-height: 80px;
-  }
-
-  .simbok-poa-progress-heading > span {
-    font-size: 11px;
-  }
-
-  .simbok-poa-progress-heading > span svg {
-    flex-basis: 20px;
-    width: 20px;
-    height: 20px;
-  }
-
-  .simbok-poa-progress-heading .simbok-poa-summary-percent {
-    font-size: 17px;
-  }
-
-  .simbok-poa-card-actions {
-    gap: 8px;
-    margin-top: 10px;
-  }
-
-  .simbok-poa-card-actions button {
-    min-height: 42px;
-    gap: 5px;
-    padding: 8px 5px;
-    font-size: 10px;
-  }
-
-  .simbok-poa-card-actions button svg {
-    flex-basis: 16px;
-    width: 16px;
-    height: 16px;
-  }
-
-}
-
-/* RESPONSIVE DESKTOP KECIL */
-@media (max-width: 1150px) {
-  .simbok-poa-card {
-    grid-template-columns: minmax(0, 1.8fr) minmax(285px, 1fr);
-    gap: 14px;
-    padding: 14px;
-  }
-
-  .simbok-poa-card-bottom {
-    grid-template-columns: 175px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .simbok-poa-meta-label {
-    flex-basis: 145px;
-    width: 145px;
-    min-width: 145px;
-  }
-
-  .simbok-poa-month-status {
-    gap: 3px;
-  }
-
-  .simbok-poa-month-chip {
-    min-height: 52px;
-  }
-
-  .simbok-poa-chip-name {
-    font-size: 10px;
-  }
-}
-
-/* TABLET */
-@media (max-width: 850px) {
-  .simbok-poa-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .simbok-poa-card-summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 18px;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-progress,
-  .simbok-poa-card-actions {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-poa-card-bottom {
-    grid-template-columns: 190px minmax(0, 1fr);
-  }
-
-  .simbok-poa-month-status {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-/* MOBILE */
-@media (max-width: 560px) {
-  .simbok-poa-card {
-    gap: 14px;
-    padding: 12px;
-    border-radius: 13px;
-  }
-
-  .simbok-poa-card-header {
-    flex-wrap: wrap;
-    gap: 9px;
-  }
-
-  .simbok-poa-card-icon {
-    flex-basis: 45px;
-    width: 45px;
-    height: 45px;
-    font-size: 20px;
-  }
-
-  .simbok-poa-card-identity h3 {
-    font-size: 14px;
-  }
-
-  .simbok-poa-saved-status {
-    margin-left: auto;
-    font-size: 10px;
-  }
-
-  .simbok-poa-meta-row {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .simbok-poa-meta-label {
-    flex-basis: 110px;
-    width: 110px;
-    min-width: 110px;
-    font-size: 10px;
-  }
-
-  .simbok-poa-meta-row strong {
-    font-size: 10px;
-  }
-
-  .simbok-poa-card-bottom {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .simbok-poa-card-code-box {
-    padding: 0 0 12px;
-    border-right: 0;
-    border-bottom: 1px solid #e1e7ef;
-  }
-
-  .simbok-poa-card-code-box strong {
-    max-width: 240px;
-  }
-
-  .simbok-poa-month-status {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .simbok-poa-month-chip {
-    min-height: 48px;
-  }
-
-  .simbok-poa-card-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 10px 13px;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-item {
-    padding: 10px 0;
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-item > strong {
-    font-size: 13px;
-  }
-
-  .simbok-poa-card-actions button {
-    min-height: 42px;
-    font-size: 10px;
-  }
-}
-
-/* HP SANGAT KECIL */
-@media (max-width: 360px) {
-  .simbok-poa-card-summary {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .simbok-poa-card-summary .simbok-poa-summary-progress,
-  .simbok-poa-card-actions {
-    grid-column: auto;
-  }
-
-  .simbok-poa-card-actions {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-
-
-
-
-
 
 
 /* ======================================================
    SIMBOK POA — KARTU DETAIL KOMPONEN
 ====================================================== */
-
 #simbokPoaComponentList {
   display: flex;
   flex-direction: column;
@@ -10261,14 +14709,33 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
-   HEADER KOMPONEN
+   RESPONSIVE MOBILE — KARTU DETAIL KOMPONEN POA
 ====================================================== */
+@media (max-width: 768px) {
+
+  /* DAFTAR KOMPONEN */
+  #simbokPoaComponentList {
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  /* KARTU DETAIL */
+  .simbok-poa-month-detail-card {
+    padding: 9px;
+    border-radius: 9px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .025);
+  }
+
+  /* KOMPONEN TIDAK DIGUNAKAN */
+  .simbok-poa-month-detail-card.is-unused {
+    opacity: .68;
+  }
+}
 
 
 /* ======================================================
    HEADER KOMPONEN POA
 ====================================================== */
-
 .simbok-poa-month-detail-heading {
   display: flex;
   align-items: center;
@@ -10312,11 +14779,47 @@ body.simbok-modal-open {
   overflow-wrap: anywhere;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — HEADER KOMPONEN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* HEADER KOMPONEN */
+  .simbok-poa-month-detail-heading {
+    gap: 7px;
+    margin-bottom: 9px;
+    padding-bottom: 8px;
+  }
+
+  /* CHECKBOX DAN NAMA KOMPONEN */
+  .simbok-poa-component-toggle {
+    gap: 6px;
+  }
+
+  .simbok-poa-component-toggle input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+  }
+
+  .simbok-poa-component-toggle strong {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  /* KODE REKENING */
+  .simbok-poa-account-code {
+    max-width: 40%;
+    font-size: 8px;
+    line-height: 1.4;
+    text-align: right;
+  }
+}
+
 
 /* ======================================================
    RINGKASAN ANGGARAN KOMPONEN POA
 ====================================================== */
-
 .simbok-poa-budget-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -10363,11 +14866,42 @@ body.simbok-modal-open {
   color: #64748b;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — RINGKASAN ANGGARAN KOMPONEN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* CONTAINER RINGKASAN */
+  .simbok-poa-budget-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: -3px 0 9px;
+    padding: 8px 6px;
+    border-radius: 8px;
+  }
+
+  /* ITEM RINGKASAN */
+  .simbok-poa-budget-summary > div {
+    gap: 3px;
+  }
+
+  /* LABEL */
+  .simbok-poa-budget-summary span {
+    font-size: 8px;
+    line-height: 1.3;
+  }
+
+  /* NOMINAL */
+  .simbok-poa-budget-summary strong {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+}
+
 
 /* ======================================================
    BADGE SISA PAGU KOMPONEN
 ====================================================== */
-
 .simbok-poa-budget-balance {
   display: inline-flex;
   align-items: center;
@@ -10394,21 +14928,45 @@ body.simbok-modal-open {
   color: #64748b;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — BADGE SISA PAGU KOMPONEN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* BADGE SISA PAGU */
+  .simbok-poa-budget-balance {
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+}
+
 
 /* ======================================================
    STATUS KOMPONEN MELEBIHI PAGU
 ====================================================== */
-
 .simbok-poa-rpd-component.is-over-budget {
   border-color: #ef9a9a;
   box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.08);
+}
+
+/* ======================================================
+   RESPONSIVE MOBILE — STATUS KOMPONEN MELEBIHI PAGU
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PENANDA KOMPONEN MELEBIHI PAGU */
+  .simbok-poa-rpd-component.is-over-budget {
+    border-color: #ef9a9a;
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, .06);
+  }
 }
 
 
 /* ======================================================
    PERINGATAN KELEBIHAN PAGU
 ====================================================== */
-
 .simbok-poa-budget-alert {
   margin-bottom: 13px;
   padding: 13px 15px;
@@ -10441,11 +14999,44 @@ body.simbok-modal-open {
   font-weight: 650;
 }
 
+/* ======================================================
+   RESPONSIVE MOBILE — PERINGATAN KELEBIHAN PAGU POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* PANEL PERINGATAN */
+  .simbok-poa-budget-alert {
+    margin-bottom: 9px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .simbok-poa-budget-alert > strong {
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+
+  .simbok-poa-budget-alert ul {
+    margin: 4px 0;
+    padding-left: 16px;
+  }
+
+  .simbok-poa-budget-alert li {
+    margin-bottom: 2px;
+  }
+
+  .simbok-poa-budget-alert > span {
+    margin-top: 5px;
+    font-size: 10px;
+  }
+}
+
 
 /* ======================================================
    TOMBOL SIMPAN POA
 ====================================================== */
-
 #simbokSavePoa:disabled,
 #simbokSavePoa.is-disabled {
   opacity: 0.5;
@@ -10453,39 +15044,24 @@ body.simbok-modal-open {
   pointer-events: none;
 }
 
-
 /* ======================================================
-   RESPONSIVE MOBILE
+   RESPONSIVE MOBILE — TOMBOL SIMPAN POA
 ====================================================== */
+@media (max-width: 768px) {
 
-@media (max-width: 640px) {
-  .simbok-poa-month-detail-heading {
-    align-items: center;
-    gap: 8px;
-  }
-
-  .simbok-poa-budget-balance {
-    padding: 5px 8px;
-    font-size: 10px;
-  }
-
-  .simbok-poa-budget-summary {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    padding: 11px;
-  }
-
-  .simbok-poa-budget-summary > div:last-child {
-    grid-column: 1 / -1;
-    padding-top: 9px;
-    border-top: 1px solid #e5eaf1;
+  /* STATUS TOMBOL SIMPAN NONAKTIF */
+  #simbokSavePoa:disabled,
+  #simbokSavePoa.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
+
 
 /* ======================================================
    FIELD REKENING DAN VOLUME
 ====================================================== */
-
 .simbok-poa-month-fields {
   display: grid;
   gap: 11px 12px;
@@ -10502,20 +15078,17 @@ body.simbok-modal-open {
 }
 
 /* Baris pertama: 3 kolom */
-
 .simbok-poa-fields-top {
   grid-template-columns: 1fr 1fr 1.7fr;
   margin-bottom: 11px;
 }
 
 /* Baris kedua: 6 kolom */
-
 .simbok-poa-fields-volume {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 /* Input */
-
 .simbok-poa-month-detail-card input,
 .simbok-poa-month-detail-card select {
   width: 100%;
@@ -10548,9 +15121,59 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — FIELD REKENING DAN VOLUME POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* JARAK ANTAR-FIELD */
+  .simbok-poa-month-fields {
+    gap: 7px;
+  }
+
+  /* BARIS PERTAMA */
+  .simbok-poa-fields-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  /* NAMA REKENING LEBAR PENUH */
+  .simbok-poa-fields-top > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* BARIS VOLUME */
+  .simbok-poa-fields-volume {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  /* LABEL */
+  .simbok-poa-month-fields label {
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  /* INPUT DAN SELECT */
+  .simbok-poa-month-detail-card input,
+  .simbok-poa-month-detail-card select {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+
+  /* FOKUS INPUT */
+  .simbok-poa-month-detail-card input:focus,
+  .simbok-poa-month-detail-card select:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .10);
+  }
+}
+
+
+/* ======================================================
    RINGKASAN PERHITUNGAN KOMPONEN
 ====================================================== */
-
 .simbok-poa-volume-summary {
   display: grid;
   grid-template-columns: 1.7fr .9fr 1fr 1fr 1.15fr;
@@ -10604,7 +15227,6 @@ body.simbok-modal-open {
 }
 
 /* Volume */
-
 .simbok-poa-summary-volume {
   background: #eaf3ff;
 }
@@ -10615,7 +15237,6 @@ body.simbok-modal-open {
 }
 
 /* Harga */
-
 .simbok-poa-summary-price {
   background: #f1eaff;
 }
@@ -10669,9 +15290,67 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
+   RESPONSIVE MOBILE — RINGKASAN PERHITUNGAN POA
+====================================================== */
+@media (max-width: 768px) {
+
+  /* GRID RINGKASAN */
+  .simbok-poa-volume-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  /* ITEM RINGKASAN */
+  .simbok-poa-summary-item {
+    gap: 6px;
+    min-height: 52px;
+    padding: 7px;
+    border-radius: 8px;
+  }
+
+  .simbok-poa-summary-item svg {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
+  }
+
+  .simbok-poa-summary-item div {
+    gap: 2px;
+  }
+
+  .simbok-poa-summary-item span {
+    font-size: 8px;
+    line-height: 1.3;
+  }
+
+  .simbok-poa-summary-item strong {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  /* VOLUME MENGGUNAKAN LEBAR PENUH */
+  .simbok-poa-summary-volume {
+    grid-column: 1 / -1;
+  }
+
+  /* INPUT HARGA */
+  .simbok-poa-price-input {
+    height: 30px !important;
+    padding: 0 7px !important;
+    border-radius: 6px !important;
+    font-size: 10px !important;
+  }
+
+  .simbok-poa-price-input:focus {
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, .12) !important;
+  }
+}
+
+
+/* ======================================================
    TOMBOL TAMBAH KOMPONEN
 ====================================================== */
-
 .simbok-poa-component-heading {
   display: flex;
   align-items: center;
@@ -10709,7 +15388,6 @@ body.simbok-modal-open {
 }
 
 /* Tampilan kosong */
-
 #simbokPoaComponentList .simbok-plan-empty {
   padding: 18px;
   border: 1px dashed #cbd5e1;
@@ -10721,86 +15399,35 @@ body.simbok-modal-open {
 }
 
 /* ======================================================
-   RESPONSIVE TABLET
+   RESPONSIVE MOBILE — TOMBOL TAMBAH KOMPONEN POA
 ====================================================== */
+@media (max-width: 768px) {
 
-@media (max-width: 900px) {
-  .simbok-poa-fields-top {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-poa-fields-top label:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-poa-fields-volume {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .simbok-poa-volume-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* ======================================================
-   RESPONSIVE HP
-====================================================== */
-
-@media (max-width: 640px) {
-  .simbok-poa-month-detail-card {
-    padding: 12px;
-  }
-
-  .simbok-poa-fields-top {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-poa-fields-top label:last-child {
-    grid-column: auto;
-  }
-
-  .simbok-poa-fields-volume {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-poa-volume-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-poa-summary-volume {
-    grid-column: 1 / -1;
-  }
-
-  .simbok-poa-month-detail-heading {
-    align-items: flex-start;
-  }
-
-  .simbok-poa-account-code {
-    width: 100%;
-  }
-
+  /* HEADER KOMPONEN */
   .simbok-poa-component-heading {
-    align-items: flex-start;
+    gap: 7px;
   }
 
+  /* TOMBOL TAMBAH */
   #simbokPoaAddComponent {
-    width: 100%;
-  }
-}
-
-/* HP kecil */
-
-@media (max-width: 380px) {
-  .simbok-poa-fields-volume {
-    grid-template-columns: 1fr;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 9px;
   }
 
-  .simbok-poa-volume-summary {
-    grid-template-columns: 1fr;
+  /* HOVER TOMBOL */
+  #simbokPoaAddComponent:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
   }
 
-  .simbok-poa-summary-volume {
-    grid-column: auto;
+  /* TAMPILAN KOSONG */
+  #simbokPoaComponentList .simbok-plan-empty {
+    padding: 12px 9px;
+    border-radius: 7px;
+    font-size: 10px;
   }
 }
 

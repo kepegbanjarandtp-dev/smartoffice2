@@ -1821,7 +1821,7 @@ function simbokRenderMasters() {
                 </svg>
               </span>
 
-              <span class="simbok-master-info-label">Menu :</span>
+              <span class="simbok-master-info-label">Menu </span>
 
               <strong>
                 ${simbokEscape(master.namaMenu || "-")}
@@ -1839,7 +1839,7 @@ function simbokRenderMasters() {
                 </svg>
               </span>
 
-              <span class="simbok-master-info-label">Rincian Menu :</span>
+              <span class="simbok-master-info-label">Rincian Menu </span>
 
               <span>
                 ${simbokEscape(master.namaRincianMenu || "-")}
@@ -1856,7 +1856,7 @@ function simbokRenderMasters() {
               </span>
 
               <span class="simbok-master-info-label">
-                Pemegang Program :
+                PJ Kegiatan 
               </span>
 
               <div class="simbok-master-holder-content">
@@ -2231,7 +2231,7 @@ async function simbokSaveMaster(event) {
     await simbokShowFeedbackModal({
       type: "error",
       title: "Data Belum Lengkap",
-      message: "Lengkapi NIP/NRP dan Nama Pemegang Program."
+      message: "Lengkapi NIP/NRP dan Nama Penanggungjawab Kegiatan."
     });
     return;
   }
@@ -2240,7 +2240,7 @@ async function simbokSaveMaster(event) {
    await simbokShowFeedbackModal({
       type: "error",
       title: "Nama Tidak Valid",
-      message: "Nama Pemegang Program tidak valid. Silakan pilih nama pegawai yang benar."
+      message: "Nama Penanggungjawab Kegiatan tidak valid. Silakan pilih nama pegawai yang benar."
     });
     return;
   }
@@ -2287,7 +2287,7 @@ async function simbokSaveMaster(event) {
     0
   );
 
-  console.log("[simBOK] Data Pemegang Program:", {
+  console.log("[simBOK] Data Penanggungjawab Kegiatan:", {
     nip,
     namaPemegang,
     statusKepegawaianPemegangProgram
@@ -3273,6 +3273,67 @@ function simbokCalculateTotalRPD(rpd) {
   }, 0);
 }
 
+/* Membentuk indikator status RPD Januari sampai Desember pada kartu. */
+function simbokRenderRPDMonthIndicators(rpd) {
+  const months = SIMBOK_RPD_MONTHS;
+
+  // Memeriksa apakah setiap bulan memiliki komponen RPD yang digunakan.
+  const monthlyStatus = months.map(name => {
+    const exists = Boolean(
+      rpd?.komponenRPD?.some(component =>
+        component.bulan?.[name]?.digunakan === true
+      )
+    );
+
+    return { name, exists };
+  });
+
+  // Menghitung jumlah bulan yang sudah memiliki RPD.
+  const completed = monthlyStatus.filter(item => item.exists).length;
+
+  return `
+    <section class="simbok-rpd-month-section">
+
+      <!-- Judul dan ringkasan status bulan -->
+      <div class="simbok-rpd-month-heading">
+        <strong>Status RPD per Bulan</strong>
+        <span>${completed}/12 bulan terisi</span>
+      </div>
+
+      <!-- Indikator status Januari sampai Desember -->
+      <div class="simbok-rpd-month-status">
+        ${monthlyStatus.map(item => `
+          <div
+            class="simbok-rpd-month-chip ${item.exists ? "is-filled" : "is-empty"}"
+            title="${item.name}: ${item.exists ? "Sudah diisi" : "Belum diisi"}"
+          >
+            <span>${item.name.slice(0, 3)}</span>
+
+            <!-- Ikon menggunakan karakter langsung -->
+            <span class="simbok-rpd-month-icon">
+              ${item.exists ? "✓" : "+"}
+            </span>
+          </div>
+        `).join("")}
+      </div>
+
+      <!-- Legenda status -->
+      <div class="simbok-rpd-month-legend">
+        <span>
+          <b class="simbok-rpd-legend-check">✓</b>
+          Sudah Direncanakan
+        </span>
+
+        <span>
+          <b class="simbok-rpd-legend-plus">+</b>
+          Belum Direncanakan
+        </span>
+      </div>
+
+    </section>
+  `;
+}
+
 
 /* ======================================================
    SIMBOK — RENDER DAFTAR RPD
@@ -3498,7 +3559,7 @@ async function simbokRenderRPD() {
                     <circle cx="12" cy="12" r="3"/>
                   </svg>
                 </span>
-                <span class="simbok-rpd-info-label">Menu :</span>
+                <span class="simbok-rpd-info-label">Menu </span>
                 <strong>${simbokEscape(master.namaMenu || "-")}</strong>
               </div>
 
@@ -3512,7 +3573,7 @@ async function simbokRenderRPD() {
                     <circle cx="4" cy="18" r="1"/>
                   </svg>
                 </span>
-                <span class="simbok-rpd-info-label">Rincian Menu :</span>
+                <span class="simbok-rpd-info-label">Rincian Menu </span>
                 <strong>${simbokEscape(master.namaRincianMenu || "-")}</strong>
               </div>
 
@@ -3524,7 +3585,7 @@ async function simbokRenderRPD() {
                     <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
                   </svg>
                 </span>
-                <span class="simbok-rpd-info-label">Pemegang Program :</span>
+                <span class="simbok-rpd-info-label">PJ Kegiatan </span>
 
                 <div class="simbok-rpd-holder">
                   <strong>${simbokEscape(master.namaPemegangProgram || "-")}</strong>
@@ -3592,7 +3653,10 @@ async function simbokRenderRPD() {
 
               </div>
 
-            </div>           
+            </div>
+            
+            <!-- STATUS RPD JANUARI - DESEMBER -->
+            ${simbokRenderRPDMonthIndicators(rpd)}
 
           </div>
 
@@ -3761,6 +3825,134 @@ function simbokGetRingkasanRPD(year, month = 0) {
 
 
 
+/* Membentuk ringkasan volume, harga satuan, dan pagu komponen belanja pada modal RPD. */
+function simbokRenderRPDComponentSummary(master, rpd = null) {
+  const wrap = document.getElementById(
+    "simbokRpdComponentSummary"
+  );
+
+  if (!wrap || !master) return;
+
+  // Gunakan snapshot Firestore jika tersedia.
+  // Untuk RPD lama, gunakan data dari Master Detail Menu.
+  const components = Array.isArray(rpd?.ringkasanKomponenBelanja)
+    ? rpd.ringkasanKomponenBelanja
+    : Array.isArray(master.komponenBelanja)
+      ? master.komponenBelanja
+      : [];
+
+  const formatNumber = value =>
+    new Intl.NumberFormat("id-ID").format(Number(value || 0));
+
+  const formatCurrency = value =>
+    simbokCurrency(Number(value || 0));
+
+  // Hitung total pagu seluruh komponen.
+  const totalPagu = components.reduce(
+    (total, item) => total + Number(item.totalPagu || 0),
+    0
+  );
+
+  if (!components.length) {
+    wrap.innerHTML = `
+      <div class="simbok-rpd-summary-empty">
+        Belum ada komponen belanja pada Master Detail Menu.
+      </div>
+    `;
+    return;
+  }
+
+  // Bentuk baris tabel setiap komponen belanja.
+  const rows = components.map((item, index) => {
+    const jumlahOrang = Number(item.jumlahOrang || 0);
+    const jumlahLokasi = Number(item.jumlahLokasi || 0);
+    const frekuensi = Number(item.frekuensi || 0);
+
+    const volume = Number(
+      item.totalVolume ??
+      (jumlahOrang * jumlahLokasi * frekuensi)
+    );
+
+    const volumeText = [
+      `${formatNumber(jumlahOrang)} ${simbokEscape(item.satuanOrang || "Orang")}`,
+      `${formatNumber(jumlahLokasi)} ${simbokEscape(item.satuanLokasi || "Lokasi")}`,
+      `${formatNumber(frekuensi)} ${simbokEscape(item.satuanFrekuensi || "Kali")}`
+    ].join(" × ");
+
+    const hargaSatuan = Number(item.hargaSatuan || 0);
+    const satuanHarga = item.satuanHarga || "";
+
+    return `
+      <tr>
+        <td class="simbok-rpd-summary-no">
+          ${index + 1}
+        </td>
+
+        <td class="simbok-rpd-summary-name">
+          <strong>
+            ${simbokEscape(item.jenisBelanja || "-")}
+          </strong>
+          <small>
+            ${simbokEscape(item.kodeRekeningBelanja || "")}
+            ${simbokEscape(item.namaRekeningBelanja || "")}
+          </small>
+        </td>
+
+        <td class="simbok-rpd-summary-volume">
+          <span>${volumeText}</span>
+          <small>Total volume: ${formatNumber(volume)}</small>
+        </td>
+
+        <td class="simbok-rpd-summary-unit-price">
+          ${formatCurrency(hargaSatuan)}
+          ${satuanHarga
+            ? `<small>Per ${simbokEscape(satuanHarga)}</small>`
+            : ""}
+        </td>
+
+        <td class="simbok-rpd-summary-budget">
+          ${formatCurrency(item.totalPagu)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  wrap.innerHTML = `
+    <div class="simbok-rpd-summary-table-wrap">
+      <table class="simbok-rpd-summary-table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Jenis Belanja</th>
+            <th>Volume (Rincian Kebutuhan)</th>
+            <th>Harga Satuan</th>
+            <th>Total Pagu</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${rows}
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td colspan="3">
+              Total
+              <span class="simbok-rpd-summary-count">
+                ${components.length} Komponen Belanja
+              </span>
+            </td>
+            <td></td>
+            <td>${formatCurrency(totalPagu)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+}
+
+
+
 /* ======================================================
    MEMBUKA MODAL BUAT / EDIT / LIHAT DETAIL RPD
 ====================================================== */
@@ -3789,6 +3981,9 @@ async function simbokOpenRPDModal(master, forceReadOnly = false) {
     simbokRpdEditingMaster = master;
 
     const rpd = simbokRPDData.find(item => item.id === rpdId);
+
+    // Menampilkan ringkasan komponen belanja pada bagian 02.
+    simbokRenderRPDComponentSummary(master, rpd);
 
     // Identitas Detail Menu.
     document.getElementById("simbokRpdTahun").value =
@@ -4221,7 +4416,7 @@ function simbokRenderRPDMonthlyList() {
       <strong>Mode Lihat</strong>
       <span>
         Anda dapat melihat RPD ini, tetapi hanya SUPERADMIN
-        atau Pemegang Program dengan NIP yang sesuai
+        atau Penanggungjawab Kegiatan dengan NIP/NRP yang sesuai
         yang dapat mengisi dan mengubah anggaran.
       </span>
     </div>
@@ -4819,6 +5014,110 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const selisihTargetTahap3 = stageTotals[2].total - targetTahap3;
 
   // =====================================================
+  // RINGKASAN KOMPONEN BELANJA UNTUK DOKUMEN CETAK
+  // =====================================================
+
+  // Mengambil komponen belanja dari Master Detail Menu.
+  const summaryComponents = Array.isArray(master.komponenBelanja)
+    ? master.komponenBelanja
+    : [];
+
+  // Membentuk baris ringkasan komponen belanja.
+  const componentSummaryRows = summaryComponents.map((item, index) => {
+    const jumlahOrang = Number(item.jumlahOrang || 0);
+    const jumlahLokasi = Number(item.jumlahLokasi || 0);
+    const frekuensi = Number(item.frekuensi || 0);
+
+    const volume = Number(
+      item.totalVolume ??
+      (jumlahOrang * jumlahLokasi * frekuensi)
+    );
+
+    const volumeText = [
+      `${simbokFormatPrintNumber(jumlahOrang)} ${escape(item.satuanOrang || "Orang")}`,
+      `${simbokFormatPrintNumber(jumlahLokasi)} ${escape(item.satuanLokasi || "Lokasi")}`,
+      `${simbokFormatPrintNumber(frekuensi)} ${escape(item.satuanFrekuensi || "Kali")}`
+    ].join(" × ");
+
+    return `
+      <tr>
+        <td class="print-summary-no">${index + 1}</td>
+
+        <td class="print-summary-name">
+          <strong>${escape(item.jenisBelanja)}</strong>
+          <small>
+            ${escape(item.kodeRekeningBelanja)}
+            ${escape(item.namaRekeningBelanja)}
+          </small>
+        </td>
+
+        <td class="print-summary-volume">
+          ${volumeText}
+          <small>Total volume: ${simbokFormatPrintNumber(volume)}</small>
+        </td>
+
+        <td class="print-summary-price">
+          ${simbokFormatPrintCurrency(item.hargaSatuan)}
+          <small>Per ${escape(item.satuanHarga || "-")}</small>
+        </td>
+
+        <td class="print-summary-total">
+          ${simbokFormatPrintCurrency(item.totalPagu)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  // Total pagu seluruh komponen belanja.
+  const componentSummaryTotal = summaryComponents.reduce(
+    (total, item) => total + Number(item.totalPagu || 0),
+    0
+  );
+
+  // HTML tabel ringkasan komponen belanja.
+  const componentSummaryHTML = `
+    <section class="print-component-summary">
+
+      <h3>RINGKASAN KOMPONEN BELANJA</h3>
+
+      <table class="print-component-table">
+        <thead>
+          <tr>
+            <th class="print-summary-no">No</th>
+            <th>Jenis Belanja / Rekening</th>
+            <th>Volume (Rincian Kebutuhan)</th>
+            <th>Harga Satuan</th>
+            <th>Total Pagu</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${componentSummaryRows || `
+            <tr>
+              <td colspan="5" class="print-summary-empty">
+                Belum ada komponen belanja.
+              </td>
+            </tr>
+          `}
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td colspan="4">
+              TOTAL ${summaryComponents.length} KOMPONEN BELANJA
+            </td>
+            <td class="number">
+              ${simbokFormatPrintCurrency(componentSummaryTotal)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+    </section>
+  `;
+
+
+  // =====================================================
   // TABEL RPD PER BULAN
   // =====================================================
 
@@ -5194,11 +5493,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         }
 
         .kop-pemerintah {
-          font-size: 13px;
+          font-size: 14px;
         }
 
         .kop-dinas {
-          font-size: 14px;
+          font-size: 18px;
           font-weight: bold;
         }
 
@@ -5387,9 +5686,122 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           width: calc(100% - 1px);
         }
 
-        .first-month {
+        /* Memulai halaman kedua dari ringkasan komponen belanja */
+        .rpd-detail-page {
           break-before: page;
           page-break-before: always;
+          padding-top: 9mm;
+        }
+
+        /* Januari tidak lagi memulai halaman baru karena sudah
+          berada tepat setelah ringkasan pada halaman kedua. */
+        .rpd-detail-page .first-month {
+          break-before: auto;
+          page-break-before: auto;
+        }
+
+        /* Ringkasan dijaga agar tidak terpotong antarhalaman */
+        .print-component-summary {
+          margin: 0 0 12px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .print-component-summary h3 {
+          margin: 0 0 7px;
+          padding: 6px 8px;
+          border: 1px solid #777;
+          background: #e8edf3;
+          font-size: 10px;
+        }
+
+        /* Judul bagian Rencana Penggunaan Dana Bulanan */
+        .print-monthly-summary {
+          margin: 20px 0 2px;
+          break-after: avoid;
+          page-break-after: avoid;
+        }
+
+        /* Tampilan judul bagian */
+        .print-monthly-summary h3 {
+          margin: 0;
+          padding: 6px 8px;
+          border: 1px solid #777;
+          background: #e8edf3;
+          color: #222;
+          font-size: 10px;
+          font-weight: bold;
+        }
+
+        /* Merapatkan judul bulan pertama ke judul bagian bulanan */
+        .rpd-detail-page .month-section.first-month {
+          margin-top: 5px;
+        }
+
+        .print-component-table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+          border: 1px solid #777;
+        }
+
+        .print-component-table th,
+        .print-component-table td {
+          padding: 5px 4px;
+          border: 1px solid #777;
+          font-size: 8px;
+          overflow-wrap: anywhere;
+        }
+
+        .print-component-table th {
+          background: #f0f0f0;
+          text-align: center;
+        }
+
+        .print-component-table tbody tr {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .print-component-table tfoot td {
+          background: #f0f0f0;
+          font-weight: bold;
+        }
+
+        .print-summary-no {
+          width: 5%;
+          text-align: center;
+        }
+
+        .print-summary-name {
+          width: 31%;
+        }
+
+        .print-summary-volume {
+          width: 29%;
+        }
+
+        .print-summary-price {
+          width: 15%;
+          text-align: right;
+        }
+
+        .print-summary-total {
+          width: 20%;
+          text-align: right;
+          font-weight: bold;
+        }
+
+        .print-component-table small {
+          display: block;
+          margin-top: 2px;
+          color: #444;
+          font-size: 7px;
+        }
+
+        .print-summary-empty {
+          text-align: center;
+          color: #555;
         }
 
         .rpd-table {
@@ -5605,7 +6017,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           <tr><td>Nama Detail Menu</td><td>:</td><td>${escape(master.namaDetailMenu)}</td></tr>
           <tr><td>Menu</td><td>:</td><td>${escape(master.namaMenu)}</td></tr>
           <tr><td>Rincian Menu</td><td>:</td><td>${escape(master.namaRincianMenu)}</td></tr>
-          <tr><td>Pemegang Program</td><td>:</td><td>${escape(master.namaPemegangProgram)}</td></tr>
+          <tr><td>Penanggungjawab Kegiatan</td><td>:</td><td>${escape(master.namaPemegangProgram)}</td></tr>
           <tr>
             <td>${labelIdentitas}</td>
             <td>:</td>
@@ -5641,7 +6053,23 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
        
       </section>
 
-      ${monthSections || "<p>Belum ada komponen RPD yang digunakan.</p>"}
+      <!-- HALAMAN KEDUA: RINGKASAN KOMPONEN DAN RPD BULANAN -->
+      <div class="rpd-detail-page">
+
+        <!-- Ringkasan komponen belanja -->
+        ${componentSummaryHTML}
+        
+        <!-- Judul bagian rencana penggunaan dana bulanan -->
+        <section class="print-monthly-summary">
+
+          <h3>RENCANA PENGGUNAAN DANA BULANAN</h3>
+
+        </section>
+
+        <!-- Rincian RPD Januari sampai Desember -->
+        ${monthSections || "<p>Belum ada komponen RPD yang digunakan.</p>"}
+
+      </div>
 
       <table class="summary">
         <tr>
@@ -5675,8 +6103,8 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
             <div class="signature-space"></div>
 
-            <strong>(........................................)</strong><br>
-            NIP. ........................................
+            <strong>dr. Hengky Farnando</strong><br>
+            NIP 198410292009021002
           </td>
 
           <td>
@@ -5685,18 +6113,18 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
             <div class="signature-space"></div>
 
-            <strong>(........................................)</strong><br>
-            NIP. ........................................
+            <strong>Yulvia Widhiyaningsih, S.KM, M.M</strong><br>
+            NIP 197307192005012006
           </td>
 
           <td>
             Arjasari, ${tanggalCetak}<br>
-            Pemegang Program
+            Penanggungjawab Kegiatan
 
             <div class="signature-space"></div>
 
             <strong>${escape(master.namaPemegangProgram)}</strong><br>
-            ${labelIdentitas}. ${escape(master.nipPemegangProgram)}
+            ${labelIdentitas} ${escape(master.nipPemegangProgram)}
           </td>
         </tr>
       </table>
@@ -9150,7 +9578,7 @@ async function simbokRenderPoaCards() {
                 </span>
 
                 <span class="simbok-poa-meta-label">
-                  Pemegang Program
+                  PJ Kegiatan
                 </span>
 
                 <strong>
