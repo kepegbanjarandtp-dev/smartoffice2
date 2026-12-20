@@ -593,12 +593,11 @@ function smartofficeRenderWelcome(
 }
 
 
+
 /* ======================================================
    2.2 FILTER MENU BERDASARKAN ROLE
 ====================================================== */
-function smartofficeFilterMenuByRole(
-    role
-){
+function smartofficeFilterMenuByRole(role){
 
     /* =========================
        MENU ELEMENT
@@ -618,6 +617,11 @@ function smartofficeFilterMenuByRole(
             "smartofficeArsipPegawaiMenuCard"
         );
 
+    const pengelolaanSPDMenu =
+        document.getElementById(
+            "smartofficePengelolaanSPDMenuCard"
+        );
+
     const masterDataMenu =
         document.getElementById(
             "smartofficeMasterDataMenuCard"
@@ -633,6 +637,8 @@ function smartofficeFilterMenuByRole(
 
     /* =========================
        RESET MENU
+       Semua menu dikembalikan
+       ke tampilan default
     ========================= */
     document
         .querySelectorAll(
@@ -647,18 +653,46 @@ function smartofficeFilterMenuByRole(
     }
 
     /* =========================
-       USER
+       USER, PENGELOLA,
+       PPTK, KLASTER
+
+       Sama seperti USER
     ========================= */
-    if(
-        role === "USER"
-    ){
+    if([
+        "USER",
+        "PENGELOLA",
+        "PPTK",
+        "KLASTER"
+    ].includes(role)){
+
         /* HIDE CONTAINER */
         if(roleCategory){
-            roleCategory.style.display =
-                "none";
+            roleCategory.style.display = "none";
         }
 
         /* HIDE MENU CARD */
+        approvalMenu &&
+            (approvalMenu.style.display = "none");
+
+        managementCutiMenu &&
+            (managementCutiMenu.style.display = "none");
+
+        arsipMenu &&
+            (arsipMenu.style.display = "none");
+
+        pengelolaanSPDMenu &&
+            (pengelolaanSPDMenu.style.display = "none");
+
+        masterDataMenu &&
+            (masterDataMenu.style.display = "none");
+    }
+
+    /* =========================
+       BENDAHARA
+       Hanya Pengelolaan SPD BLUD
+    ========================= */
+    else if(role === "BENDAHARA"){
+
         approvalMenu &&
             (approvalMenu.style.display = "none");
 
@@ -673,12 +707,27 @@ function smartofficeFilterMenuByRole(
     }
 
     /* =========================
+       ADUM
+       Management Cuti dan Arsip
+    ========================= */
+    else if(role === "ADUM"){
+
+        approvalMenu &&
+            (approvalMenu.style.display = "none");
+
+        pengelolaanSPDMenu &&
+            (pengelolaanSPDMenu.style.display = "none");
+
+        masterDataMenu &&
+            (masterDataMenu.style.display = "none");
+    }
+
+    /* =========================
        SUPERADMIN
        Master Data TETAP TAMPIL
     ========================= */
-    else if(
-        role === "SUPERADMIN"
-    ){
+    else if(role === "SUPERADMIN"){
+
         masterDataMenu &&
             (masterDataMenu.style.display = "");
     }
@@ -687,9 +736,8 @@ function smartofficeFilterMenuByRole(
        PJ
        Master Data TETAP TAMPIL
     ========================= */
-    else if(
-        role === "PJ"
-    ){
+    else if(role === "PJ"){
+
         masterDataMenu &&
             (masterDataMenu.style.display = "");
     }
@@ -698,13 +746,16 @@ function smartofficeFilterMenuByRole(
        ADMIN
        Master Data TETAP TAMPIL
     ========================= */
-    else if(
-        role === "ADMIN"
-    ){
+    else if(role === "ADMIN"){
+
         masterDataMenu &&
             (masterDataMenu.style.display = "");
     }
+
+    /* KAPUS tetap mengikuti tampilan
+       default seperti perilaku sebelumnya */
 }
+
 
 
 /* ============================================================================================
@@ -718,7 +769,15 @@ async function smartofficeLoadApprovalBadge(
     sessionData,
     pageInstance
 ){
-    if(sessionData.role === "USER"){
+    /* Role yang tidak memiliki akses Approval */
+    if([
+        "USER",
+        "BENDAHARA",
+        "ADUM",
+        "PENGELOLA",
+        "PPTK",
+        "KLASTER"
+    ].includes(sessionData.role)){
         return;
     }
 

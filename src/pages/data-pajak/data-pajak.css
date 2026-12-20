@@ -25,7 +25,6 @@
     display: none !important;
 }
 
-
 /* ======================================================
    CARD UTAMA MASTER PENYEDIA
 ====================================================== */
@@ -426,201 +425,85 @@
 
 
 /* ======================================================
-   CARD ITEM PENYEDIA
-   Digunakan saat data backend sudah dihubungkan.
+   MOBILE <= 768px - PANEL DAN CARD UTAMA
 ====================================================== */
-.data-pajak-provider-card {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    min-width: 0;
-    padding: 16px;
-    box-sizing: border-box;
-    border: 1px solid #e5edf7;
-    border-radius: 16px;
-    background: #ffffff;
-    box-shadow: 0 3px 10px rgba(30, 64, 120, .055);
-    transition: transform .2s ease, box-shadow .2s ease;
-}
+@media (max-width: 768px) {
 
-.data-pajak-provider-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 18px rgba(30, 64, 120, .09);
-}
-
-.data-pajak-provider-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 76px;
-    height: 76px;
-    flex: 0 0 76px;
-    border-radius: 19px;
-    background: #e5f7ed;
-    color: #159447;
-}
-
-.data-pajak-provider-avatar svg {
-    width: 39px;
-    height: 39px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.data-pajak-provider-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.data-pajak-provider-name {
-    margin: 0 0 7px;
-    overflow: hidden;
-    color: #17243d;
-    font-size: 15px;
-    font-weight: 750;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.data-pajak-provider-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    color: #53627a;
-    font-size: 12px;
-}
-
-.data-pajak-provider-detail span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.data-pajak-provider-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-}
-
-.data-pajak-provider-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.data-pajak-provider-badge.active {
-    background: #dcfce9;
-    color: #138044;
-}
-
-.data-pajak-provider-badge.inactive {
-    background: #ffe4e6;
-    color: #dc2637;
-}
-
-.data-pajak-provider-badge.inaproc {
-    background: #eee5ff;
-    color: #7029d8;
-}
-
-.data-pajak-provider-actions {
-    display: flex;
-    gap: 7px;
-    flex-shrink: 0;
-}
-
-.data-pajak-provider-actions button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 39px;
-    height: 39px;
-    border: 1px solid #dce7f8;
-    border-radius: 11px;
-    background: #ffffff;
-    color: #1765e8;
-    cursor: pointer;
-}
-
-.data-pajak-provider-actions button svg {
-    width: 19px;
-    height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-
-/* ======================================================
-   RESPONSIVE TABLET
-====================================================== */
-@media (max-width: 900px) {
-    .data-pajak-provider-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .data-pajak-provider-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-
-/* ======================================================
-   RESPONSIVE MOBILE
-====================================================== */
-@media (max-width: 600px) {
     .data-pajak-panel {
-        margin-top: 15px;
+        margin-top: 14px;
     }
 
     .data-pajak-main-card,
     .data-pajak-list-card {
         padding: 16px;
-        border-radius: 15px;
+        border-radius: 14px;
     }
 
-    .data-pajak-section-header {
-        align-items: flex-start;
-        flex-direction: column;
+    .data-pajak-main-card {
+        margin-bottom: 12px;
     }
+}
 
-    .data-pajak-section-header > .data-pajak-primary-button {
-        width: 100%;
+/* ======================================================
+   MOBILE <= 768px - HEADER SECTION
+====================================================== */
+@media (max-width: 768px) {
+
+    .data-pajak-section-header,
+    .data-pajak-list-header {
+        gap: 10px;
+        margin-bottom: 15px;
     }
 
     .data-pajak-section-title {
-        gap: 11px;
-    }
-
-    .data-pajak-section-icon {
-        width: 45px;
-        height: 45px;
-        flex-basis: 45px;
-        border-radius: 13px;
-    }
-
-    .data-pajak-section-icon svg {
-        width: 24px;
-        height: 24px;
+        gap: 10px;
     }
 
     .data-pajak-section-title h3 {
-        font-size: 17px;
+        font-size: 15px;
+        letter-spacing: -0.2px;
     }
 
     .data-pajak-section-title p {
+        margin-top: 3px;
         font-size: 11px;
     }
+
+    .data-pajak-section-icon {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 12px;
+    }
+
+    .data-pajak-section-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* ======================================================
+   MOBILE <= 768px - TOMBOL PRIMARY
+====================================================== */
+@media (max-width: 768px) {
+
+    .data-pajak-primary-button {
+        min-height: 38px;
+        padding: 0 13px;
+        gap: 6px;
+        border-radius: 9px;
+        font-size: 11px;
+    }
+
+    .data-pajak-primary-button span {
+        font-size: 17px;
+    }
+}
+
+/* ======================================================
+   MOBILE <= 768px - STATISTIK
+====================================================== */
+@media (max-width: 768px) {
 
     .data-pajak-provider-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -628,109 +511,155 @@
     }
 
     .data-pajak-stat-card {
-        min-height: 91px;
-        padding: 12px;
+        min-height: 82px;
         gap: 10px;
-        border-radius: 13px;
+        padding: 11px;
+        border-radius: 12px;
     }
 
     .data-pajak-stat-icon {
-        width: 48px;
-        height: 48px;
-        flex-basis: 48px;
-        border-radius: 13px;
+        width: 43px;
+        height: 43px;
+        flex: 0 0 43px;
+        border-radius: 12px;
     }
 
     .data-pajak-stat-icon svg {
-        width: 26px;
-        height: 26px;
+        width: 23px;
+        height: 23px;
+    }
+
+    .data-pajak-stat-info {
+        gap: 5px;
     }
 
     .data-pajak-stat-info span {
         font-size: 10px;
+        line-height: 1.3;
     }
 
     .data-pajak-stat-info strong {
-        font-size: 24px;
+        font-size: 21px;
     }
 
-    .data-pajak-list-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .data-pajak-total-badge {
-        align-self: flex-start;
-    }
-
-    .data-pajak-toolbar {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .data-pajak-toolbar select {
-        width: 100%;
-    }
-
-    .data-pajak-provider-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .data-pajak-empty-state {
-        min-height: 220px;
-        padding: 20px 12px;
-    }
-
-    .data-pajak-empty-state strong {
-        font-size: 14px;
-    }
-
-    .data-pajak-empty-state > span {
-        max-width: 260px;
-        line-height: 1.6;
-    }
-
-    .data-pajak-provider-card {
-        gap: 11px;
-        padding: 12px;
-    }
-
-    .data-pajak-provider-avatar {
-        width: 53px;
-        height: 53px;
-        flex-basis: 53px;
-        border-radius: 14px;
-    }
-
-    .data-pajak-provider-avatar svg {
-        width: 29px;
-        height: 29px;
-    }
-
-    .data-pajak-provider-name {
-        font-size: 13px;
-    }
-
-    .data-pajak-provider-detail {
-        font-size: 11px;
-    }
-
-    .data-pajak-provider-actions {
-        flex-direction: column;
-    }
-
-    .data-pajak-provider-actions button {
-        width: 34px;
-        height: 34px;
+    .data-pajak-stat-card::after {
+        right: -20px;
+        bottom: -32px;
+        width: 90px;
+        height: 45px;
     }
 }
 
+/* ======================================================
+   MOBILE <= 768px - DAFTAR PENYEDIA
+====================================================== */
+@media (max-width: 768px) {
+
+    .data-pajak-list-header {
+        margin-bottom: 13px;
+    }
+
+    .data-pajak-total-badge {
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 10px;
+    }
+
+    .data-pajak-total-badge svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* ======================================================
+   MOBILE <= 768px - SEARCH DAN FILTER
+====================================================== */
+@media (max-width: 768px) {
+
+    .data-pajak-toolbar {
+        gap: 8px;
+        margin-bottom: 13px;
+    }
+
+    .data-pajak-search {
+        gap: 8px;
+        height: 40px;
+        padding: 0 11px;
+        border-radius: 10px;
+    }
+
+    .data-pajak-search svg {
+        width: 16px;
+        height: 16px;
+        flex-basis: 16px;
+    }
+
+    .data-pajak-search input {
+        font-size: 11px;
+    }
+
+    .data-pajak-toolbar select {
+        width: 135px;
+        height: 40px;
+        padding: 0 9px;
+        border-radius: 10px;
+        font-size: 11px;
+    }
+}
+
+/* ======================================================
+   MOBILE <= 768px - GRID CARD PENYEDIA
+====================================================== */
+@media (max-width: 768px) {
+
+    .data-pajak-provider-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+/* ======================================================
+   MOBILE <= 768px - EMPTY STATE
+====================================================== */
+@media (max-width: 768px) {
+
+    .data-pajak-empty-state {
+        min-height: 190px;
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    .data-pajak-empty-icon {
+        width: 58px;
+        height: 58px;
+        margin-bottom: 11px;
+        border-radius: 17px;
+    }
+
+    .data-pajak-empty-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .data-pajak-empty-state strong {
+        font-size: 13px;
+    }
+
+    .data-pajak-empty-state > span {
+        margin-top: 5px;
+        font-size: 11px;
+    }
+
+    .data-pajak-empty-state .data-pajak-primary-button {
+        margin-top: 13px;
+    }
+}
 
 
 /* ======================================================
    MODAL TAMBAH PENYEDIA
 ====================================================== */
-
 .data-pajak-modal[hidden] {
     display: none !important;
 }
@@ -1046,8 +975,71 @@
 }
 
 /* ======================================================
-   TOMBOL SIMPAN FLEKSIBEL
-   Lebar mengikuti teks dan spinner.
+   LOADING DATA PENYEDIA
+   Spinner SVG khusus saat mengambil data dari GAS.
+====================================================== */
+.data-pajak-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 245px;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.data-pajak-loading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    margin-bottom: 15px;
+    border: 1px solid #e5edf8;
+    border-radius: 20px;
+    background: #f5f9ff;
+}
+
+.data-pajak-loading-icon svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: dataPajakLoadingRotate .9s linear infinite;
+}
+
+.data-pajak-loading-track {
+    stroke: #dce8f8;
+}
+
+.data-pajak-loading-arc {
+    stroke: #3478df;
+}
+
+.data-pajak-loading-state strong {
+    color: #26364f;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.data-pajak-loading-state > span {
+    margin-top: 6px;
+    color: #8794a8;
+    font-size: 11px;
+}
+
+@keyframes dataPajakLoadingRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ======================================================
+   TOMBOL SIMPAN PENYEDIA
+   Lebar tetap agar tidak berubah saat loading.
 ====================================================== */
 #dataPajakSimpanPenyedia {
     display: inline-flex;
@@ -1055,15 +1047,15 @@
     justify-content: center;
     gap: 8px;
 
-    width: auto;
-    min-width: 160px;
-    max-width: 100%;
+    flex: 0 0 190px;
+    width: 190px;
+    min-width: 190px;
+    max-width: 190px;
 
-    padding: 0 20px;
+    min-height: 43px;
+    padding: 0 12px;
     white-space: nowrap;
-    flex-shrink: 0;
-
-    transition: width .2s ease;
+    overflow: hidden;
 }
 
 /* Spinner tidak boleh mengecil */
@@ -1073,56 +1065,1901 @@
 
 
 
-/* MOBILE */
-@media (max-width: 600px) {
-    .data-pajak-modal {
-        align-items: flex-end;
-        padding: 0;
-    }
 
-    .data-pajak-modal-dialog {
-        width: 100%;
-        max-height: 94vh;
-        border-radius: 20px 20px 0 0;
-    }
 
-    .data-pajak-modal-header {
-        padding: 17px;
-    }
+/* ======================================================
+   PREMIUM PROVIDER CARD - SMART OFFICE V3
+   Mengikuti mockup desain Master Penyedia.
+====================================================== */
 
-    .data-pajak-modal-body {
-        padding: 15px;
-    }
+/* CARD UTAMA */
+.data-pajak-provider-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px 18px 15px;
+    overflow: hidden;
+    box-sizing: border-box;
 
-    .data-pajak-form-section {
-        padding: 15px;
-        margin-bottom: 13px;
-    }
+    border: 1px solid #e6edf6;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #ffffff, #fcfdff);
 
-    .data-pajak-form-grid {
+    box-shadow:
+        0 2px 5px rgba(15, 35, 70, .025),
+        0 7px 20px rgba(15, 35, 70, .045);
+
+    transition: all .22s ease;
+}
+
+.data-pajak-provider-card:hover {
+    transform: translateY(-3px);
+    border-color: #cbdcf5;
+    box-shadow: 0 12px 28px rgba(30, 64, 120, .09);
+}
+
+/* AKSEN SISI CARD */
+.data-pajak-provider-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(180deg, #2585f7, #16b981);
+}
+
+/* HEADER */
+.data-pajak-provider-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    margin-bottom: 14px;
+}
+
+/* AVATAR */
+.data-pajak-provider-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 55px;
+    height: 55px;
+    flex: 0 0 55px;
+
+    border: 1px solid #dcecff;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #e8f3ff, #dcecff);
+    color: #1671dc;
+
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* IDENTITAS */
+.data-pajak-provider-identity {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.data-pajak-provider-name {
+    display: block;
+    width: 100%;
+    margin: 0;
+
+    overflow: hidden;
+    color: #172b4d;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.35;
+    letter-spacing: -.2px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* JENIS PENYEDIA */
+.data-pajak-provider-type {
+    display: inline-flex;
+    align-items: center;
+
+    max-width: 100%;
+    padding: 4px 10px;
+    overflow: hidden;
+
+    border-radius: 20px;
+    background: #e6f2ff;
+    color: #1769c2;
+
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .3px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* NAMA PEMILIK BADAN USAHA */
+.data-pajak-provider-owner {
+    display: block;
+    max-width: 100%;
+    margin-top: -2px;
+
+    overflow: hidden;
+    color: #718096;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* TOMBOL AKSI */
+.data-pajak-provider-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.data-pajak-provider-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+
+    border: 1px solid #e7edf5;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #526783;
+
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.data-pajak-provider-actions button:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.data-pajak-provider-actions button:last-child {
+    border-color: #ffe0e3;
+    background: #fff1f2;
+    color: #e04455;
+}
+
+.data-pajak-provider-actions button:last-child:hover {
+    border-color: #fda4af;
+    background: #ffe4e6;
+}
+
+.data-pajak-provider-actions button svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* PEMBATAS INFORMASI */
+.data-pajak-provider-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 13px 0;
+
+    border-top: 1px solid #edf1f6;
+    border-bottom: 1px solid #edf1f6;
+}
+
+/* ITEM INFORMASI */
+.data-pajak-provider-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.data-pajak-provider-info-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #718096;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.data-pajak-provider-info-label svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+
+    fill: none;
+    stroke: #526783;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.data-pajak-provider-info-item strong {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+
+    color: #243650;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* BAGIAN BAWAH CARD */
+.data-pajak-provider-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 13px;
+}
+
+/* INFORMASI BANK */
+.data-pajak-provider-bank {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.data-pajak-provider-bank-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.data-pajak-provider-bank-item > svg {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+
+    fill: none;
+    stroke: #526783;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.data-pajak-provider-bank-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.data-pajak-provider-bank-item span {
+    color: #718096;
+    font-size: 10px;
+}
+
+.data-pajak-provider-bank-item strong {
+    max-width: 100%;
+    overflow: visible;
+
+    color: #263b58;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    text-overflow: unset;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* BADGE */
+.data-pajak-provider-badges {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.data-pajak-provider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.data-pajak-provider-badge-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.data-pajak-provider-badge.active {
+    border-color: #c9f0d9;
+    background: #e6f9ee;
+    color: #078348;
+}
+
+.data-pajak-provider-badge.inactive {
+    border-color: #ffd9de;
+    background: #fff0f1;
+    color: #d52e43;
+}
+
+.data-pajak-provider-badge.inaproc {
+    border-color: #e5d9ff;
+    background: #f2ebff;
+    color: #7138c8;
+}
+
+.data-pajak-provider-badge.not-inaproc {
+    border-color: #e2e8f0;
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* ======================================================
+   RESPONSIVE TABLET & MOBILE
+   Breakpoint tunggal: 768px
+====================================================== */
+
+@media (max-width: 768px) {
+
+    .data-pajak-provider-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 13px;
+        gap: 12px;
     }
 
-    .data-pajak-form-group.full-width {
-        grid-column: auto;
+    .data-pajak-provider-card {
+        padding: 14px;
+        border-radius: 15px;
     }
 
-    .data-pajak-document-grid {
+    .data-pajak-provider-top {
+        gap: 10px;
+    }
+
+    .data-pajak-provider-avatar {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        border-radius: 13px;
+        font-size: 18px;
+    }
+
+    .data-pajak-provider-name {
+        font-size: 13px;
+    }
+
+    .data-pajak-provider-actions {
+        gap: 4px;
+    }
+
+    .data-pajak-provider-actions button {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+    }
+
+    .data-pajak-provider-actions button svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .data-pajak-provider-info {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
+        gap: 12px 10px;
     }
 
-    .data-pajak-upload-box {
-        padding: 12px;
+    .data-pajak-provider-info-item strong {
+        font-size: 10px;
     }
 
-    .data-pajak-modal-footer {
-        padding: 13px 15px;
+    .data-pajak-provider-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
     }
 
-    .data-pajak-modal-footer button {
-        flex: 1;
+    .data-pajak-provider-bank {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .data-pajak-provider-bank-item {
+        flex: 1 1 120px;
+    }
+
+    .data-pajak-provider-bank-item strong {
+        max-width: 100%;
+    }
+
+    .data-pajak-provider-badges {
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    .data-pajak-provider-badge {
+        padding: 6px 9px;
+        font-size: 9px;
     }
 }
 
+
+
+
+/* ======================================================
+   MODAL KONFIRMASI NONAKTIFKAN PENYEDIA
+====================================================== */
+
+.data-pajak-delete-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.data-pajak-delete-modal[hidden] {
+    display: none;
+}
+
+.data-pajak-delete-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.data-pajak-delete-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 26px 24px;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+    text-align: center;
+    animation: dataPajakDeleteEnter 0.22s ease;
+}
+
+@keyframes dataPajakDeleteEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.data-pajak-delete-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    border-radius: 18px;
+}
+
+.data-pajak-delete-icon svg {
+    width: 27px;
+    height: 27px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.data-pajak-delete-dialog h3 {
+    margin: 0 0 9px;
+    color: #172033;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.data-pajak-delete-description {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.data-pajak-delete-provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 16px;
+    padding: 14px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 13px;
+}
+
+.data-pajak-delete-avatar {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #047857;
+    background: #d1fae5;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.data-pajak-delete-provider strong,
+.data-pajak-delete-provider span {
+    display: block;
+}
+
+.data-pajak-delete-provider strong {
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.data-pajak-delete-provider span {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.data-pajak-delete-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px;
+    color: #475569;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.data-pajak-delete-notice svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    stroke: #2563eb;
+    stroke-width: 1.8;
+}
+
+.data-pajak-delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.data-pajak-delete-actions button {
+    min-height: 40px;
+    padding: 0 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.data-pajak-delete-confirm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #ffffff;
+    background: #dc2626;
+    border: 1px solid #dc2626;
+}
+
+.data-pajak-delete-confirm:hover {
+    background: #b91c1c;
+}
+
+.data-pajak-delete-confirm svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.data-pajak-delete-confirm:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+
+/* ======================================================
+   PANEL PENCATATAN PAJAK
+====================================================== */
+
+
+/* ======================================================
+   CARD UTAMA DAN CARD DAFTAR
+====================================================== */
+
+/* Card pembungkus ringkasan */
+.catat-pajak-main-card {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* Card pembungkus daftar pencatatan */
+.catat-pajak-list-card {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+
+/* ======================================================
+   RINGKASAN 4 KARTU
+====================================================== */
+
+/* Grid ringkasan */
+.catat-pajak-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Kartu statistik */
+.catat-pajak-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #edf0f4;
+  border-radius: 13px;
+  background: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catat-pajak-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.06);
+}
+
+/* Ikon statistik */
+.catat-pajak-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+}
+
+.catat-pajak-stat-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Warna ikon statistik */
+.catat-pajak-stat-card.stat-blue .catat-pajak-stat-icon {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.catat-pajak-stat-card.stat-green .catat-pajak-stat-icon {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.catat-pajak-stat-card.stat-yellow .catat-pajak-stat-icon {
+  color: #d97706;
+  background: #fffbeb;
+}
+
+.catat-pajak-stat-card.stat-purple .catat-pajak-stat-icon {
+  color: #9333ea;
+  background: #faf5ff;
+}
+
+/* Informasi statistik */
+.catat-pajak-stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.catat-pajak-stat-info span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.catat-pajak-stat-info strong {
+  color: #172033;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+
+/* ======================================================
+   HEADER DAFTAR PENCATATAN
+====================================================== */
+
+/* Baris judul dan tombol tambah */
+.catat-pajak-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+/* Bagian ikon dan judul */
+.catat-pajak-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Ikon judul daftar */
+.catat-pajak-section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 12px;
+}
+
+.catat-pajak-section-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Judul dan deskripsi */
+.catat-pajak-section-title h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.catat-pajak-section-title p {
+  margin: 4px 0 0;
+  color: #8792a2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Tombol tambah pencatatan */
+.catat-pajak-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.catat-pajak-primary-button:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.catat-pajak-primary-button span {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+
+/* ======================================================
+   SEARCH DAN FILTER
+====================================================== */
+
+/* Toolbar pencarian dan filter */
+.catat-pajak-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.7fr) repeat(3, minmax(130px, 0.8fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+/* Kotak pencarian */
+.catat-pajak-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.catat-pajak-search svg {
+  position: absolute;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.catat-pajak-search input {
+  width: 100%;
+  height: 39px;
+  padding: 0 12px 0 39px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catat-pajak-search input::placeholder {
+  color: #a0aaba;
+}
+
+.catat-pajak-search input:focus {
+  border-color: #93b4f8;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+/* Filter bulan, tahun, dan jenis pajak */
+.catat-pajak-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.catat-pajak-filter label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.catat-pajak-filter select {
+  width: 100%;
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.catat-pajak-filter select:focus {
+  border-color: #93b4f8;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+/* Tombol cetak */
+.catat-pajak-print-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 39px;
+  padding: 0 14px;
+  border: 1px solid #dbe3ed;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.catat-pajak-print-button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.catat-pajak-print-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ======================================================
+   INFORMASI JUMLAH DATA DAN URUTAN
+====================================================== */
+.catat-pajak-result-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 1px 12px;
+  border-bottom: 1px solid #edf0f4;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.catat-pajak-result-info > span:first-child {
+  font-weight: 600;
+}
+
+.catat-pajak-sort {
+  color: #94a3b8;
+  text-align: right;
+}
+
+.catat-pajak-sort strong {
+  color: #475569;
+  font-weight: 600;
+}
+
+
+/* ======================================================
+   DAFTAR CARD PENCATATAN PAJAK
+====================================================== */
+
+/* Container daftar satu kolom */
+.catat-pajak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  min-width: 0;
+}
+
+
+/* ======================================================
+   LOADING DATA PENCATATAN
+====================================================== */
+
+/* Tampilan loading */
+.catat-pajak-loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 120px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Spinner khusus Pencatatan Pajak */
+.catat-pajak-loading-spinner {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  border: 2px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: catatPajakSpin 0.75s linear infinite;
+}
+
+@keyframes catatPajakSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ======================================================
+   RESPONSIVE TABLET
+====================================================== */
+
+@media (max-width: 1100px) {
+
+  /* Ringkasan menjadi dua kolom */
+  .catat-pajak-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Toolbar filter menyesuaikan lebar layar */
+  .catat-pajak-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Search mengambil seluruh lebar */
+  .catat-pajak-search {
+    grid-column: 1 / -1;
+  }
+
+  /* Tombol cetak mengikuti tinggi filter */
+  .catat-pajak-print-button {
+    align-self: end;
+  }
+}
+
+
+/* ======================================================
+   RESPONSIVE MOBILE
+====================================================== */
+
+@media (max-width: 600px) {
+
+  /* Jarak dan padding card pada HP */
+  .catat-pajak-main-card {
+    padding: 13px;
+    margin-bottom: 13px;
+    border-radius: 13px;
+  }
+
+  .catat-pajak-list-card {
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  /* Ringkasan tetap dua kolom pada HP */
+  .catat-pajak-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  /* Ukuran kartu statistik */
+  .catat-pajak-stat-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 11px;
+  }
+
+  .catat-pajak-stat-icon {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+    border-radius: 10px;
+  }
+
+  .catat-pajak-stat-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .catat-pajak-stat-info {
+    gap: 4px;
+  }
+
+  .catat-pajak-stat-info span {
+    font-size: 10px;
+  }
+
+  .catat-pajak-stat-info strong {
+    font-size: 15px;
+  }
+
+  /* Header daftar disusun vertikal */
+  .catat-pajak-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+    margin-bottom: 17px;
+  }
+
+  .catat-pajak-section-title {
+    gap: 10px;
+  }
+
+  .catat-pajak-section-icon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+  }
+
+  .catat-pajak-section-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .catat-pajak-section-title h3 {
+    font-size: 14px;
+  }
+
+  .catat-pajak-section-title p {
+    font-size: 10px;
+  }
+
+  /* Tombol tambah memenuhi lebar */
+  .catat-pajak-primary-button {
+    width: 100%;
+    min-height: 38px;
+  }
+
+  /* Search dan filter satu kolom */
+  .catat-pajak-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .catat-pajak-search {
+    grid-column: auto;
+  }
+
+  .catat-pajak-search input {
+    height: 40px;
+    font-size: 11px;
+  }
+
+  .catat-pajak-filter {
+    gap: 5px;
+  }
+
+  .catat-pajak-filter label {
+    font-size: 10px;
+  }
+
+  .catat-pajak-filter select {
+    height: 39px;
+    font-size: 11px;
+  }
+
+  .catat-pajak-print-button {
+    width: 100%;
+    height: 39px;
+  }
+ 
+  /* Informasi jumlah data */
+  .catat-pajak-result-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .catat-pajak-sort {
+    text-align: left;
+  }
+
+  /* Jarak daftar card */
+  .catat-pajak-list {
+    gap: 10px;
+    padding-top: 11px;
+  }
+}
+
+
+
+/* ======================================================
+   EMPTY STATE PENCATATAN PAJAK
+====================================================== */
+
+.catat-pajak-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.catat-pajak-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.catat-pajak-empty-icon svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.catat-pajak-empty-state strong {
+  color: #334155;
+  font-size: 13px;
+}
+
+.catat-pajak-empty-state span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   MODAL PENCATATAN PAJAK
+========================================================= */
+
+/* WRAPPER MODAL */
+.catat-pajak-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.catat-pajak-modal[hidden] {
+  display: none !important;
+}
+
+/* BACKDROP */
+.catat-pajak-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+/* DIALOG */
+.catat-pajak-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 920px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* SCROLLBAR MODAL */
+.catat-pajak-modal-dialog::-webkit-scrollbar {
+  width: 6px;
+}
+
+.catat-pajak-modal-dialog::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* =========================================================
+   HEADER MODAL
+========================================================= */
+
+.catat-pajak-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 21px 25px;
+  background: #ffffff;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.catat-pajak-modal-header h3 {
+  margin: 0;
+  color: #172554;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.35px;
+}
+
+.catat-pajak-modal-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.catat-pajak-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: #64748b;
+  background: #f1f5f9;
+  border: 0;
+  border-radius: 9px;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.catat-pajak-modal-close:hover {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+/* =========================================================
+   FORM SECTION
+========================================================= */
+
+.catat-pajak-form-section {
+  margin: 20px 24px;
+  padding: 19px;
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 13px;
+}
+
+.catat-pajak-form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.catat-pajak-form-section-title > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.catat-pajak-form-section-title h4 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.catat-pajak-form-section-title p {
+  margin: 4px 0 0;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+.catat-pajak-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Informasi umum: tiga kolom pada baris pertama */
+.catat-pajak-info-umum-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catat-pajak-form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+}
+
+.catat-pajak-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.catat-pajak-form-group label {
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.catat-pajak-form-group input,
+.catat-pajak-form-group select,
+.catat-pajak-form-group textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 9px 11px;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.catat-pajak-form-group textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.catat-pajak-form-group input::placeholder,
+.catat-pajak-form-group textarea::placeholder {
+  color: #a0aaba;
+}
+
+.catat-pajak-form-group input:focus,
+.catat-pajak-form-group select:focus,
+.catat-pajak-form-group textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.11);
+}
+
+.catat-pajak-form-group input[readonly] {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  font-weight: 650;
+  cursor: default;
+}
+
+.catat-pajak-form-group input[type="file"] {
+  min-height: 43px;
+  padding: 8px;
+  background: #f8fafc;
+  font-size: 11px;
+}
+
+.catat-pajak-form-group small {
+  color: #94a3b8;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* ======================================================
+   SEARCHABLE DROPDOWN PENYEDIA
+====================================================== */
+
+.catat-pajak-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.catat-pajak-select-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid #d9e0e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #263445;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catat-pajak-select-trigger:hover {
+  border-color: #94a3b8;
+}
+
+.catat-pajak-select-arrow {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #64748b;
+}
+
+.catat-pajak-select-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.13);
+}
+
+.catat-pajak-select-search {
+  padding-bottom: 8px;
+}
+
+.catat-pajak-select-search input {
+  width: 100%;
+  min-height: 39px;
+  padding: 0 11px;
+  border: 1px solid #dce3eb;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.catat-pajak-select-search input:focus {
+  border-color: #3b82f6;
+}
+
+.catat-pajak-select-options {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.catat-pajak-select-option {
+  width: 100%;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  border: 0;
+  border-radius: 7px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catat-pajak-select-option:hover {
+  background: #f1f5f9;
+}
+
+.catat-pajak-option-name {
+  color: #243244;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.catat-pajak-select-option small {
+  color: #8491a2;
+  font-size: 11px;
+}
+
+.catat-pajak-select-empty {
+  padding: 15px 10px;
+  color: #8491a2;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =========================================================
+   PREVIEW IDENTITAS PENYEDIA
+========================================================= */
+.catat-pajak-provider-preview {
+  display: grid;
+
+  /* Isi preview tetap 3 kolom */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  /* Bentangkan kotak sepanjang grid induk */
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+
+  gap: 12px;
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.catat-pajak-provider-preview[hidden] {
+  display: none !important;
+}
+
+.catat-pajak-provider-preview > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.catat-pajak-provider-preview span {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.catat-pajak-provider-preview strong {
+  overflow-wrap: anywhere;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Alamat penyedia dapat membungkus teks panjang */
+.catat-pajak-preview-alamat {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.catat-pajak-preview-alamat strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   FOOTER MODAL
+========================================================= */
+
+.catat-pajak-modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  background: #ffffff;
+  border-top: 1px solid #edf0f4;
+}
+
+.catat-pajak-primary-button,
+.catat-pajak-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.catat-pajak-primary-button {
+  color: #ffffff;
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.16);
+}
+
+.catat-pajak-primary-button:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.catat-pajak-secondary-button {
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+}
+
+.catat-pajak-secondary-button:hover {
+  color: #1e293b;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.catat-pajak-primary-button:disabled,
+.catat-pajak-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   RESPONSIVE TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+  .catat-pajak-modal {
+    padding: 14px;
+  }
+
+  .catat-pajak-modal-dialog {
+    max-height: calc(100vh - 28px);
+    border-radius: 14px;
+  }
+
+  .catat-pajak-modal-header {
+    padding: 17px 18px;
+  }
+
+  .catat-pajak-form-section {
+    margin: 15px;
+    padding: 15px;
+  }
+
+  .catat-pajak-modal-footer {
+    padding: 13px 18px;
+  }
+
+  .catat-pajak-provider-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   RESPONSIVE MOBILE
+========================================================= */
+
+@media (max-width: 520px) {
+  .catat-pajak-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .catat-pajak-modal-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 94dvh;
+    border-radius: 17px 17px 0 0;
+  }
+
+  .catat-pajak-modal-header {
+    padding: 16px;
+  }
+
+  .catat-pajak-modal-header h3 {
+    font-size: 16px;
+  }
+
+  .catat-pajak-modal-header p {
+    font-size: 11px;
+  }
+
+  .catat-pajak-form-section {
+    margin: 12px;
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .catat-pajak-form-section-title {
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .catat-pajak-form-section-title > span {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+
+  .catat-pajak-form-section-title h4 {
+    font-size: 12px;
+  }
+
+  .catat-pajak-form-section-title p {
+    font-size: 10px;
+  }
+
+  .catat-pajak-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .catat-pajak-form-group.full-width {
+    grid-column: auto;
+  }
+
+  .catat-pajak-form-group label {
+    font-size: 11px;
+  }
+
+  .catat-pajak-form-group input,
+  .catat-pajak-form-group select,
+  .catat-pajak-form-group textarea {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .catat-pajak-provider-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px 10px;
+    padding: 12px;
+  }
+
+  .catat-pajak-modal-footer {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .catat-pajak-primary-button,
+  .catat-pajak-secondary-button {
+    flex: 1;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}

@@ -1382,7 +1382,7 @@ function smartofficeInitAksesSuratMasuk(){
 
     const role =
         String(
-            sessionData?.role || "USER"
+            sessionData?.role || ""
         )
         .trim()
         .toUpperCase();
@@ -1392,7 +1392,8 @@ function smartofficeInitAksesSuratMasuk(){
             "ADMIN",
             "PJ",
             "KAPUS",
-            "SUPERADMIN"
+            "SUPERADMIN",
+            "ADUM"
         ].includes(
             role
         );
@@ -2312,26 +2313,21 @@ function smartofficeRenderSuratMasuk(
         smartofficeGetSession();
 
     const role =
-        sessionData?.role || "USER";
+        String(sessionData?.role || "")
+            .trim()
+            .toUpperCase();
 
-    const canView =
-        [
-            "USER",
-            "PJ",
-            "ADMIN",
-            "KAPUS",
-            "SUPERADMIN"
-        ].includes(role);
+    // Semua role dapat melihat Surat Masuk.
+    const canView = true;
 
     const canManage =
         [
             "ADMIN",
             "PJ",
             "KAPUS",
-            "SUPERADMIN"
-        ].includes(role);
-
-        
+            "SUPERADMIN",
+            "ADUM"
+        ].includes(role);       
 
     /* ==================================================
        EMPTY STATE
@@ -2547,7 +2543,7 @@ function smartofficeRenderSuratMasuk(
 
             /* BUKA LOCK */
             if(
-                role === "SUPERADMIN" &&
+                ["ADMIN", "SUPERADMIN"].includes(role) &&
                 status === "LOCK"
             ){
                 actionHtml += `
@@ -2597,7 +2593,7 @@ function smartofficeRenderSuratMasuk(
 
             /* DELETE SURAT MASUK */
             if(
-                role === "SUPERADMIN"
+                ["ADMIN", "SUPERADMIN"].includes(role)
             ){
                 actionHtml += `
                     <button
@@ -5335,6 +5331,10 @@ export async function smartofficeSubmitSuratMasuk(){
         ================================================== */
         const payload = {
 
+            role: String(
+                smartofficeGetSession()?.role || ""
+            ).trim().toUpperCase(),
+
             /* TAMBAH = null
                EDIT = data.rowIndex */
             rowIndex:
@@ -5626,9 +5626,9 @@ async function smartofficeDeleteSuratMasukUI(rowIndex){
     /* =========================
        VALIDASI ROLE
     ========================= */
-    if(role !== "SUPERADMIN"){
+    if(!["ADMIN", "SUPERADMIN"].includes(role)){
         smartofficeShowToast(
-            "Hanya SUPERADMIN yang dapat menghapus Surat Masuk.",
+            "Hanya ADMIN dan SUPERADMIN yang dapat menghapus Surat Masuk.",
             "error"
         );
 
@@ -5723,7 +5723,7 @@ async function smartofficeConfirmDeleteSuratMasuk(){
     ========================= */
     if(
         !rowIndex ||
-        role !== "SUPERADMIN"
+        !["ADMIN", "SUPERADMIN"].includes(role)
     ){
         smartofficeCloseDeleteSuratMasukModal();
         return;
@@ -7045,26 +7045,24 @@ function renderSuratKeluar(){
             "ADMIN",
             "PJ",
             "KAPUS",
-            "SUPERADMIN"
+            "SUPERADMIN",
+            "ADUM"
         ].includes(currentRole);
 
-    const canUnlock =
-        currentRole === "SUPERADMIN";
+    const canUnlock = [
+        "ADMIN",
+        "SUPERADMIN"
+    ].includes(currentRole);
 
-    const canView =
-        [
-            "USER",
-            "PJ",
-            "ADMIN",
-            "KAPUS",
-            "SUPERADMIN"
-        ].includes(currentRole);
+    // Semua role dapat melihat Surat Keluar.
+    const canView = true;
 
-    // Role yang diizinkan membuat dan mengelola Surat Tugas.
+    // Role yang boleh membuat dan mengubah Surat Tugas.
     const canCreateSuratTugas = [
         "PJ",
         "ADMIN",
-        "SUPERADMIN"
+        "SUPERADMIN",
+        "ADUM"
     ].includes(currentRole);
 
     /* ==================================================
@@ -7195,7 +7193,7 @@ function renderSuratKeluar(){
             /*
              * LOCK
              * ------------------------------------------
-             * HANYA SUPERADMIN
+             * ADMIN dan SUPERADMIN
              * = Buka Lock
              */
             if(isLock && canUnlock){
@@ -10279,6 +10277,9 @@ async function smartofficeSubmitSuratKeluar(event){
     }
 
     const payload = {
+        role: String(
+            smartofficeGetSession()?.role || ""
+        ).trim().toUpperCase(),
         rowIndex,
         kode,
         klasifikasi,
@@ -10650,7 +10651,8 @@ async function smartofficeOpenFormSuratTugasInternal(item, pageInstance){
     const canManageSuratTugas = [
         "PJ",
         "ADMIN",
-        "SUPERADMIN"
+        "SUPERADMIN",
+        "ADUM"
     ].includes(role);
 
     // USER hanya boleh membuka Surat Tugas yang sudah tersimpan.
@@ -11548,7 +11550,7 @@ async function smartofficeSubmitSuratTugas(){
         .trim()
         .toUpperCase();
 
-    if(!["PJ", "ADMIN", "SUPERADMIN"].includes(role)){
+    if(!["PJ", "ADMIN", "SUPERADMIN", "ADUM"].includes(role)){
         smartofficeShowToast(
             "Anda tidak memiliki izin membuat atau mengubah Surat Tugas.",
             "error"

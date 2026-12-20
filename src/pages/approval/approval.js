@@ -96,6 +96,40 @@ const smartofficeApprovalHandlers = new Map();
 let smartofficeApprovalModalTimer = null;
 
 
+/* ======================================================
+   HAK AKSES TAB APPROVAL BERDASARKAN ROLE
+====================================================== */
+function smartofficeGetAllowedApprovalTabs(role){
+
+    const access = {
+        PJ: [
+            "cuti",
+            "spd",
+            "dokumen"
+        ],
+
+        ADMIN: [
+            "spd",
+            "dokumen"
+        ],
+
+        SUPERADMIN: [
+            "spd",
+            "dokumen"
+        ],
+
+        KAPUS: [
+            "cuti",
+            "spd"
+        ]
+    };
+
+    return access[
+        String(role || "").trim().toUpperCase()
+    ] || [];
+}
+
+
 /* ================================================================================
    LOAD PAGE
 ================================================================================ */
@@ -129,6 +163,77 @@ export async function smartofficeLoadPage(){
         );
         return;
     }
+
+    /* =========================
+       HAK AKSES APPROVAL
+    ========================= */
+    const allowedTabs =
+        smartofficeGetAllowedApprovalTabs(
+            sessionData.role
+        );
+
+    /* TIDAK MEMILIKI AKSES APPROVAL */
+    if(!allowedTabs.length){
+
+        await smartofficeNavigate("dashboard");
+
+        return;
+    }
+
+    /* =========================
+       TAMPILKAN TAB SESUAI ROLE
+    ========================= */
+    const approvalTabElements = {
+        cuti: {
+            button: document.getElementById(
+                "smartofficeTabApprovalCuti"
+            ),
+            content: document.getElementById(
+                "smartofficeApprovalCutiContent"
+            )
+        },
+
+        spd: {
+            button: document.getElementById(
+                "smartofficeTabApprovalSpd"
+            ),
+            content: document.getElementById(
+                "smartofficeApprovalSpdContent"
+            )
+        },
+
+        dokumen: {
+            button: document.getElementById(
+                "smartofficeTabApprovalDokumen"
+            ),
+            content: document.getElementById(
+                "smartofficeApprovalDokumenContent"
+            )
+        }
+    };
+
+    Object.entries(approvalTabElements).forEach(
+        ([tab, elements]) => {
+
+            const hasAccess =
+                allowedTabs.includes(tab);
+
+            if(elements.button){
+                elements.button.style.display =
+                    hasAccess ? "" : "none";
+            }
+
+            if(elements.content){
+                elements.content.style.display =
+                    "none";
+            }
+        }
+    );
+
+    /* BUKA TAB PERTAMA YANG DIIZINKAN */
+    smartofficeSwitchApprovalTab(
+        allowedTabs[0]
+    );
 
     /* =========================
        MOBILE NAVBAR
@@ -349,14 +454,30 @@ export async function smartofficeLoadPage(){
     }
 
     /* =========================
-      LOAD DATA
-      BERJALAN PARALEL
+       LOAD DATA SESUAI HAK AKSES
+       BERJALAN PARALEL
     ========================= */
-    await Promise.all([
-        smartofficeLoadApprovalCuti(),
-        smartofficeLoadApprovalDokumen(),
-        smartofficeLoadApprovalSPD()
-    ]);
+    const approvalLoadTasks = [];
+
+    if(allowedTabs.includes("cuti")){
+        approvalLoadTasks.push(
+            smartofficeLoadApprovalCuti()
+        );
+    }
+
+    if(allowedTabs.includes("spd")){
+        approvalLoadTasks.push(
+            smartofficeLoadApprovalSPD()
+        );
+    }
+
+    if(allowedTabs.includes("dokumen")){
+        approvalLoadTasks.push(
+            smartofficeLoadApprovalDokumen()
+        );
+    }
+
+    await Promise.all(approvalLoadTasks);
 }
 
 
@@ -3600,13 +3721,43 @@ async function smartofficeRefreshApproval(){
 
 /* ======================================================
    REFRESH SEMUA DATA APPROVAL
+   HANYA TAB YANG MEMILIKI AKSES
 ====================================================== */
 export async function smartofficeRefreshAllApprovalData(){
-    await Promise.all([
-        smartofficeLoadApprovalCuti(),
-        smartofficeLoadApprovalSPD(),
-        smartofficeLoadApprovalDokumen()
-    ]);
+
+    const sessionData =
+        smartofficeGetSession();
+
+    if(!sessionData){
+        return;
+    }
+
+    const allowedTabs =
+        smartofficeGetAllowedApprovalTabs(
+            sessionData.role
+        );
+
+    const tasks = [];
+
+    if(allowedTabs.includes("cuti")){
+        tasks.push(
+            smartofficeLoadApprovalCuti()
+        );
+    }
+
+    if(allowedTabs.includes("spd")){
+        tasks.push(
+            smartofficeLoadApprovalSPD()
+        );
+    }
+
+    if(allowedTabs.includes("dokumen")){
+        tasks.push(
+            smartofficeLoadApprovalDokumen()
+        );
+    }
+
+    await Promise.all(tasks);
 }
 
 
