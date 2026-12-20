@@ -414,8 +414,208 @@
       </div>
     </div>
   </section>
-</div>
 
+  <!-- ======================================================
+      PANEL PENCATATAN PAJAK
+  ====================================================== -->
+  <section
+    id="dataPajakPanelPencatatan"
+    class="data-pajak-panel"
+    data-pajak-panel="pencatatan"
+    hidden
+  >
+
+    <!-- CARD RINGKASAN DAN DAFTAR -->
+    <div class="catat-pajak-main-card">
+
+      <!-- RINGKASAN 4 KARTU -->
+      <div class="catat-pajak-stats">
+
+        <!-- TOTAL PENCATATAN -->
+        <div class="catat-pajak-stat-card stat-blue">
+          <div class="catat-pajak-stat-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 2 9 5-9 5-9-5 9-5Z"/>
+              <path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>
+            </svg>
+          </div>
+          <div class="catat-pajak-stat-info">
+            <span>Total Pencatatan</span>
+            <strong id="dataPajakTotalPencatatan">0</strong>
+          </div>
+        </div>
+
+        <!-- SUDAH DIBAYAR -->
+        <div class="catat-pajak-stat-card stat-green">
+          <div class="catat-pajak-stat-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8 12 3 3 5-6"/>
+            </svg>
+          </div>
+          <div class="catat-pajak-stat-info">
+            <span>Sudah Dibayar</span>
+            <strong id="dataPajakTotalSudahDibayar">0</strong>
+          </div>
+        </div>
+
+        <!-- TOTAL DPP -->
+        <div class="catat-pajak-stat-card stat-yellow">
+          <div class="catat-pajak-stat-icon">
+            <svg viewBox="0 0 24 24">
+              <ellipse cx="12" cy="5" rx="8" ry="3"/>
+              <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>
+              <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+            </svg>
+          </div>
+          <div class="catat-pajak-stat-info">
+            <span>Total DPP</span>
+            <strong id="dataPajakTotalDpp">Rp 0</strong>
+          </div>
+        </div>
+
+        <!-- TOTAL PAJAK DIBAYAR -->
+        <div class="catat-pajak-stat-card stat-purple">
+          <div class="catat-pajak-stat-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              <path d="M8 6h8M8 11h2m4 0h2M8 16h2m4 0h2"/>
+            </svg>
+          </div>
+          <div class="catat-pajak-stat-info">
+            <span>Total Pajak Dibayar</span>
+            <strong id="dataPajakTotalPajakDibayar">Rp 0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD DAFTAR PENCATATAN -->
+    <div class="catat-pajak-list-card">
+
+      <!-- HEADER DAFTAR -->
+      <div class="catat-pajak-section-header">
+        <div class="catat-pajak-section-title">
+          <div class="catat-pajak-section-icon list-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M8 13h8M8 17h5"/>
+            </svg>
+          </div>
+
+          <div>
+            <h3>Daftar Pencatatan Pajak</h3>
+            <p>Riwayat pencatatan transaksi perpajakan BLUD dan BOK.</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="dataPajakTambahPencatatan"
+          class="catat-pajak-primary-button"
+        >
+          <span>+</span>
+          Tambah Pencatatan
+        </button>
+      </div>
+
+      <!-- SEARCH DAN FILTER -->
+      <div class="catat-pajak-toolbar">
+
+        <!-- SEARCH -->
+        <div class="catat-pajak-search">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+
+          <input
+            type="search"
+            id="dataPajakCariPencatatan"
+            placeholder="Cari uraian, nama penyedia, nomor billing, bukti bayar, atau SPTPD..."
+            autocomplete="off"
+          >
+        </div>
+
+        <!-- FILTER BULAN -->
+        <div class="catat-pajak-filter">
+          <label for="dataPajakFilterBulan">Bulan</label>
+          <select id="dataPajakFilterBulan">
+            <option value="">Semua Bulan</option>
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+
+        <!-- FILTER TAHUN -->
+        <div class="catat-pajak-filter">
+          <label for="dataPajakFilterTahun">Tahun</label>
+          <select id="dataPajakFilterTahun">
+            <option value="">Semua Tahun</option>
+          </select>
+        </div>
+
+        <!-- FILTER JENIS PAJAK -->
+        <div class="catat-pajak-filter">
+          <label for="dataPajakFilterJenis">Jenis Pajak</label>
+          <select id="dataPajakFilterJenis">
+            <option value="">Semua Jenis Pajak</option>
+          </select>
+        </div>
+
+        <!-- TOMBOL CETAK -->
+        <button
+          type="button"
+          id="dataPajakCetakPencatatan"
+          class="catat-pajak-print-button"
+          title="Cetak hasil pencatatan sesuai filter"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M6 9V2h12v7"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <path d="M6 14h12v8H6z"/>
+          </svg>
+          Cetak
+        </button>
+      </div>
+
+      <!-- INFORMASI JUMLAH DATA -->
+      <div class="catat-pajak-result-info">
+        <span id="dataPajakJumlahHasil">
+          Memuat data pencatatan...
+        </span>
+
+        <span class="catat-pajak-sort">
+          Urutan: <strong>Tanggal Billing Terbaru</strong>
+        </span>
+      </div>
+
+      <!-- DAFTAR CARD PENCATATAN -->
+      <div
+        id="dataPajakDaftarPencatatan"
+        class="catat-pajak-list"
+      >
+
+        <!-- LOADING AWAL -->
+        <div class="catat-pajak-loading-state">
+          <span class="catat-pajak-loading-spinner"></span>
+          <span>Memuat data pencatatan pajak...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div> <!-- PENUTUP SMARTOFFICE WRAPPER -->
 
 
 <!-- ======================================================
@@ -472,8 +672,10 @@
             <p>Informasi identitas dan kontak penyedia.</p>
           </div>
         </div>
-
+        
         <div class="data-pajak-form-grid">
+
+          <!-- Nama penyedia -->
           <div class="data-pajak-form-group">
             <label for="dataPajakNamaPenyedia">
               Nama Penyedia <span>*</span>
@@ -487,6 +689,7 @@
             >
           </div>
 
+          <!-- Jenis penyedia -->
           <div class="data-pajak-form-group">
             <label for="dataPajakJenisPenyedia">
               Jenis Penyedia <span>*</span>
@@ -502,6 +705,21 @@
             </select>
           </div>
 
+          <!-- Nama pemilik selalu ditampilkan -->
+          <div class="data-pajak-form-group">
+            <label for="dataPajakNamaPemilik">
+              Nama Pemilik <span>*</span>
+            </label>
+            <input
+              type="text"
+              id="dataPajakNamaPemilik"
+              name="NAMA_PEMILIK"
+              placeholder="Masukkan nama pemilik"
+              required
+            >
+          </div>
+
+          <!-- NPWP -->
           <div class="data-pajak-form-group">
             <label for="dataPajakNpwp">
               NPWP <span>*</span>
@@ -513,10 +731,11 @@
               placeholder="Masukkan NPWP"
               inputmode="numeric"
               autocomplete="off"
-               required
+              required
             >
           </div>
 
+          <!-- NIK -->
           <div class="data-pajak-form-group">
             <label for="dataPajakNik">
               NIK <span>*</span>
@@ -531,10 +750,26 @@
               pattern="[0-9]{16}"
               title="NIK harus terdiri dari 16 digit angka"
               autocomplete="off"
-              required              
+              required
             >
           </div>
 
+          <!-- Nomor telepon -->
+          <div class="data-pajak-form-group">
+            <label for="dataPajakTelepon">
+              Nomor Telepon <span>*</span>
+            </label>
+            <input
+              type="tel"
+              id="dataPajakTelepon"
+              name="NOMOR_TELEPON"
+              placeholder="Contoh: 081234567890"
+              autocomplete="tel"
+              required
+            >
+          </div>
+
+          <!-- Alamat diletakkan terakhir -->
           <div class="data-pajak-form-group full-width">
             <label for="dataPajakAlamat">
               Alamat <span>*</span>
@@ -546,19 +781,6 @@
               placeholder="Masukkan alamat lengkap penyedia"
               required
             ></textarea>
-          </div>
-
-          <div class="data-pajak-form-group full-width">
-            <label for="dataPajakTelepon">
-              Nomor Telepon <span>*</span>
-            </label>
-            <input
-              type="tel"
-              id="dataPajakTelepon"
-              name="NOMOR_TELEPON"
-              placeholder="Contoh: 081234567890"
-              required
-            >
           </div>
         </div>
       </section>
@@ -741,5 +963,726 @@
       </button>
     </div>
 
+  </div>
+</div>
+
+
+<!-- ======================================================
+     MODAL KONFIRMASI NONAKTIFKAN PENYEDIA
+====================================================== -->
+<div
+  id="dataPajakModalHapusPenyedia"
+  class="data-pajak-delete-modal"
+  aria-hidden="true"
+  hidden
+>
+  <div class="data-pajak-delete-backdrop" data-delete-close></div>
+
+  <div
+    class="data-pajak-delete-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dataPajakHapusTitle"
+  >
+
+    <div class="data-pajak-delete-icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 3 22 20H2L12 3Z"/>
+        <path d="M12 9v5M12 17h.01"/>
+      </svg>
+    </div>
+
+    <h3 id="dataPajakHapusTitle">Nonaktifkan Penyedia?</h3>
+
+    <p
+        class="data-pajak-delete-description"
+        id="dataPajakHapusDeskripsi"
+    >
+      Penyedia berikut akan dinonaktifkan dari daftar penyedia aktif.
+    </p>
+
+    <div class="data-pajak-delete-provider">
+      <div class="data-pajak-delete-avatar" id="dataPajakHapusAvatar">
+        P
+      </div>
+      <div>
+        <strong id="dataPajakHapusNama">Nama Penyedia</strong>
+        <span id="dataPajakHapusJenis">Jenis Penyedia</span>
+      </div>
+    </div>
+
+    <div class="data-pajak-delete-notice">
+      <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 11v5M12 8h.01"/>
+      </svg>
+      <span>
+        Data penyedia dan riwayat pencatatan pajaknya tetap tersimpan.
+        Penyedia dapat diaktifkan kembali jika diperlukan.
+      </span>
+    </div>
+
+    <div class="data-pajak-delete-actions">
+      <button
+        type="button"
+        class="data-pajak-secondary-button"
+        id="dataPajakBatalHapus"
+      >
+        Batal
+      </button>
+
+      <button
+        type="button"
+        class="data-pajak-delete-confirm"
+        id="dataPajakKonfirmasiHapus"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 6h18"/>
+          <path d="M8 6V4h8v2"/>
+          <path d="m19 6-1 14H6L5 6"/>
+        </svg>
+        Nonaktifkan
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- ======================================================
+     MODAL TAMBAH PENCATATAN PAJAK
+====================================================== -->
+<div
+  id="dataPajakModalPencatatan"
+  class="catat-pajak-modal"
+  aria-hidden="true"
+  hidden
+>
+  <!-- BACKDROP MODAL -->
+  <div
+    class="catat-pajak-modal-backdrop"
+    data-catat-modal-close
+  ></div>
+
+  <!-- DIALOG MODAL -->
+  <div
+    class="catat-pajak-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dataPajakModalPencatatanTitle"
+  >
+
+    <!-- HEADER MODAL -->
+    <div class="catat-pajak-modal-header">
+      <div>
+        <h3 id="dataPajakModalPencatatanTitle">
+          Tambah Pencatatan Pajak
+        </h3>
+        <p>Lengkapi informasi transaksi dan administrasi perpajakan.</p>
+      </div>
+
+      <button
+        type="button"
+        id="dataPajakTutupModalPencatatan"
+        class="catat-pajak-modal-close"
+        aria-label="Tutup modal"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- FORM PENCATATAN -->
+    <form
+      id="dataPajakFormPencatatan"
+      autocomplete="off"
+    >
+
+      <!-- ==================================================
+           A. INFORMASI UMUM
+      ================================================== -->
+      <div class="catat-pajak-form-section">
+
+        <div class="catat-pajak-form-section-title">
+          <span>01</span>
+          <div>
+            <h4>Informasi Umum</h4>
+            <p>Informasi sumber anggaran dan transaksi pajak.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid catat-pajak-info-umum-grid">
+         
+          <!-- TAHUN ANGGARAN -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTahunAnggaran">
+              Tahun Anggaran
+            </label>
+            <select
+              id="dataPajakTahunAnggaran"
+              required
+            >
+              <option value="">Pilih Tahun Anggaran</option>
+            </select>
+          </div>
+
+          <!-- SUMBER ANGGARAN -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakSumberAnggaran">
+              Sumber Anggaran
+            </label>
+            <select
+              id="dataPajakSumberAnggaran"
+              required
+            >
+              <option value="">Pilih Sumber Anggaran</option>
+              <option value="BLUD">BLUD</option>
+              <option value="BOK">BOK</option>
+            </select>
+          </div>
+
+          <!-- JENIS PAJAK -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakJenisPajak">
+              Jenis Pajak
+            </label>
+            <select
+              id="dataPajakJenisPajak"
+              required
+            >
+              <option value="">Pilih Jenis Pajak</option>
+            </select>
+          </div>
+
+          <!-- TANGGAL TRANSAKSI PAJAK -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTanggalTransaksi">
+              Tanggal Transaksi Pajak
+            </label>
+            <input
+              type="date"
+              id="dataPajakTanggalTransaksi"
+              required
+            >
+          </div>
+
+          <!-- PERIODE PAJAK MANUAL -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakPeriodePajak">
+              Periode Pajak
+            </label>
+            <select
+              id="dataPajakPeriodePajak"
+              required
+            >
+              <option value="">Pilih Periode Pajak</option>
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober">Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
+          </div>
+
+          <!-- TAHUN PAJAK OTOMATIS -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTahunPajak">
+              Tahun Pajak
+            </label>
+            <input
+              type="text"
+              id="dataPajakTahunPajak"
+              placeholder="Otomatis"
+              readonly
+            >
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           B. IDENTITAS PENYEDIA
+      ================================================== -->
+      <div
+        class="catat-pajak-form-section"
+        id="dataPajakSectionPenyedia"
+      >
+
+        <div class="catat-pajak-form-section-title">
+          <span>02</span>
+          <div>
+            <h4>Identitas Penyedia</h4>
+            <p>Pilih penyedia yang berkaitan dengan transaksi pajak.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid">
+
+          <!-- PILIH PENYEDIA DENGAN SEARCHABLE DROPDOWN -->
+          <div class="catat-pajak-form-group full-width">
+            <label for="dataPajakCariPenyediaTransaksi">
+              Penyedia
+            </label>
+
+            <div class="catat-pajak-select-wrapper" id="dataPajakSelectPenyedia">
+
+              <!-- Tombol dropdown -->
+              <button
+                type="button"
+                class="catat-pajak-select-trigger"
+                id="dataPajakTriggerPenyedia"
+                aria-expanded="false"
+              >
+                <span id="dataPajakLabelPenyedia">
+                  Pilih penyedia
+                </span>
+
+                <svg
+                  class="catat-pajak-select-arrow"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+
+              <!-- Panel dropdown -->
+              <div
+                class="catat-pajak-select-panel"
+                id="dataPajakPanelPenyediaDropdown"
+                hidden
+              >
+
+                <!-- Kolom pencarian -->
+                <div class="catat-pajak-select-search">
+                  <input
+                    type="search"
+                    id="dataPajakCariPenyediaTransaksi"
+                    placeholder="Cari nama penyedia..."
+                    autocomplete="off"
+                  >
+                </div>
+
+                <!-- Daftar nama penyedia -->
+                <div
+                  class="catat-pajak-select-options"
+                  id="dataPajakPilihanPenyedia"
+                ></div>
+
+              </div>
+            </div>
+
+            <!-- ID penyedia yang dipilih -->
+            <input type="hidden" id="dataPajakIdPenyedia">
+
+            <small>
+              Untuk pencatatan PPh 21 kolektif, penyedia tidak wajib dipilih.
+            </small>
+          </div>
+
+          <!-- INFORMASI PENYEDIA TERPILIH -->
+          <div id="dataPajakInfoPenyediaTerpilih"
+            class="catat-pajak-provider-preview full-width"
+            hidden>
+
+          <div>
+            <span>ID Penyedia</span>
+            <strong id="dataPajakPreviewIdPenyedia">-</strong>
+          </div>
+
+          <div>
+            <span>Nama Penyedia</span>
+            <strong id="dataPajakPreviewNamaPenyedia">-</strong>
+          </div>
+
+          <div>
+            <span>Nama Pemilik</span>
+            <strong id="dataPajakPreviewNamaPemilik">-</strong>
+          </div>
+
+          <div>
+            <span>NPWP</span>
+            <strong id="dataPajakPreviewNpwp">-</strong>
+          </div>
+
+          <div>
+            <span>NIK</span>
+            <strong id="dataPajakPreviewNik">-</strong>
+          </div>
+
+          <div>
+            <span>Rekening</span>
+            <strong id="dataPajakPreviewRekening">-</strong>
+          </div>
+
+          <div class="catat-pajak-preview-alamat">
+            <span>Alamat</span>
+            <strong id="dataPajakPreviewAlamat">-</strong>
+          </div>
+
+        </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           C. RINCIAN TRANSAKSI DAN PERHITUNGAN PAJAK
+      ================================================== -->
+      <div class="catat-pajak-form-section">
+
+        <div class="catat-pajak-form-section-title">
+          <span>03</span>
+          <div>
+            <h4>Rincian dan Perhitungan Pajak</h4>
+            <p>Masukkan uraian transaksi dan dasar perhitungan pajak.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid">
+
+          <!-- URAIAN PAJAK -->
+          <div class="catat-pajak-form-group full-width">
+            <label for="dataPajakUraian">
+              Uraian Pajak
+            </label>
+            <textarea
+              id="dataPajakUraian"
+              rows="3"
+              placeholder="Jelaskan uraian transaksi atau kewajiban pajak..."
+              required
+            ></textarea>
+          </div>
+
+          <!-- NILAI TRANSAKSI -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakNilaiTransaksi">
+              Nilai Transaksi (Rp)
+            </label>
+            <input
+              type="text"
+              id="dataPajakNilaiTransaksi"
+              inputmode="numeric"
+              placeholder="0"
+              autocomplete="off"
+            >
+          </div>
+
+          <!-- DPP -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakDpp">
+              DPP (Rp)
+            </label>
+            <input
+              type="text"
+              id="dataPajakDpp"
+              inputmode="numeric"
+              placeholder="0"
+              autocomplete="off"
+              required
+            >
+          </div>
+
+          <!-- TARIF -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTarif">
+              Tarif Pajak (%)
+            </label>
+            <input
+              type="number"
+              id="dataPajakTarif"
+              min="0"
+              step="0.01"
+              placeholder="0"
+              required
+            >
+          </div>
+
+          <!-- NOMINAL PAJAK OTOMATIS -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakNominalPajak">
+              Nominal Pajak (Rp)
+            </label>
+            <input
+              type="text"
+              id="dataPajakNominalPajak"
+              inputmode="numeric"
+              placeholder="0"
+              readonly
+            >
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           D. ADMINISTRASI BILLING DAN PEMBAYARAN
+      ================================================== -->
+      <div class="catat-pajak-form-section">
+
+        <div class="catat-pajak-form-section-title">
+          <span>04</span>
+          <div>
+            <h4>Billing dan Pembayaran</h4>
+            <p>Informasi kode billing dan bukti pembayaran pajak.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid">
+
+          <!-- NOMOR BILLING -->
+          <div
+            class="catat-pajak-form-group"
+            data-catat-field="billing"
+          >
+            <label for="dataPajakNomorBilling">
+              Nomor Billing
+            </label>
+            <input
+              type="text"
+              id="dataPajakNomorBilling"
+              placeholder="Masukkan nomor billing"
+            >
+          </div>
+
+          <!-- TANGGAL BILLING -->
+          <div
+            class="catat-pajak-form-group"
+            data-catat-field="billing"
+          >
+            <label for="dataPajakTanggalBilling">
+              Tanggal Billing
+            </label>
+            <input
+              type="date"
+              id="dataPajakTanggalBilling"
+            >
+          </div>
+
+          <!-- JENIS BUKTI BAYAR -->
+          <div
+            class="catat-pajak-form-group"
+            data-catat-field="bukti"
+          >
+            <label for="dataPajakJenisBuktiBayar">
+              Jenis Bukti Bayar
+            </label>
+            <select id="dataPajakJenisBuktiBayar">
+              <option value="">Pilih Jenis Bukti</option>
+              <option value="NTPN">NTPN</option>
+              <option value="NTP">NTP</option>
+              <option value="Bukti Penerimaan Negara">Bukti Penerimaan Negara</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <!-- NOMOR BUKTI BAYAR -->
+          <div
+            class="catat-pajak-form-group"
+            data-catat-field="bukti"
+          >
+            <label for="dataPajakNomorBuktiBayar">
+              Nomor Bukti Bayar
+            </label>
+            <input
+              type="text"
+              id="dataPajakNomorBuktiBayar"
+              placeholder="Nomor NTPN / NTP"
+            >
+          </div>
+
+          <!-- TANGGAL BAYAR -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTanggalBayar">
+              Tanggal Bayar
+            </label>
+            <input
+              type="date"
+              id="dataPajakTanggalBayar"
+            >
+            <small>
+              Jika diisi, status pencatatan otomatis menjadi Sudah Dibayar.
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           E. ADMINISTRASI KHUSUS PAJAK DAERAH
+      ================================================== -->
+      <div
+        class="catat-pajak-form-section"
+        id="dataPajakSectionPajakDaerah"
+        data-catat-tax-section="daerah"
+        hidden
+      >
+
+        <div class="catat-pajak-form-section-title">
+          <span>05</span>
+          <div>
+            <h4>Administrasi Pajak Daerah</h4>
+            <p>Nomor dan tanggal SPTPD.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid">
+
+          <!-- NOMOR SPTPD -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakNomorSptpd">
+              Nomor SPTPD
+            </label>
+            <input
+              type="text"
+              id="dataPajakNomorSptpd"
+              placeholder="Masukkan nomor SPTPD"
+            >
+          </div>
+
+          <!-- TANGGAL SPTPD -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTanggalSptpd">
+              Tanggal SPTPD
+            </label>
+            <input
+              type="date"
+              id="dataPajakTanggalSptpd"
+            >
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           F. ADMINISTRASI KHUSUS PPN
+      ================================================== -->
+      <div
+        class="catat-pajak-form-section"
+        id="dataPajakSectionPpn"
+        data-catat-tax-section="ppn"
+        hidden
+      >
+
+        <div class="catat-pajak-form-section-title">
+          <span>06</span>
+          <div>
+            <h4>Administrasi Faktur Pajak</h4>
+            <p>Informasi faktur pajak untuk transaksi PPN.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid">
+
+          <!-- NOMOR FAKTUR -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakNomorFaktur">
+              Nomor Faktur
+            </label>
+            <input
+              type="text"
+              id="dataPajakNomorFaktur"
+              placeholder="Masukkan nomor faktur"
+            >
+          </div>
+
+          <!-- TANGGAL FAKTUR -->
+          <div class="catat-pajak-form-group">
+            <label for="dataPajakTanggalFaktur">
+              Tanggal Faktur
+            </label>
+            <input
+              type="date"
+              id="dataPajakTanggalFaktur"
+            >
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           G. DOKUMEN DAN KETERANGAN
+      ================================================== -->
+      <div class="catat-pajak-form-section">
+
+        <div class="catat-pajak-form-section-title">
+          <span>07</span>
+          <div>
+            <h4>Dokumen dan Keterangan</h4>
+            <p>Lampirkan dokumen pendukung pencatatan pajak.</p>
+          </div>
+        </div>
+
+        <div class="catat-pajak-form-grid">
+
+          <!-- UPLOAD SATU DOKUMEN -->
+          <div class="catat-pajak-form-group full-width">
+            <label for="dataPajakDokumen">
+              Dokumen Pendukung
+            </label>
+
+            <input
+              type="file"
+              id="dataPajakDokumen"
+              accept=".pdf,.jpg,.jpeg,.png"
+            >
+
+            <small>
+              Satu file PDF, JPG, atau PNG. Maksimal 5 MB.
+            </small>
+          </div>
+
+          <!-- KETERANGAN -->
+          <div class="catat-pajak-form-group full-width">
+            <label for="dataPajakKeterangan">
+              Keterangan Tambahan
+            </label>
+            <textarea
+              id="dataPajakKeterangan"
+              rows="2"
+              placeholder="Keterangan tambahan (opsional)..."
+            ></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================================================
+           FOOTER DAN TOMBOL SIMPAN
+      ================================================== -->
+      <div class="catat-pajak-modal-footer">
+
+        <button
+          type="button"
+          id="dataPajakBatalPencatatan"
+          class="catat-pajak-secondary-button"
+        >
+          Batal
+        </button>
+
+        <button
+          type="submit"
+          id="dataPajakSimpanPencatatan"
+          class="catat-pajak-primary-button"
+        >
+          <span>Simpan Pencatatan</span>
+        </button>
+
+      </div>
+
+    </form>
   </div>
 </div>
