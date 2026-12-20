@@ -80,7 +80,7 @@ export async function smartofficeGetTotalPendingApprovalFirestore(
         }
 
         /* ==================================================
-           DOKUMEN + SPD
+           APPROVAL DOKUMEN
            PJ + ADMIN + SUPERADMIN
         ================================================== */
         if(
@@ -101,6 +101,23 @@ export async function smartofficeGetTotalPendingApprovalFirestore(
                     )
                 );
 
+            const dokumenCountSnapshot =
+                await getCountFromServer(dokumenQuery);
+
+            totalDokumen =
+                dokumenCountSnapshot.data().count;
+        }
+
+        /* ==================================================
+           APPROVAL SPD
+           PJ + ADMIN + SUPERADMIN + KAPUS
+        ================================================== */
+        if(
+            role === "PJ" ||
+            role === "ADMIN" ||
+            role === "SUPERADMIN" ||
+            role === "KAPUS"
+        ){
             const spdQuery =
                 query(
                     collection(
@@ -117,16 +134,8 @@ export async function smartofficeGetTotalPendingApprovalFirestore(
                     )
                 );
 
-            const [
-                dokumenCountSnapshot,
-                spdCountSnapshot
-            ] = await Promise.all([
-                getCountFromServer(dokumenQuery),
-                getCountFromServer(spdQuery)
-            ]);
-
-            totalDokumen =
-                dokumenCountSnapshot.data().count;
+            const spdCountSnapshot =
+                await getCountFromServer(spdQuery);
 
             totalSPD =
                 spdCountSnapshot.data().count;

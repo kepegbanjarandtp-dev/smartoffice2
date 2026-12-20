@@ -98,6 +98,29 @@ export async function smartofficePajakGetMasterPenyedia() {
 
 
 /* ======================================================
+   GET DATA PENCATATAN PAJAK
+   Mengambil seluruh catatan pajak dari GAS.
+====================================================== */
+export async function smartofficePajakGetDataPajak() {
+
+    const response = await smartofficeApi(
+        "smartofficePajakGetDataPajak"
+    );
+
+    if (!response.success) {
+        throw new Error(
+            response.message ||
+            "Gagal memuat data pencatatan pajak."
+        );
+    }
+
+    return Array.isArray(response.data)
+        ? response.data
+        : [];
+}
+
+
+/* ======================================================
    GET MASTER JENIS PAJAK
    Mengambil daftar jenis pajak
 ====================================================== */
@@ -159,6 +182,28 @@ export async function smartofficePajakEditPenyedia(payload) {
         throw new Error(
             response.message ||
             "Gagal memperbarui data penyedia."
+        );
+    }
+
+    return response;
+}
+
+
+/* ======================================================
+   UPDATE STATUS PENYEDIA
+   Mengubah status AKTIF atau NONAKTIF melalui GAS.
+====================================================== */
+export async function smartofficePajakUpdateStatusPenyedia(payload) {
+
+    const response = await smartofficeApi(
+        "smartofficePajakUpdateStatusPenyedia",
+        payload
+    );
+
+    if (!response.success) {
+        throw new Error(
+            response.message ||
+            "Gagal memperbarui status penyedia."
         );
     }
 
