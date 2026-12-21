@@ -1162,7 +1162,7 @@ function simbokAddKomponenRow(data = {}) {
           <select class="simbok-component-people-unit" required>
             ${simbokBuildUnitOptions(
               "ORANG",
-              data.satuanOrang ?? "Orang"
+              data.satuanOrang ?? "Org"
             )}
           </select>
         </label>
@@ -1314,7 +1314,7 @@ function simbokAddKomponenRow(data = {}) {
       row.querySelector(".simbok-component-people").value || 0;
 
     const satuanOrang =
-      row.querySelector(".simbok-component-people-unit").value || "Orang";
+      row.querySelector(".simbok-component-people-unit").value || "Org";
 
     const jumlahLokasi =
       row.querySelector(".simbok-component-location").value || 0;
@@ -1380,8 +1380,13 @@ function simbokAddKomponenRow(data = {}) {
     row.querySelector(".simbok-component-people").value =
       data.jumlahOrang ?? 1;
 
+    // Mengubah data lama Orang menjadi Org saat form dibuka.
+    const satuanOrang = data.satuanOrang ?? "Org";
+
     row.querySelector(".simbok-component-people-unit").value =
-      data.satuanOrang ?? "Orang";
+      String(satuanOrang).trim().toUpperCase() === "ORANG"
+        ? "Org"
+        : satuanOrang;
 
     row.querySelector(".simbok-component-location").value =
       data.jumlahLokasi ?? 1;
@@ -1444,34 +1449,49 @@ function simbokBuildUnitOptions(kelompok, selected = "") {
 
   const keyword = normalize(kelompok);
 
+  // Konversi nilai lama Orang menjadi Org khusus kelompok ORANG.
+  const normalizeUnit = value => {
+    const name = String(value || "").trim();
+
+    return keyword === "ORANG" && normalize(name) === "ORANG"
+      ? "Org"
+      : name;
+  };
+
+  const selectedValue = normalizeUnit(selected);
+
   const units = SIMBOK_REF.satuan.filter(item => {
     const group = normalize(item["KELOMPOK SATUAN"]);
 
     return (
-      item.STATUS.toUpperCase() === "AKTIF" &&
+      normalize(item.STATUS) === "AKTIF" &&
       group.includes(keyword)
     );
   });
 
   const options = units.map(item => {
-    const name = item["NAMA SATUAN"];
+    const name = normalizeUnit(item["NAMA SATUAN"]);
 
     return `
       <option
         value="${simbokEscape(name)}"
-        ${name === selected ? "selected" : ""}
+        ${name === selectedValue ? "selected" : ""}
       >
         ${simbokEscape(name)}
       </option>
     `;
   });
 
-  // Pertahankan satuan lama ketika mengedit,
-  // meskipun satuan tersebut tidak lagi aktif di master.
-  if (selected && !units.some(item => item["NAMA SATUAN"] === selected)) {
+  // Pertahankan satuan lama jika sudah tidak aktif di master.
+  if (
+    selectedValue &&
+    !units.some(item =>
+      normalizeUnit(item["NAMA SATUAN"]) === selectedValue
+    )
+  ) {
     options.unshift(`
-      <option value="${simbokEscape(selected)}" selected>
-        ${simbokEscape(selected)}
+      <option value="${simbokEscape(selectedValue)}" selected>
+        ${simbokEscape(selectedValue)}
       </option>
     `);
   }
@@ -1506,7 +1526,7 @@ function simbokUpdateComponentTotal(row) {
   );
 
   const peopleUnit =
-    row.querySelector(".simbok-component-people-unit").value || "Orang";
+    row.querySelector(".simbok-component-people-unit").value || "Org";
 
   const locationUnit =
     row.querySelector(".simbok-component-location-unit").value || "Lokasi";
@@ -6561,6 +6581,114 @@ function simbokGetPoaDocument(master) {
   ) || null;
 }
 
+/* Menghapus seluruh dokumen POA tahunan dari card Rencana Bulanan. */
+async function simbokDeletePoaCard(firestoreId, button) {
+  const master = simbokMasters.find(item =>
+    String(item.firestoreId) === String(firestoreId)
+  );
+
+  if (!master) {
+    await simbokShowFeedbackModal({
+      type: "error",
+      title: "Data Tidak Ditemukan",
+      message: "Master Detail Menu tidak ditemukan."
+    });
+    return;
+  }
+
+  // Hanya Super Admin atau pemegang program yang berhak menghapus.
+  if (!simbokCanManageRPD(master)) {
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Akses Ditolak",
+      message: "Anda tidak memiliki hak untuk menghapus POA kegiatan ini."
+    });
+    return;
+  }
+
+  const documentId = simbokGetPoaDocumentId(master);
+
+  if (!documentId) return;
+
+  // Pastikan cache POA tersedia.
+  try {
+    if (!simbokPoaLoaded) {
+      await simbokLoadPoa();
+    }
+
+    const poa = simbokPoaData.find(item =>
+      item.id === documentId
+    );
+
+    if (!poa) {
+      await simbokShowFeedbackModal({
+        type: "warning",
+        title: "POA Tidak Ditemukan",
+        message: "Dokumen POA kegiatan ini tidak ditemukan."
+      });
+      return;
+    }
+
+    // Konfirmasi sebelum menghapus seluruh rencana tahunan.
+    const confirmed = await simbokShowFeedbackModal({
+      type: "danger",
+      title: "Hapus POA Kegiatan?",
+      message:
+        `Anda akan menghapus seluruh POA tahunan untuk kegiatan:\n\n` +
+        `${master.namaDetailMenu}\n` +
+        `Kode: ${master.kodeDetailMenu}\n` +
+        `Tahun Anggaran: ${master.tahunAnggaran}\n\n` +
+        "Seluruh rencana bulanan yang tersimpan akan dihapus. " +
+        "Data Master Detail Menu dan RPD tetap dipertahankan.",
+      confirmText: "Ya, Hapus POA",
+      cancelText: "Batal"
+    });
+
+    if (!confirmed) return;
+
+    if (button) button.disabled = true;
+
+    // Hapus hanya dokumen pada collection POA.
+    await deleteDoc(
+      doc(
+        smartofficeFirestore,
+        SIMBOK_COLLECTION_POA,
+        documentId
+      )
+    );
+
+    // Sinkronkan cache lokal.
+    simbokPoaData = simbokPoaData.filter(item =>
+      item.id !== documentId
+    );
+
+    // Render ulang daftar card POA.
+    await simbokRenderPoaCards();
+
+    await simbokShowFeedbackModal({
+      type: "success",
+      title: "POA Berhasil Dihapus",
+      message:
+        `POA kegiatan ${master.namaDetailMenu} berhasil dihapus. ` +
+        "Data Master dan RPD tetap tersimpan."
+    });
+
+  } catch (error) {
+    console.error("[simBOK] Gagal menghapus POA:", error);
+
+    await simbokShowFeedbackModal({
+      type: "error",
+      title: "Gagal Menghapus POA",
+      message:
+        error.message ||
+        "Terjadi kesalahan saat menghapus POA. Periksa koneksi dan izin Firestore."
+    });
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 /* Mengambil data POA pada bulan tertentu. */
 function simbokGetPoa(master, month) {
   const document = simbokGetPoaDocument(master);
@@ -9780,6 +9908,22 @@ async function simbokRenderPoaCards() {
 
               </button>
 
+              <button
+                type="button"
+                class="simbok-poa-action-delete"
+                data-poa-delete="${master.firestoreId}"
+                title="Hapus POA"
+                aria-label="Hapus POA">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4h8v2"/>
+                  <path d="m19 6-1 14H6L5 6"/>
+                  <path d="M10 11v5M14 11v5"/>
+                </svg>
+
+              </button>
+
             </div>
 
           </div>
@@ -11402,11 +11546,25 @@ function simbokInitPlanning() {
   // TAMBAHKAN BARIS INI
   simbokBindPoaDetailPickerEvents();
 
-  // Membuka modal POA berdasarkan tombol Edit atau Lihat Detail.
+  // Event tombol Edit, Lihat Detail, dan Hapus pada card POA.
   simbokAddHandler(
     document.getElementById("simbokPoaCardList"),
     "click",
     event => {
+
+      // Tombol Hapus POA.
+      const deleteButton = event.target.closest("[data-poa-delete]");
+
+      if (deleteButton) {
+        const firestoreId = deleteButton.dataset.poaDelete;
+
+        if (!firestoreId || deleteButton.disabled) return;
+
+        simbokDeletePoaCard(firestoreId, deleteButton);
+        return;
+      }
+
+      // Tombol Edit atau Lihat Detail.
       const button = event.target.closest("[data-poa-open]");
       if (!button) return;
 
@@ -11419,7 +11577,6 @@ function simbokInitPlanning() {
       const month = Number(button.dataset.poaMonth || 0);
       const mode = button.dataset.poaMode || "edit";
 
-      // Mode view selalu read-only; mode edit tetap mengikuti hak akses.
       simbokOpenPoaModal(master, month, mode);
     }
   );

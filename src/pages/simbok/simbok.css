@@ -2280,12 +2280,23 @@ body.simbok-modal-open {
 /* Nama Detail dan Nama Rincian */
 .simbok-field-detail-name select,
 .simbok-field-rincian-name textarea {
-  min-height: 58px;
+  min-height: 80px;
   height: auto;
   line-height: 1.5;
 }
 
 .simbok-field-rincian-name textarea {
+  resize: vertical;
+}
+
+.simbok-field-rincian-name textarea {
+  resize: vertical;
+}
+
+/* Tinggi Definisi Operasional */
+#simbokMasterDefinisi {
+  min-height: 110px;
+  height: auto;
   resize: vertical;
 }
 
@@ -7372,6 +7383,16 @@ body.simbok-modal-open {
 .simbok-rpd-field textarea {
   min-height: 70px;
   resize: vertical;
+}
+
+/* Tinggi khusus Nama Detail Menu */
+#simbokRpdNama {
+  min-height: 70px;
+}
+
+/* Tinggi khusus Definisi Operasional */
+#simbokRpdDefinisi {
+  min-height: 110px;
 }
 
 /* ============================================================
@@ -14373,7 +14394,7 @@ body.simbok-modal-open {
 ============================================================ */
 .simbok-poa-card-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
   align-items: stretch;
   gap: 10px;
 
@@ -14657,6 +14678,62 @@ body.simbok-modal-open {
   /* EFEK SAAT DITEKAN */
   .simbok-poa-card-actions button.simbok-poa-action-view:active {
     transform: scale(.98);
+  }
+}
+
+/* ============================================================
+   TOMBOL HAPUS POA — ICON ONLY
+============================================================ */
+.simbok-poa-card-actions button.simbok-poa-action-delete {
+  width: 38px;
+  min-width: 38px;
+  min-height: 47px;
+  padding: 0;
+
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  background: #fff1f2;
+  color: #dc2626;
+
+  box-shadow: 0 3px 9px rgba(220, 38, 38, .08);
+}
+
+.simbok-poa-card-actions button.simbok-poa-action-delete svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+
+.simbok-poa-card-actions button.simbok-poa-action-delete:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  transform: translateY(-2px);
+}
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 768px) {
+  .simbok-poa-card-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+  }
+
+  .simbok-poa-card-actions button.simbok-poa-action-delete {
+    width: 34px;
+    min-width: 34px;
+    min-height: 36px;
+    border-radius: 7px;
+    box-shadow: 0 2px 4px rgba(220, 38, 38, .07);
+  }
+
+  .simbok-poa-card-actions button.simbok-poa-action-delete svg {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+  }
+
+  .simbok-poa-card-actions button.simbok-poa-action-delete:hover {
+    transform: none;
   }
 }
 
