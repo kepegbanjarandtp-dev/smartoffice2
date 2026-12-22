@@ -139,73 +139,579 @@
         Perencanaan Anggaran sengaja belum diisi.
     ====================================================== -->
     <div class="simbok-content-area">
-
-      <!-- ====================================================
-          TAB DASHBOARD
-      ===================================================== -->
+      
+      <!-- =========================================================
+          SIMBOK DASHBOARD — STRUKTUR FINAL
+          Acuan: Dashboard Pengelolaan Dana BOK
+          Tahap ini hanya menyusun HTML, belum mengolah data.
+      ========================================================= -->
       <section
         id="simbokContentDashboard"
         class="simbok-content-panel"
         data-simbok-panel="dashboard"
       >
-        <div class="simbok-development-card">
-          <div class="simbok-development-visual simbok-visual-dashboard">
-            <div class="simbok-visual-orb simbok-orb-one"></div>
-            <div class="simbok-visual-orb simbok-orb-two"></div>
+        <div class="simbok-dashboard">
 
-            <div class="simbok-visual-icon">
-              <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-                <rect x="13" y="15" width="74" height="70" rx="13"
-                  stroke="currentColor" stroke-width="3"/>
-                <rect x="23" y="26" width="24" height="20" rx="5"
-                  fill="currentColor" opacity=".18"/>
-                <rect x="53" y="26" width="24" height="20" rx="5"
-                  fill="currentColor" opacity=".35"/>
-                <rect x="23" y="53" width="54" height="21" rx="5"
-                  fill="currentColor" opacity=".12"/>
-                <path d="M30 65h10m7 0h10m7 0h5"
-                  stroke="currentColor" stroke-width="3"
-                  stroke-linecap="round"/>
-                <path d="M35 36h1m30 0h1"
-                  stroke="currentColor" stroke-width="4"
-                  stroke-linecap="round"/>
+          <!-- =========================================================
+              SIMBOK DASHBOARD — SVG ICON SPRITE
+              Kumpulan ikon asli agar konsisten di seluruh Dashboard.
+          ========================================================= -->
+          <svg xmlns="http://www.w3.org/2000/svg"
+              class="simbok-dashboard-svg-library"
+              aria-hidden="true">
+            <symbol id="dash-icon-layers" viewBox="0 0 24 24">
+              <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+              <path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+            </symbol>
+
+            <symbol id="dash-icon-wallet" viewBox="0 0 24 24">
+              <path d="M4 6.5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3h13"/>
+              <path d="M16 12h5v4h-5a2 2 0 0 1 0-4Z"/>
+              <path d="M17 14h.01"/>
+            </symbol>
+
+            <symbol id="dash-icon-calendar" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2"/>
+              <path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h3"/>
+            </symbol>
+
+            <symbol id="dash-icon-coins" viewBox="0 0 24 24">
+              <ellipse cx="9" cy="6" rx="6" ry="3"/>
+              <path d="M3 6v10c0 1.7 2.7 3 6 3 1.1 0 2.1-.1 3-.4"/>
+              <path d="M3 11c0 1.7 2.7 3 6 3 1.1 0 2.1-.1 3-.4"/>
+              <ellipse cx="17" cy="13" rx="5" ry="2.5"/>
+              <path d="M12 13v6c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-6"/>
+              <path d="M12 16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"/>
+            </symbol>
+
+            <symbol id="dash-icon-chart" viewBox="0 0 24 24">
+              <path d="M3 3v18h18"/>
+              <path d="M7 14h3v4H7zM13 9h3v9h-3zM19 5h3v13h-3z"/>
+            </symbol>
+
+            <symbol id="dash-icon-percent" viewBox="0 0 24 24">
+              <path d="m19 5-14 14"/>
+              <circle cx="7" cy="7" r="3"/>
+              <circle cx="17" cy="17" r="3"/>
+            </symbol>
+
+            <symbol id="dash-icon-clipboard" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="17" rx="2"/>
+              <path d="M9 4.5h6V7H9zM8 12h8M8 16h6"/>
+            </symbol>
+
+            <symbol id="dash-icon-pie" viewBox="0 0 24 24">
+              <path d="M12 3v9h9A9 9 0 1 1 12 3Z"/>
+              <path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/>
+            </symbol>
+
+            <symbol id="dash-icon-users" viewBox="0 0 24 24">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/>
+              <circle cx="9.5" cy="7" r="4"/>
+              <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </symbol>
+
+            <symbol id="dash-icon-pencil" viewBox="0 0 24 24">
+              <path d="m16 4 4 4L9 19l-5 1 1-5L16 4Z"/>
+              <path d="m14 6 4 4M4 20h16"/>
+            </symbol>
+          </svg>
+
+          <!-- =====================================================
+              01. HERO BANNER DASHBOARD
+          ====================================================== -->
+          <section class="simbok-dashboard-hero">
+            <div class="simbok-dashboard-hero-accent"></div>
+
+            <div class="simbok-dashboard-hero-copy">
+              <span class="simbok-dashboard-eyebrow">DASHBOARD SIMBOK</span>
+              <h2>Ringkasan Pengelolaan Dana BOK</h2>
+              <p>
+                Monitoring pagu, perencanaan, realisasi, dan analisis
+                kebutuhan petugas secara terpadu dalam satu dashboard.
+              </p>
+            </div>
+
+            <!-- Ilustrasi dekoratif Dashboard. -->
+            <div class="simbok-dashboard-hero-art" aria-hidden="true">
+              <svg viewBox="0 0 300 150" fill="none">
+                <path d="M15 135C48 85 77 91 105 117C132 68 171 63 207 102C239 70 269 76 292 99V150H15V135Z"
+                  fill="#BBD8FF" opacity=".55"/>
+                <path d="M45 129C50 100 65 91 80 90C76 110 64 124 45 129Z"
+                  fill="#16A36B"/>
+                <path d="M67 133C72 104 91 82 109 78C108 104 94 123 67 133Z"
+                  fill="#22B879"/>
+                <g transform="translate(112 8) rotate(5 65 65)">
+                  <rect x="0" y="10" width="126" height="126" rx="13"
+                    fill="#FFFFFF" stroke="#A8CBFA" stroke-width="3"/>
+                  <rect x="14" y="28" width="98" height="91" rx="7"
+                    fill="#F5F9FF"/>
+                  <path d="M30 45H94M30 58H82"
+                    stroke="#9BBBE7" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M32 101V83M52 101V72M72 101V61M92 101V78"
+                    stroke="#3688ED" stroke-width="9" stroke-linecap="round"/>
+                  <rect x="48" y="0" width="29" height="20" rx="6"
+                    fill="#1768DF"/>
+                  <circle cx="62" cy="9" r="4" fill="#FFFFFF"/>
+                </g>
+                <path d="m239 38 17-16 12 7 13-19"
+                  stroke="#E58A36" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="m269 10 12 0-1 12"
+                  stroke="#E58A36" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="210" y="91" width="83" height="31" rx="15"
+                  fill="#1768DF"/>
+                <text x="251" y="112" text-anchor="middle"
+                  fill="#FFFFFF" font-size="16" font-weight="800"
+                  font-family="Arial, sans-serif">BOK</text>
               </svg>
             </div>
-            <span class="simbok-visual-label">DASHBOARD</span>
-          </div>
+          </section>
 
-          <div class="simbok-development-body">
-            <div class="simbok-status">
-              <span class="simbok-status-dot"></span>
-              DALAM PENGEMBANGAN
-            </div>
-            <h2>Dashboard simBOK</h2>
-            <p class="simbok-development-description">
-              Pusat informasi Bantuan Operasional Kesehatan dengan
-              ringkasan anggaran, perkembangan realisasi, dan status
-              administrasi dalam satu tampilan terpadu.
-            </p>
+          <!-- =====================================================
+              02. RINGKASAN UMUM
+          ====================================================== -->
+          <section class="simbok-dashboard-section">
 
-            <div class="simbok-feature-list">
-              <div class="simbok-feature-item">
-                <span class="simbok-feature-check">✓</span>
-                Ringkasan anggaran
+            <!-- Header Ringkasan Umum dengan informasi tahun dan waktu update. -->
+            <div class="simbok-dashboard-section-title simbok-dashboard-overview-heading">
+
+              <div class="simbok-dashboard-title-icon" aria-hidden="true">
+                <svg><use href="#dash-icon-layers"></use></svg>
               </div>
-              <div class="simbok-feature-item">
-                <span class="simbok-feature-check">✓</span>
-                Monitoring realisasi
+
+              <h3>Ringkasan Umum</h3>
+
+              <!-- Informasi tahun anggaran dan waktu pembaruan. -->
+              <div class="simbok-dashboard-overview-meta">
+                <span id="simbokDashboardYear">Tahun Anggaran: 2027</span>
+                <span id="simbokDashboardLastUpdate">Update: -</span>
               </div>
-              <div class="simbok-feature-item">
-                <span class="simbok-feature-check">✓</span>
-                Status administrasi
-              </div>
+
             </div>
 
-            <div class="simbok-development-footer">
-              <span class="simbok-footer-icon">✦</span>
-              <span>Fitur sedang disiapkan untuk Anda.</span>
+            <!-- Empat indikator umum. -->
+            <div class="simbok-dashboard-stat-grid">
+
+              <article class="simbok-dashboard-stat stat-blue">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-wallet"></use></svg>
+                </span>
+                <div>
+                  <span>Total Pagu</span>
+                  <strong id="simbokDashboardTotalPagu">Rp0</strong>
+                </div>
+              </article>
+
+              <article class="simbok-dashboard-stat stat-purple">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-calendar"></use></svg>
+                </span>
+                <div>
+                  <span>Total Rencana Bulanan</span>
+                  <strong id="simbokDashboardTotalRencana">Rp0</strong>
+                </div>
+              </article>
+              
+              <!-- Kartu Total Realisasi sekaligus Capaian Realisasi. -->
+              <article class="simbok-dashboard-stat stat-green">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-coins"></use></svg>
+                </span>
+
+                <div>
+                  <span>Total Realisasi</span>
+                  <strong id="simbokDashboardTotalRealisasi">Rp0</strong>
+
+                  <!-- Persentase capaian realisasi. -->
+                  <div class="simbok-dashboard-realization-info">
+                    <span>Capaian</span>
+                    <strong id="simbokDashboardCapaianRealisasi">0%</strong>
+                  </div>
+
+                  <!-- Progress capaian realisasi. -->
+                  <div class="simbok-dashboard-progress">
+                    <span id="simbokDashboardProgressRealisasi"></span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Kartu Sisa Pagu. -->
+              <article class="simbok-dashboard-stat stat-orange">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-wallet"></use></svg>
+                </span>
+
+                <div>
+                  <span>Sisa Pagu</span>
+                  <strong id="simbokDashboardSisaPagu">Rp0</strong>
+                </div>
+              </article>
+
             </div>
-          </div>
+
+            <!-- Dua panel: anggaran per menu dan komposisi anggaran. -->
+            <div class="simbok-dashboard-overview-grid">
+
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-clipboard"></use></svg>
+                  </span>
+                  <h4>Anggaran per Menu</h4>
+                </div>
+
+                <div id="simbokDashboardMenuBudget">
+                  <div class="simbok-dashboard-empty">
+                    Data anggaran per menu akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-pie"></use></svg>
+                  </span>
+                  <h4>Komposisi Anggaran</h4>
+                </div>
+
+                <div id="simbokDashboardMenuComposition">
+                  <div class="simbok-dashboard-empty">
+                    Diagram komposisi anggaran akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- =====================================================
+                03. ANALISIS KOMPOSISI DAN STRUKTUR ANGGARAN
+                Tiga card tambahan di bawah dua card utama.
+            ====================================================== -->
+            <div class="simbok-dashboard-analysis-grid">
+
+              <!-- CARD 1: KOMPOSISI RINCIAN MENU -->
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-layers"></use></svg>
+                  </span>
+                  <h4>Komposisi Rincian Menu</h4>
+                </div>
+
+                <div id="simbokDashboardRincianMenuComposition">
+                  <div class="simbok-dashboard-empty">
+                    Jumlah rincian setiap Menu akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+              <!-- CARD 2: KOMPOSISI KOMPONEN BELANJA -->
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-pie"></use></svg>
+                  </span>
+                  <h4>Komposisi Komponen Belanja</h4>
+                </div>
+
+                <div id="simbokDashboardKomponenBelanjaComposition">
+                  <div class="simbok-dashboard-empty">
+                    Diagram komposisi komponen belanja akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+              <!-- CARD 3: ANALISIS ANGGARAN -->
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-chart"></use></svg>
+                  </span>
+                  <h4>Analisis Anggaran</h4>
+                </div>
+
+                <div id="simbokDashboardBudgetAnalysis">
+                  <div class="simbok-dashboard-empty">
+                    Grafik analisis anggaran akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+            </div>
+
+          </section>
+
+          <!-- =====================================================
+              03. RINGKASAN RPD
+          ====================================================== -->
+          <section class="simbok-dashboard-section">
+
+            <div class="simbok-dashboard-section-title">
+              <div class="simbok-dashboard-title-icon" aria-hidden="true">
+                <svg><use href="#dash-icon-layers"></use></svg>
+              </div>
+              <div>
+                <h3>Ringkasan RPD</h3>
+                <p>Rekap pagu, rencana penggunaan dana (RPD), dan capaian terhadap pagu.</p>
+              </div>
+            </div>
+
+            <!-- Empat indikator RPD. -->
+            <div class="simbok-dashboard-stat-grid">
+
+              <article class="simbok-dashboard-stat stat-blue">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-wallet"></use></svg>
+                </span>
+                <div>
+                  <span>Total Pagu</span>
+                  <strong id="simbokDashboardRpdPagu">Rp0</strong>
+                </div>
+              </article>
+
+              <article class="simbok-dashboard-stat stat-purple">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-chart"></use></svg>
+                </span>
+                <div>
+                  <span>Total RPD</span>
+                  <strong id="simbokDashboardRpdTotal">Rp0</strong>
+                </div>
+              </article>
+
+              <article class="simbok-dashboard-stat stat-orange">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-percent"></use></svg>
+                </span>
+                <div>
+                  <span>Capaian RPD</span>
+                  <strong id="simbokDashboardRpdPercent">0%</strong>
+                </div>
+              </article>
+
+              <article class="simbok-dashboard-stat stat-green">
+                <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-coins"></use></svg>
+                </span>
+                <div>
+                  <span>Sisa Pagu</span>
+                  <strong id="simbokDashboardRpdRemaining">Rp0</strong>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- Grafik batang RPD dan garis kumulatif. -->
+            <article class="simbok-dashboard-card">
+              <div class="simbok-dashboard-card-title">
+                <span class="simbok-dashboard-small-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-chart"></use></svg>
+                </span>
+                <h4>Grafik RPD Bulanan dan Persentase Kumulatif</h4>
+              </div>
+
+              <div id="simbokDashboardRpdChart">
+                <div class="simbok-dashboard-empty">
+                  Grafik RPD bulanan akan ditampilkan di sini.
+                </div>
+              </div>
+            </article>
+
+            <!-- Rekap tahap dan grafik kebutuhan petugas. -->
+            <div class="simbok-dashboard-rpd-bottom">
+
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-layers"></use></svg>
+                  </span>
+                  <h4>Rekap Total RPD per Tahap</h4>
+                </div>
+
+                <div id="simbokDashboardRpdStage">
+                  <div class="simbok-dashboard-empty">
+                    Rekap RPD per tahap akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+              <!-- Grafik RPD per Menu. -->
+              <article class="simbok-dashboard-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-chart"></use></svg>
+                  </span>
+                  <h4>Grafik RPD per Menu</h4>
+                </div>
+
+                <div id="simbokDashboardRpdMenuChart">
+                  <div class="simbok-dashboard-empty">
+                    Grafik RPD per Menu akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </section>
+
+          <!-- =====================================================
+              04. ANALISIS KEBUTUHAN DAN KAPASITAS PETUGAS
+          ====================================================== -->
+          <section class="simbok-dashboard-section">
+
+            <div class="simbok-dashboard-section-title">
+              <div class="simbok-dashboard-title-icon" aria-hidden="true">
+                <svg><use href="#dash-icon-layers"></use></svg>
+              </div>
+              <div>
+                <h3>Analisis Kebutuhan dan Kapasitas Petugas</h3>
+                <p>
+                  Perbandingan total kebutuhan petugas dengan kapasitas
+                  petugas efektif setiap bulan.
+                </p>
+              </div>
+
+              <!-- Tombol akan dihubungkan ke form input pada tahap JavaScript. -->
+              <button
+                type="button"
+                class="simbok-dashboard-action-button"
+                id="simbokDashboardSetStaffButton"
+              >
+                <span class="simbok-dashboard-button-icon" aria-hidden="true">
+                  <svg><use href="#dash-icon-pencil"></use></svg>
+                </span>
+                Atur Petugas Efektif
+              </button>
+            </div>
+
+            <div class="simbok-dashboard-staff-layout">
+
+              <!-- Grafik kebutuhan dan kapasitas petugas. -->
+              <article class="simbok-dashboard-card">
+                <div id="simbokDashboardStaffComparisonChart">
+                  <div class="simbok-dashboard-empty">
+                    Grafik perbandingan kebutuhan dan kapasitas petugas
+                    akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tabel kebutuhan dan kapasitas petugas per bulan. -->
+              <article class="simbok-dashboard-card simbok-dashboard-staff-table-card">
+
+                <div class="simbok-dashboard-table-wrap">
+                  <table class="simbok-dashboard-staff-table">
+                    <thead>
+                      <tr>
+                        <th>Bulan</th>
+                        <th>Kebutuhan</th>
+                        <th>Petugas</th>
+                        <th>Hari</th>
+                        <th>Kapasitas</th>
+                        <th>Selisih</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+
+                    <tbody id="simbokDashboardStaffTableBody">
+                      <tr>
+                        <td colspan="7">
+                          Data kebutuhan petugas akan ditampilkan di sini.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </article>
+
+            </div>
+          </section>
+
+          <!-- =====================================================
+              05. RINGKASAN RENCANA BULANAN
+          ====================================================== -->
+          <section class="simbok-dashboard-section">
+
+            <div class="simbok-dashboard-section-title">
+              <div class="simbok-dashboard-title-icon" aria-hidden="true">
+                <svg><use href="#dash-icon-layers"></use></svg>
+              </div>
+              <div>
+                <h3>Ringkasan Rencana Bulanan</h3>
+                <p>Rekap pagu, rencana kegiatan bulanan, dan capaian terhadap pagu.</p>
+              </div>
+            </div>
+
+            <div class="simbok-dashboard-monthly-layout">
+
+              <!-- Empat indikator POA. -->
+              <div class="simbok-dashboard-monthly-stats">
+
+                <article class="simbok-dashboard-stat stat-blue">
+                  <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-wallet"></use></svg>
+                  </span>
+                  <div>
+                    <span>Total Pagu</span>
+                    <strong id="simbokDashboardPoaPagu">Rp0</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-dashboard-stat stat-purple">
+                  <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-chart"></use></svg>
+                  </span>
+                  <div>
+                    <span>Total Rencana</span>
+                    <strong id="simbokDashboardPoaTotal">Rp0</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-dashboard-stat stat-orange">
+                  <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-percent"></use></svg>
+                  </span>
+                  <div>
+                    <span>Capaian Rencana</span>
+                    <strong id="simbokDashboardPoaPercent">0%</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-dashboard-stat stat-green">
+                  <span class="simbok-dashboard-stat-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-coins"></use></svg>
+                  </span>
+                  <div>
+                    <span>Sisa Pagu</span>
+                    <strong id="simbokDashboardPoaRemaining">Rp0</strong>
+                  </div>
+                </article>
+
+              </div>
+
+              <!-- Area grafik rencana bulanan. -->
+              <article class="simbok-dashboard-card simbok-dashboard-monthly-chart-card">
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon" aria-hidden="true">
+                    <svg><use href="#dash-icon-chart"></use></svg>
+                  </span>
+                  <h4>Grafik Rencana Bulanan</h4>
+                </div>
+
+                <div id="simbokDashboardPoaChart">
+                  <div class="simbok-dashboard-empty">
+                    Grafik rencana bulanan akan ditampilkan di sini.
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </section>          
+
         </div>
       </section>
       
