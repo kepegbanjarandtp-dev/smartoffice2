@@ -5026,12 +5026,39 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     volume: stage.months.reduce((sum, month) => sum + monthVolumes[month], 0)
   }));
 
+  // Target Tahap 3 sebesar 35% dari total pagu.
   const targetTahap3 = totalPagu * 0.35;
+
+  // Akumulasi RPD Tahap 1 dan Tahap 2.
+  const akumulasiRPDTahap12 =
+    stageTotals[0].total + stageTotals[1].total;
+
+  // Persentase akumulasi RPD terhadap total pagu.
   const realisasiTahap3Percent = totalPagu > 0
-    ? (stageTotals[2].total / totalPagu) * 100
+    ? (akumulasiRPDTahap12 / totalPagu) * 100
     : 0;
 
-  const selisihTargetTahap3 = stageTotals[2].total - targetTahap3;
+  // Selisih akumulasi RPD terhadap target Tahap 3.
+  const selisihTargetTahap3 =
+    akumulasiRPDTahap12 - targetTahap3;
+
+  // Cari bulan pertama ketika akumulasi RPD mencapai target 35% pagu.
+  let akumulasiRPDPerBulan = 0;
+  let bulanTercapaiTarget3 = null;
+
+  months.some(month => {
+    akumulasiRPDPerBulan += Number(monthTotals[month] || 0);
+
+    if (
+      totalPagu > 0 &&
+      akumulasiRPDPerBulan >= targetTahap3
+    ) {
+      bulanTercapaiTarget3 = month;
+      return true;
+    }
+
+    return false;
+  });
 
   // =====================================================
   // RINGKASAN KOMPONEN BELANJA UNTUK DOKUMEN CETAK
@@ -5222,6 +5249,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const barStep = (plotRight - plotLeft) / months.length;
 
   let cumulative = 0;
+  let previousPct = null;
 
   const barRects = [];
   const monthLabels = [];
@@ -5241,7 +5269,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     const barHeight = (value / maxMonthly) * (plotBottom - plotTop) * 0.85;
     const x = plotLeft + index * barStep + 7;
     const y = plotBottom - barHeight;
-
+    
     barRects.push(`
       <rect
         x="${x.toFixed(1)}"
@@ -5260,7 +5288,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         text-anchor="middle"
         font-size="7"
         font-weight="bold"
-        fill="#1e293b"
+        fill="${value > 0 ? "#17365d" : "#334155"}"
       >${displayValue(value)}</text>
     `);
 
@@ -5283,16 +5311,34 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
 
     linePoints.push(`${pointX.toFixed(1)},${pointY.toFixed(1)}`);
 
-    lineLabels.push(`
-      <text
-        x="${pointX.toFixed(1)}"
-        y="${Math.max(plotTop + 10, pointY - 9).toFixed(1)}"
-        text-anchor="middle"
-        font-size="8"
-        font-weight="bold"
-        fill="#c56b13"
-      >${formatPercent(pct)}%</text>
-    `);
+    // Label persentase selalu ditempatkan cukup jauh di atas garis.
+    if (
+      previousPct === null ||
+      Math.abs(pct - previousPct) > 0.001
+    ) {
+      // Label persentase ditempatkan di bawah garis oranye.
+      const labelY = Math.min(
+        plotBottom - 12,
+        pointY + 20
+      );
+
+      lineLabels.push(`
+        <text
+          x="${pointX.toFixed(1)}"
+          y="${labelY.toFixed(1)}"
+          text-anchor="middle"
+          font-size="8"
+          font-weight="bold"
+          fill="#c56b13"
+          paint-order="stroke"
+          stroke="#ffffff"
+          stroke-width="3"
+          stroke-linejoin="round"
+        >${formatPercent(pct)}%</text>
+      `);
+    }
+
+    previousPct = pct;
   });
 
   const monthlyChart = `
@@ -5440,14 +5486,22 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       <strong>${simbokFormatPrintCurrency(targetTahap3)}</strong>
 
       <small>
-        RPD Tahap 3:
-        ${simbokFormatPrintCurrency(stageTotals[2].total)}
-        (${formatPercent(realisasiTahap3Percent)}%)
+        Akumulasi RPD Tahap 1 + 2:
+        ${simbokFormatPrintCurrency(akumulasiRPDTahap12)}
+        (${formatPercent(realisasiTahap3Percent)}% dari pagu)
       </small>
 
       <small class="target-result">
-        ${targetStatus} ·
-        Selisih ${simbokFormatPrintCurrency(Math.abs(selisihTargetTahap3))}
+        ${
+          selisihTargetTahap3 >= 0
+            ? `Melebihi target sebesar ${simbokFormatPrintCurrency(selisihTargetTahap3)}`
+            : `Belum mencapai target, kurang ${simbokFormatPrintCurrency(Math.abs(selisihTargetTahap3))}`
+        }
+        ${
+          bulanTercapaiTarget3
+            ? ` · Target 35% tercapai pada bulan ${bulanTercapaiTarget3}.`
+            : ""
+        }
       </small>
     </div>
   `;
@@ -5718,6 +5772,56 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         .rpd-detail-page .first-month {
           break-before: auto;
           page-break-before: auto;
+        }
+
+        /* Definisi operasional pada awal halaman kedua. */
+        .print-definition {
+          margin: 0 0 12px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .print-definition h3 {
+          margin: 0 0 6px;
+          padding: 6px 8px;
+          border: 1px solid #777;
+          background: #e8edf3;
+          color: #222;
+          font-size: 10px;
+          font-weight: bold;
+        }
+
+        /* Kotak definisi operasional fleksibel mengikuti isi teks. */
+        .print-definition-content {
+          display: block;
+          width: 100%;
+          height: auto;
+          min-height: 0;
+          box-sizing: border-box;
+
+          margin: 0;
+          padding: 8px 10px;
+
+          border: 1px solid #b8c0ca;
+          background: #fff;
+          color: #333;
+
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 9px;
+          line-height: 1.6;
+
+          text-align: justify;
+          text-indent: 0;
+
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+
+        /* Pastikan paragraf tidak memiliki margin otomatis. */
+        .print-definition-content p {
+          margin: 0;
+          text-align: justify !important;
+          text-indent: 0;
         }
 
         /* Ringkasan dijaga agar tidak terpotong antarhalaman */
@@ -6072,18 +6176,27 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
         </div>
        
       </section>
-
-      <!-- HALAMAN KEDUA: RINGKASAN KOMPONEN DAN RPD BULANAN -->
+      
+      <!-- HALAMAN KEDUA: DEFINISI, RINGKASAN KOMPONEN DAN RPD BULANAN -->
       <div class="rpd-detail-page">
+
+        <!-- Definisi operasional dari Master Detail Menu -->
+        <section class="print-definition">
+
+          <h3>DEFINISI OPERASIONAL</h3>
+
+          <div class="print-definition-content">
+            ${escape(master.definisiOperasional || "Belum ada definisi operasional.")}
+          </div>
+
+        </section>
 
         <!-- Ringkasan komponen belanja -->
         ${componentSummaryHTML}
-        
+
         <!-- Judul bagian rencana penggunaan dana bulanan -->
         <section class="print-monthly-summary">
-
           <h3>RENCANA PENGGUNAAN DANA BULANAN</h3>
-
         </section>
 
         <!-- Rincian RPD Januari sampai Desember -->
@@ -10528,11 +10641,937 @@ function simbokPrintPoa() {
 }
 
 
+/* ================================================================================================
+   SIMBOK — DASHBOARD
+================================================================================================ */
+
+/* ======================================================
+   SIMBOK DASHBOARD — ANGGARAN PER MENU
+   Mengelompokkan total pagu berdasarkan Menu Master.
+====================================================== */
+
+function simbokDashboardRenderAnggaranPerMenu(tahun) {
+  // Ambil elemen tujuan pada Dashboard.
+  const container = document.getElementById(
+    "simbokDashboardMenuBudget"
+  );
+
+  if (!container) return;
+
+  // Ambil Master sesuai tahun anggaran.
+  const masters = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === Number(tahun)
+  );
+
+  // Kelompokkan pagu berdasarkan kode Menu.
+  const menuMap = new Map();
+
+  masters.forEach(master => {
+    const kode = String(master.kodeMenu || "").trim();
+    const nama = String(master.namaMenu || "").trim();
+
+    if (!kode) return;
+
+    if (!menuMap.has(kode)) {
+      menuMap.set(kode, {
+        kode,
+        nama,
+        totalPagu: 0
+      });
+    }
+
+    const menu = menuMap.get(kode);
+
+    // Akumulasi pagu seluruh Detail Menu.
+    menu.totalPagu += simbokNumber(master.totalPagu);
+  });
+
+  // Urutkan berdasarkan kode Menu.
+  const daftarMenu = Array.from(menuMap.values())
+    .sort((a, b) => a.kode.localeCompare(b.kode));
+
+  // Tampilkan kondisi jika belum ada data.
+  if (!daftarMenu.length) {
+    container.innerHTML = `
+      <div class="simbok-dashboard-empty">
+        Belum ada data anggaran untuk tahun ${tahun}.
+      </div>
+    `;
+    return;
+  }
+
+  // Hitung total pagu seluruh Menu.
+  const totalPagu = daftarMenu.reduce(
+    (total, menu) => total + menu.totalPagu,
+    0
+  );
+
+  // Tampilkan daftar anggaran per Menu.
+  container.innerHTML = daftarMenu.map(menu => {
+    const persentase = totalPagu > 0
+      ? (menu.totalPagu / totalPagu) * 100
+      : 0;
+
+    return `
+      <div style="
+        display:grid;
+        gap:6px;
+        padding:10px 0;
+        border-bottom:1px solid #edf1f6;
+      ">
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:flex-start;
+          gap:10px;
+        ">
+          <div style="min-width:0;">
+            <strong style="
+              display:block;
+              color:#203b60;
+              font-size:11px;
+            ">
+              ${simbokEscape(menu.kode)} — ${simbokEscape(menu.nama)}
+            </strong>
+          </div>
+
+          <strong style="
+            flex-shrink:0;
+            color:#1768df;
+            font-size:11px;
+          ">
+            ${simbokCurrency(menu.totalPagu)}
+          </strong>
+        </div>
+
+        <div style="
+          height:6px;
+          overflow:hidden;
+          border-radius:99px;
+          background:#e8eef7;
+        ">
+          <div style="
+            width:${Math.min(persentase, 100)}%;
+            height:100%;
+            border-radius:99px;
+            background:#2874e8;
+          "></div>
+        </div>
+
+        <small style="color:#8190a5;font-size:9px;">
+          ${persentase.toFixed(1)}% dari total pagu
+        </small>
+      </div>
+    `;
+  }).join("");
+}
 
 
 /* ======================================================
-   SIMBOK — INISIALISASI DAN PENGELOLAAN HALAMAN
+   SIMBOK DASHBOARD — KOMPOSISI ANGGARAN PER MENU
+   Menampilkan diagram donat berdasarkan total pagu Menu.
 ====================================================== */
+function simbokDashboardRenderKomposisiMenu(tahun) {
+  // Ambil elemen komposisi anggaran Dashboard.
+  const container = document.getElementById(
+    "simbokDashboardMenuComposition"
+  );
+
+  if (!container) return;
+
+  // Palet warna premium untuk setiap kelompok Menu.
+  const colors = [
+    "#2878e8",
+    "#8b5cf6",
+    "#10a879",
+    "#f59e0b",
+    "#ec6288",
+    "#06a6b8",
+    "#6476d9",
+    "#a3a3a3"
+  ];
+
+  // Ambil Master sesuai tahun anggaran terpilih.
+  const masters = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === Number(tahun)
+  );
+
+  // Kelompokkan total pagu berdasarkan kode Menu.
+  const menuMap = new Map();
+
+  masters.forEach(master => {
+    const kode = String(master.kodeMenu || "").trim();
+    const nama = String(master.namaMenu || "").trim();
+
+    if (!kode) return;
+
+    if (!menuMap.has(kode)) {
+      menuMap.set(kode, {
+        kode,
+        nama,
+        totalPagu: 0
+      });
+    }
+
+    menuMap.get(kode).totalPagu +=
+      simbokNumber(master.totalPagu);
+  });
+
+  // Urutkan berdasarkan total pagu terbesar.
+  const daftarMenu = Array.from(menuMap.values())
+    .filter(menu => menu.totalPagu > 0)
+    .sort((a, b) => b.totalPagu - a.totalPagu);
+
+  // Hitung keseluruhan pagu.
+  const totalPagu = daftarMenu.reduce(
+    (total, menu) => total + menu.totalPagu,
+    0
+  );
+
+  // Tampilkan kondisi kosong jika belum ada anggaran.
+  if (!daftarMenu.length || totalPagu <= 0) {
+    container.innerHTML = `
+      <div class="simbok-dashboard-empty">
+        Belum ada komposisi anggaran untuk tahun ${tahun}.
+      </div>
+    `;
+    return;
+  }
+
+  // Pengaturan geometri diagram donat.
+  const radius = 76;
+  const circumference = 2 * Math.PI * radius;
+  let accumulated = 0;
+
+  // Bentuk setiap segmen diagram berdasarkan proporsi pagu.
+  const donutSegments = daftarMenu.map((menu, index) => {
+    const percentage = menu.totalPagu / totalPagu * 100;
+    const segmentLength = circumference * percentage / 100;
+    const offset = accumulated;
+
+    accumulated += segmentLength;
+
+    return `
+      <circle
+        cx="110"
+        cy="110"
+        r="${radius}"
+        fill="none"
+        stroke="${colors[index % colors.length]}"
+        stroke-width="25"
+        stroke-dasharray="${segmentLength} ${circumference - segmentLength}"
+        stroke-dashoffset="${-offset}"
+        transform="rotate(-90 110 110)"
+      />
+    `;
+  }).join("");
+
+  // Bentuk legenda dengan nilai dan persentase setiap Menu.
+  const legendItems = daftarMenu.map((menu, index) => {
+    const percentage = menu.totalPagu / totalPagu * 100;
+
+    return `
+      <div class="simbok-dashboard-donut-item">
+        <span
+          class="simbok-dashboard-donut-dot"
+          style="background:${colors[index % colors.length]}"
+        ></span>
+
+        <div class="simbok-dashboard-donut-info">
+          <strong>${simbokEscape(menu.nama)}</strong>
+          <div>
+            <span>${simbokCurrency(menu.totalPagu)}</span>
+            <small>${percentage.toFixed(1)}%</small>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // Render diagram dan legenda ke Dashboard.
+  container.innerHTML = `
+    <div class="simbok-dashboard-donut-layout">
+
+      <div class="simbok-dashboard-donut-chart">
+        <svg
+          viewBox="0 0 220 220"
+          role="img"
+          aria-label="Diagram komposisi anggaran per menu tahun ${tahun}"
+        >
+          <circle
+            cx="110"
+            cy="110"
+            r="${radius}"
+            fill="none"
+            stroke="#edf1f7"
+            stroke-width="25"
+          />
+
+          ${donutSegments}
+
+          <text
+            x="110"
+            y="101"
+            text-anchor="middle"
+            class="simbok-dashboard-donut-label"
+          >
+            TOTAL PAGU
+          </text>
+
+          <text
+            x="110"
+            y="122"
+            text-anchor="middle"
+            class="simbok-dashboard-donut-total"
+          >
+            ${daftarMenu.length} Menu
+          </text>
+        </svg>
+      </div>
+
+      <div class="simbok-dashboard-donut-legend">
+        ${legendItems}
+      </div>
+
+    </div>
+
+    <div class="simbok-dashboard-donut-footer">
+      <span>Total keseluruhan anggaran</span>
+      <strong>${simbokCurrency(totalPagu)}</strong>
+    </div>
+  `;
+}
+
+
+/* ======================================================
+   SIMBOK DASHBOARD — KOMPOSISI RINCIAN MENU
+   Menghitung jumlah Rincian Menu untuk setiap Menu.
+   Tidak menampilkan persentase atau nominal anggaran.
+====================================================== */
+function simbokDashboardRenderRincianMenu() {
+  // Ambil elemen tujuan card Komposisi Rincian Menu.
+  const container = document.getElementById(
+    "simbokDashboardRincianMenuComposition"
+  );
+
+  if (!container) return;
+
+  // Ambil seluruh Menu yang berstatus AKTIF.
+  const daftarMenu = SIMBOK_REF.menu.filter(item =>
+    String(item.STATUS || "").trim().toUpperCase() === "AKTIF"
+  );
+
+  // Hitung jumlah Rincian Menu aktif berdasarkan kode Menu.
+  const rincianMap = new Map();
+
+  SIMBOK_REF.rincian
+    .filter(item =>
+      String(item.STATUS || "").trim().toUpperCase() === "AKTIF"
+    )
+    .forEach(item => {
+      const kodeMenu = String(item["KODE MENU"] || "").trim();
+      const kodeRincian = String(
+        item["KODE RINCIAN MENU"] || ""
+      ).trim();
+
+      if (!kodeMenu || !kodeRincian) return;
+
+      // Hindari menghitung kode Rincian Menu yang sama dua kali.
+      if (!rincianMap.has(kodeMenu)) {
+        rincianMap.set(kodeMenu, new Set());
+      }
+
+      rincianMap.get(kodeMenu).add(kodeRincian);
+    });
+
+  // Gabungkan nama Menu dengan jumlah Rincian Menu.
+  const hasil = daftarMenu.map(menu => {
+    const kode = String(menu["KODE MENU"] || "").trim();
+    const rincian = rincianMap.get(kode);
+
+    return {
+      kode,
+      nama: String(menu.MENU || "").trim(),
+      jumlah: rincian ? rincian.size : 0
+    };
+  });
+
+  // Urutkan berdasarkan jumlah rincian terbanyak.
+  hasil.sort((a, b) =>
+    b.jumlah - a.jumlah ||
+    a.kode.localeCompare(b.kode, "id")
+  );
+
+  // Hitung total seluruh Rincian Menu.
+  const totalRincian = hasil.reduce(
+    (total, item) => total + item.jumlah,
+    0
+  );
+
+  // Tentukan jumlah tertinggi untuk skala bar visual.
+  const jumlahMaksimal = Math.max(
+    ...hasil.map(item => item.jumlah),
+    1
+  );
+
+  // Tampilkan kondisi kosong jika belum ada data.
+  if (!hasil.length) {
+    container.innerHTML = `
+      <div class="simbok-dashboard-empty">
+        Data Rincian Menu belum tersedia.
+      </div>
+    `;
+    return;
+  }
+
+  // Buat daftar Menu beserta angka dan bar pembanding.
+  const rows = hasil.map((item, index) => {
+    const barWidth = item.jumlah / jumlahMaksimal * 100;
+
+    return `
+      <div class="simbok-dashboard-rincian-row">
+
+        <div class="simbok-dashboard-rincian-info">
+          <span class="simbok-dashboard-rincian-number">
+            ${String(index + 1).padStart(2, "0")}
+          </span>
+
+          <div class="simbok-dashboard-rincian-name">
+            <strong>${simbokEscape(item.kode)}</strong>
+            <span>${simbokEscape(item.nama)}</span>
+          </div>
+
+          <strong class="simbok-dashboard-rincian-count">
+            ${item.jumlah}
+            <small>Rincian</small>
+          </strong>
+        </div>
+
+        <div class="simbok-dashboard-rincian-track">
+          <span style="width:${barWidth}%"></span>
+        </div>
+
+      </div>
+    `;
+  }).join("");
+
+  // Tampilkan daftar dan total jumlah rincian.
+  container.innerHTML = `
+    <div class="simbok-dashboard-rincian-list">
+      ${rows}
+    </div>
+
+    <div class="simbok-dashboard-rincian-footer">
+      <span>Total seluruh Rincian Menu</span>
+      <strong>${totalRincian} Rincian</strong>
+    </div>
+  `;
+}
+
+
+
+/* ======================================================
+   SIMBOK DASHBOARD — KOMPOSISI KOMPONEN BELANJA
+   Donut menampilkan kelompok rekening belanja.
+   Rincian di bawah menampilkan jenis belanja dan pagu.
+====================================================== */
+
+function simbokDashboardRenderKomponenBelanja(tahun) {
+  // Ambil elemen tujuan card Komponen Belanja.
+  const container = document.getElementById(
+    "simbokDashboardKomponenBelanjaComposition"
+  );
+
+  if (!container) return;
+
+  // Warna untuk masing-masing kelompok rekening.
+  const colors = [
+    "#2878e8",
+    "#8b5cf6",
+    "#10a879",
+    "#f59e0b",
+    "#ec6288",
+    "#06a6b8",
+    "#64748b"
+  ];
+
+  // Ambil Master sesuai tahun anggaran terpilih.
+  const masters = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === Number(tahun)
+  );
+
+  // Kelompokkan komponen berdasarkan rekening dan jenis belanja.
+  const kelompokMap = new Map();
+
+  masters.forEach(master => {
+    const components = Array.isArray(master.komponenBelanja)
+      ? master.komponenBelanja
+      : [];
+
+    components.forEach(item => {
+      const kodeRekening = String(
+        item.kodeRekeningBelanja || ""
+      ).trim();
+
+      const namaRekening = String(
+        item.namaRekeningBelanja || ""
+      ).trim();
+
+      const jenisBelanja = String(
+        item.jenisBelanja || ""
+      ).trim();
+
+      const totalPagu = simbokNumber(item.totalPagu);
+
+      // Abaikan komponen yang tidak memiliki nama atau nilai pagu.
+      if (!namaRekening || !jenisBelanja || totalPagu <= 0) return;
+
+      const kelompokKey = `${kodeRekening}||${namaRekening}`;
+
+      if (!kelompokMap.has(kelompokKey)) {
+        kelompokMap.set(kelompokKey, {
+          kode: kodeRekening,
+          nama: namaRekening,
+          totalPagu: 0,
+          rincianMap: new Map()
+        });
+      }
+
+      const kelompok = kelompokMap.get(kelompokKey);
+
+      kelompok.totalPagu += totalPagu;
+
+      // Gabungkan jenis belanja yang sama dalam satu kelompok.
+      if (!kelompok.rincianMap.has(jenisBelanja)) {
+        kelompok.rincianMap.set(jenisBelanja, {
+          nama: jenisBelanja,
+          totalPagu: 0
+        });
+      }
+
+      kelompok.rincianMap.get(jenisBelanja).totalPagu += totalPagu;
+    });
+  });
+
+  // Ubah hasil pengelompokan menjadi array dan urutkan pagu terbesar.
+  const kelompokList = Array.from(kelompokMap.values())
+    .map(kelompok => ({
+      ...kelompok,
+      rincian: Array.from(kelompok.rincianMap.values())
+        .sort((a, b) => b.totalPagu - a.totalPagu)
+    }))
+    .sort((a, b) => b.totalPagu - a.totalPagu);
+
+  // Hitung total seluruh kelompok rekening.
+  const totalPagu = kelompokList.reduce(
+    (total, kelompok) => total + kelompok.totalPagu,
+    0
+  );
+
+  // Tampilkan kondisi kosong jika belum ada data.
+  if (!kelompokList.length || totalPagu <= 0) {
+    container.innerHTML = `
+      <div class="simbok-dashboard-empty">
+        Belum ada komponen belanja untuk tahun ${tahun}.
+      </div>
+    `;
+    return;
+  }
+
+  // Siapkan diagram donat berdasarkan kelompok rekening.
+  const radius = 76;
+  const circumference = 2 * Math.PI * radius;
+  let accumulated = 0;
+
+  const donutSegments = kelompokList.map((kelompok, index) => {
+    const percentage = kelompok.totalPagu / totalPagu * 100;
+    const segmentLength = circumference * percentage / 100;
+    const offset = accumulated;
+
+    accumulated += segmentLength;
+
+    return `
+      <circle
+        cx="110"
+        cy="110"
+        r="${radius}"
+        fill="none"
+        stroke="${colors[index % colors.length]}"
+        stroke-width="25"
+        stroke-dasharray="${segmentLength} ${circumference - segmentLength}"
+        stroke-dashoffset="${-offset}"
+        transform="rotate(-90 110 110)"
+      />
+    `;
+  }).join("");
+
+  // Buat legenda kelompok rekening di bawah diagram.
+  const legendItems = kelompokList.map((kelompok, index) => {
+    const percentage = kelompok.totalPagu / totalPagu * 100;
+
+    return `
+      <div class="simbok-dashboard-component-legend-item">
+        <span
+          class="simbok-dashboard-component-dot"
+          style="background:${colors[index % colors.length]}"
+        ></span>
+
+        <div>
+          <strong>${simbokEscape(kelompok.nama)}</strong>
+          <span>
+            ${simbokCurrency(kelompok.totalPagu)}
+            <small>${percentage.toFixed(1)}%</small>
+          </span>
+        </div>
+      </div>
+    `;
+  }).join("");
+  
+  // Siapkan seluruh rincian jenis belanja untuk isi modal.
+  const modalDetailGroups = kelompokList.map((kelompok, index) => {
+    const rincianRows = kelompok.rincian.map(item => `
+      <div class="simbok-dashboard-component-detail-row">
+        <span>${simbokEscape(item.nama)}</span>
+        <strong>${simbokCurrency(item.totalPagu)}</strong>
+      </div>
+    `).join("");
+
+    return `
+      <div class="simbok-dashboard-component-group">
+
+        <div class="simbok-dashboard-component-group-title">
+          <span
+            class="simbok-dashboard-component-group-marker"
+            style="background:${colors[index % colors.length]}"
+          ></span>
+
+          <strong>${simbokEscape(kelompok.nama)}</strong>
+          <small>${kelompok.rincian.length} jenis</small>
+        </div>
+
+        <div class="simbok-dashboard-component-detail-list">
+          ${rincianRows}
+        </div>
+
+        <div class="simbok-dashboard-component-subtotal">
+          <span>Subtotal kelompok</span>
+          <strong>${simbokCurrency(kelompok.totalPagu)}</strong>
+        </div>
+
+      </div>
+    `;
+  }).join("");
+
+  // Hitung jumlah seluruh jenis belanja.
+  const totalJenisBelanja = kelompokList.reduce(
+    (total, kelompok) => total + kelompok.rincian.length,
+    0
+  );
+
+  // Tampilkan diagram di atas, kemudian legenda dan rincian di bawahnya.
+  container.innerHTML = `
+    <div class="simbok-dashboard-component-visual">
+
+      <div class="simbok-dashboard-component-donut">
+        <svg
+          viewBox="0 0 220 220"
+          role="img"
+          aria-label="Komposisi komponen belanja tahun ${tahun}"
+        >
+          <circle
+            cx="110"
+            cy="110"
+            r="${radius}"
+            fill="none"
+            stroke="#edf1f7"
+            stroke-width="25"
+          />
+
+          ${donutSegments}
+
+          <text
+            x="110"
+            y="101"
+            text-anchor="middle"
+            class="simbok-dashboard-donut-label"
+          >
+            TOTAL PAGU
+          </text>
+
+          <text
+            x="110"
+            y="122"
+            text-anchor="middle"
+            class="simbok-dashboard-donut-total"
+          >
+            ${kelompokList.length} Kelompok
+          </text>
+        </svg>
+      </div>
+
+      <div class="simbok-dashboard-component-legend">
+        ${legendItems}
+      </div>
+
+    </div>
+    
+    <!-- Tombol untuk membuka rincian jenis belanja. -->
+    <button
+      type="button"
+      class="simbok-dashboard-component-detail-trigger"
+      data-simbok-component-detail-open
+    >
+      <span>
+        <strong>Rincian Jenis Belanja</strong>
+        <small>${totalJenisBelanja} jenis belanja</small>
+      </span>
+
+      <span class="simbok-dashboard-component-detail-action">
+        Lihat Detail
+        <span aria-hidden="true">›</span>
+      </span>
+    </button>
+
+    <div class="simbok-dashboard-donut-footer">
+      <span>Total seluruh komponen belanja</span>
+      <strong>${simbokCurrency(totalPagu)}</strong>
+    </div>
+
+    <!-- Modal rincian seluruh jenis belanja. -->
+    <div
+      class="simbok-dashboard-component-modal"
+      data-simbok-component-detail-modal
+      hidden
+    >
+      <div class="simbok-dashboard-component-modal-panel">
+
+        <div class="simbok-dashboard-component-modal-header">
+          <div>
+            <span>DETAIL ANGGARAN</span>
+            <h3>Rincian Komponen Belanja</h3>
+            <p>Tahun Anggaran ${tahun}</p>
+          </div>
+
+          <button
+            type="button"
+            class="simbok-dashboard-component-modal-close"
+            data-simbok-component-detail-close
+            aria-label="Tutup modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="simbok-dashboard-component-modal-body">
+          ${modalDetailGroups}
+        </div>
+
+        <div class="simbok-dashboard-component-modal-footer">
+          <span>Total seluruh komponen belanja</span>
+          <strong>${simbokCurrency(totalPagu)}</strong>
+        </div>
+
+      </div>
+    </div>
+
+  `;
+
+  // Aktifkan tombol Detail dan kontrol modal.
+  simbokDashboardBindKomponenDetail();
+}
+
+
+/* ======================================================
+   SIMBOK DASHBOARD — KONTROL MODAL KOMPONEN BELANJA
+====================================================== */
+
+// Membuka atau menutup modal rincian komponen belanja.
+function simbokDashboardToggleKomponenDetail(buka) {
+  const modal = document.querySelector(
+    "[data-simbok-component-detail-modal]"
+  );
+
+  if (!modal) return;
+
+  // Tampilkan atau sembunyikan modal.
+  modal.hidden = !buka;
+
+  // Kunci scroll halaman ketika modal terbuka.
+  document.body.classList.toggle(
+    "simbok-dashboard-modal-open",
+    buka
+  );
+}
+
+
+// Memasang event tombol Detail dan tombol Tutup.
+function simbokDashboardBindKomponenDetail() {
+  const container = document.getElementById(
+    "simbokDashboardKomponenBelanjaComposition"
+  );
+
+  // Hindari pemasangan event listener berulang.
+  if (!container || container.dataset.modalBound === "true") {
+    return;
+  }
+
+  container.dataset.modalBound = "true";
+
+  // Gunakan event delegation untuk tombol di dalam card.
+  container.addEventListener("click", function(event) {
+    const openButton = event.target.closest(
+      "[data-simbok-component-detail-open]"
+    );
+
+    const closeButton = event.target.closest(
+      "[data-simbok-component-detail-close]"
+    );
+
+    const modal = event.target.closest(
+      "[data-simbok-component-detail-modal]"
+    );
+
+    // Klik tombol Lihat Detail.
+    if (openButton) {
+      simbokDashboardToggleKomponenDetail(true);
+      return;
+    }
+
+    // Klik tombol tutup atau area luar modal.
+    if (closeButton || (modal && event.target === modal)) {
+      simbokDashboardToggleKomponenDetail(false);
+    }
+  });
+
+  // Tutup modal menggunakan tombol Escape.
+  document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+      simbokDashboardToggleKomponenDetail(false);
+    }
+  });
+}
+
+
+/* ======================================================
+   SIMBOK DASHBOARD — RINGKASAN UMUM
+   Mengambil pagu Master dan total rencana dari data POA.
+====================================================== */
+async function simbokDashboardRenderRingkasanUmum() {
+  // Ambil tahun anggaran yang sedang dipilih.
+  const tahun = Number(
+    document.getElementById("simbokPlanYearMaster")?.value || 2027
+  );
+
+  // Tampilkan tahun anggaran aktif pada header Dashboard.
+  const yearElement = document.getElementById(
+    "simbokDashboardYear"
+  );
+
+  if (yearElement) {
+    yearElement.textContent = `Tahun Anggaran: ${tahun}`;
+  }
+
+  // Ambil Master sesuai tahun anggaran.
+  const dataMaster = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === tahun
+  );
+
+  // Hitung total pagu.
+  const totalPagu = dataMaster.reduce(
+    (total, master) => total + simbokNumber(master.totalPagu),
+    0
+  );
+
+  // Pastikan data POA sudah tersedia.
+  if (!simbokPoaLoaded) {
+    await simbokLoadPoa();
+  }
+
+  // Hitung total rencana POA Januari sampai Desember.
+  const totalRencana = dataMaster.reduce((grandTotal, master) => {
+    const totalMaster = SIMBOK_RPD_MONTHS.reduce(
+      (totalBulan, namaBulan, index) => {
+        const poa = simbokGetPoa(master, index + 1);
+
+        return totalBulan + simbokNumber(poa?.totalRencana);
+      },
+      0
+    );
+
+    return grandTotal + totalMaster;
+  }, 0);
+
+  // Tampilkan Total Pagu.
+  const paguElement = document.getElementById(
+    "simbokDashboardTotalPagu"
+  );
+
+  if (paguElement) {
+    paguElement.textContent = simbokCurrency(totalPagu);
+  }
+
+  // Tampilkan Total Rencana Bulanan.
+  const rencanaElement = document.getElementById(
+    "simbokDashboardTotalRencana"
+  );
+
+  if (rencanaElement) {
+    rencanaElement.textContent = simbokCurrency(totalRencana);
+  }
+
+  // Catat waktu terakhir Dashboard berhasil diperbarui.
+  const updateElement = document.getElementById(
+    "simbokDashboardLastUpdate"
+  );
+
+  if (updateElement) {
+    const now = new Date();
+
+    const updateTime = new Intl.DateTimeFormat("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).format(now);
+
+    updateElement.textContent = `Update: ${updateTime}`;
+  }
+
+  // Tampilkan rincian anggaran berdasarkan Menu.
+  simbokDashboardRenderAnggaranPerMenu(tahun);
+
+  // Tampilkan diagram komposisi anggaran berdasarkan Menu.
+  simbokDashboardRenderKomposisiMenu(tahun);
+
+  // Tampilkan jumlah Rincian Menu per Menu.
+  simbokDashboardRenderRincianMenu();
+
+  // Tampilkan komposisi komponen belanja.
+  simbokDashboardRenderKomponenBelanja(tahun);
+}
+
+
+
+
+
+/* ================================================================================================
+   SIMBOK — INISIALISASI DAN PENGELOLAAN HALAMAN
+================================================================================================ */
 
 /* Menginisialisasi modul perencanaan dan event halaman. */
 function simbokInitPlanning() {
@@ -11660,6 +12699,9 @@ function simbokInitPlanning() {
 
   simbokRenderMasters();
 
+  // Render ringkasan umum Dashboard.
+  simbokDashboardRenderRingkasanUmum();
+
   // Render awal Rencana Bulanan, termasuk ringkasan RPD.
   simbokRenderPoaCards();
 }
@@ -11697,6 +12739,9 @@ export async function smartofficeLoadPage() {
     await simbokLoadMasters();
 
     simbokInitPlanning();
+
+    // Kembalikan posisi halaman ke paling atas saat simBOK dibuka.
+    window.scrollTo(0, 0);
 
   } catch (error) {
     console.error("[simBOK] Gagal memuat master Firestore:", error);
