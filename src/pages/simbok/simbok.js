@@ -43,6 +43,14 @@ let simbokLastFocus = null;
 /* RPD */
 let simbokRPDData = [];
 let simbokRPDLoaded = false;
+let simbokRPDLoadPromise = null; // Mencegah pembacaan RPD berulang secara bersamaan.
+
+// Menyimpan pengaturan Petugas Efektif berdasarkan tahun.
+let simbokPetugasEfektifData = {};
+
+// Status pemuatan cache Petugas Efektif.
+let simbokPetugasEfektifLoaded = false;
+let simbokPetugasEfektifLoadPromise = null;
 
 let simbokRpdEditingMaster = null;
 let simbokRpdLastFocus = null;
@@ -201,30 +209,62 @@ async function simbokGetMasterCollection(collectionName) {
 /* Collection transaksi Master Kegiatan BOK. */
 const SIMBOK_COLLECTION_MASTER = "simbok_master_kegiatan_bok";
 
-/* Memuat Master Kegiatan BOK dari Firestore. */
-async function simbokLoadMasters() {
-  const records = await simbokGetMasterCollection(
-    SIMBOK_COLLECTION_MASTER
-  );
+// Status dan Promise cache Master Kegiatan.
+let simbokMastersLoaded = false;
+let simbokMastersLoadPromise = null;
 
-  simbokMasters = records.map((item, index) => ({
-    ...item,
+/* Memuat Master Kegiatan dengan cache agar tidak membaca Firestore berulang. */
+async function simbokLoadMasters(forceRefresh = false) {
 
-    // ID internal numerik dipertahankan sementara
-    // agar fungsi tampilan lama tidak rusak.
-    id: index + 1,
+  // Gunakan cache jika sudah pernah berhasil dimuat.
+  if (simbokMastersLoaded && !forceRefresh) {
+    return simbokMasters;
+  }
 
-    // ID dokumen asli Firestore untuk update dan delete.
-    firestoreId: item.id,
+  // Hindari pembacaan bersamaan.
+  if (simbokMastersLoadPromise) {
+    return simbokMastersLoadPromise;
+  }
 
-    tahunAnggaran: Number(item.tahunAnggaran),
-    komponenBelanja: Array.isArray(item.komponenBelanja)
-      ? item.komponenBelanja
-      : [],
-    totalPagu: Number(item.totalPagu || 0)
-  }));
+  simbokMastersLoadPromise = (async () => {
+    try {
+      const records = await simbokGetMasterCollection(
+        SIMBOK_COLLECTION_MASTER
+      );
 
-  simbokNextId = simbokMasters.length + 1;
+      simbokMasters = records.map((item, index) => ({
+        ...item,
+
+        // ID internal numerik dipertahankan agar fungsi lama tetap berjalan.
+        id: index + 1,
+
+        // ID dokumen asli Firestore untuk update dan delete.
+        firestoreId: item.id,
+
+        tahunAnggaran: Number(item.tahunAnggaran),
+        komponenBelanja: Array.isArray(item.komponenBelanja)
+          ? item.komponenBelanja
+          : [],
+        totalPagu: Number(item.totalPagu || 0)
+      }));
+
+      simbokNextId = simbokMasters.length + 1;
+
+      // Tandai cache berhasil dimuat, termasuk jika koleksi kosong.
+      simbokMastersLoaded = true;
+
+      return simbokMasters;
+
+    } catch (error) {
+      simbokMastersLoaded = false;
+      throw error;
+
+    } finally {
+      simbokMastersLoadPromise = null;
+    }
+  })();
+
+  return simbokMastersLoadPromise;
 }
 
 /* Memuat lima master referensi dari Firestore. */
@@ -2100,7 +2140,6 @@ async function simbokViewMaster(id) {
 /* ======================================================
    SIMBOK — PREMIUM FEEDBACK MODAL
 ====================================================== */
-
 function simbokShowFeedbackModal({
   type = "success",
   title = "",
@@ -2448,8 +2487,8 @@ async function simbokSaveMaster(event) {
       );
     }
 
-    // Ambil ulang data agar cache sesuai dengan Firestore.
-    await simbokLoadMasters();
+    // Paksa refresh setelah simpan atau edit Master berhasil.
+    await simbokLoadMasters(true);
 
     document.getElementById("simbokPlanYearMaster").value = year;
     document.getElementById("simbokPlanYearMonthly").value = year;
@@ -3022,29 +3061,49 @@ function simbokGetRPDDocumentId(master) {
   return `RPD_${master.tahunAnggaran}_${master.kodeDetailMenu}`;
 }
 
-/* Pemuatan data RPD */
-async function simbokLoadRPD() {
-  try {
-    const records = await simbokGetCollection("simbok_rpd");
+/* Memuat data RPD dengan cache agar tidak membaca Firestore berulang. */
+async function simbokLoadRPD(forceRefresh = false) {
 
-    simbokRPDData = records.map(item => ({
-      ...item,
-      tahunAnggaran: Number(item.tahunAnggaran || 0),
-      totalRPD: Number(item.totalRPD || 0),
-      komponenRPD: Array.isArray(item.komponenRPD)
-        ? item.komponenRPD
-        : []
-    }));
-
-    simbokRPDLoaded = true;
-
+  // Gunakan cache jika data sudah pernah berhasil dimuat.
+  if (!forceRefresh && simbokRPDLoaded) {
     return simbokRPDData;
-
-  } catch (error) {
-    console.error("Gagal memuat data RPD:", error);
-    simbokRPDLoaded = false;
-    throw error;
   }
+
+  // Gunakan proses pemuatan yang sedang berjalan jika ada.
+  if (simbokRPDLoadPromise) {
+    return simbokRPDLoadPromise;
+  }
+
+  simbokRPDLoadPromise = (async () => {
+    try {
+      const records = await simbokGetCollection("simbok_rpd");
+
+      simbokRPDData = records.map(item => ({
+        ...item,
+        tahunAnggaran: Number(item.tahunAnggaran || 0),
+        totalRPD: Number(item.totalRPD || 0),
+        komponenRPD: Array.isArray(item.komponenRPD)
+          ? item.komponenRPD
+          : []
+      }));
+
+      // Tetap dianggap berhasil meskipun koleksi kosong.
+      simbokRPDLoaded = true;
+
+      return simbokRPDData;
+
+    } catch (error) {
+      console.error("Gagal memuat data RPD:", error);
+      simbokRPDLoaded = false;
+      throw error;
+
+    } finally {
+      // Kosongkan Promise agar pemuatan berikutnya dapat dilakukan.
+      simbokRPDLoadPromise = null;
+    }
+  })();
+
+  return simbokRPDLoadPromise;
 }
 
 
@@ -3903,6 +3962,221 @@ function simbokGetRingkasanRPD(year, month = 0) {
 
     return total + totalBulan;
   }, 0);
+}
+
+
+
+// ======================================================
+// DASHBOARD — GRAFIK RPD BULANAN DAN KUMULATIF
+// ======================================================
+function simbokDashboardRenderRPDChart(tahun, totalPagu) {
+  const container = document.getElementById("simbokDashboardRpdChart");
+
+  if (!container) return;
+
+  // Pastikan data RPD sudah tersedia di cache.
+  if (!simbokRPDLoaded) {
+    container.innerHTML = `
+      <div class="text-muted">Memuat data RPD...</div>
+    `;
+    return;
+  }
+
+  // Ambil total RPD setiap bulan berdasarkan tahun.
+  const dataBulanan = SIMBOK_RPD_MONTHS.map((namaBulan, index) => {
+    return {
+      bulan: namaBulan,
+      total: simbokGetRingkasanRPD(tahun, index + 1)
+    };
+  });
+
+  // Hitung nilai tertinggi untuk skala grafik batang.
+  const nilaiMaksimum = Math.max(
+    ...dataBulanan.map(item => item.total),
+    1
+  );
+
+  // Hitung persentase kumulatif terhadap total pagu.
+  let akumulasi = 0;
+
+  const dataKumulatif = dataBulanan.map(item => {
+    akumulasi += item.total;
+
+    return totalPagu > 0
+      ? (akumulasi / totalPagu) * 100
+      : 0;
+  });
+
+  // Format nominal rupiah.
+  const formatRupiah = angka =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0
+    }).format(angka);
+
+  // Ukuran area grafik SVG.
+  const lebar = 720;
+  const tinggi = 230;
+  const kiri = 48;
+  const kanan = 18;
+  const atas = 20;
+  const bawah = 35;
+
+  const areaLebar = lebar - kiri - kanan;
+  const areaTinggi = tinggi - atas - bawah;
+  const jarak = areaLebar / 12;
+  const lebarBatang = jarak * 0.48;
+
+  // Format nominal ringkas untuk label di dalam grafik.
+  const formatNominalRingkas = angka => {
+    if (angka >= 1000000000) {
+      return "Rp" + (angka / 1000000000).toFixed(1).replace(/\.0$/, "") + " M";
+    }
+
+    if (angka >= 1000000) {
+      return "Rp" + (angka / 1000000).toFixed(1).replace(/\.0$/, "") + " jt";
+    }
+
+    if (angka >= 1000) {
+      return "Rp" + (angka / 1000).toFixed(0) + " rb";
+    }
+
+    return "Rp" + angka.toLocaleString("id-ID");
+  };
+
+  // Buat batang grafik RPD bulanan.
+  const batang = dataBulanan.map((item, index) => {
+    const tinggiBatang =
+      (item.total / nilaiMaksimum) * areaTinggi;
+
+    const x = kiri + (index * jarak) + ((jarak - lebarBatang) / 2);
+    const y = atas + areaTinggi - tinggiBatang;
+
+    return `
+      <rect
+        x="${x}"
+        y="${y}"
+        width="${lebarBatang}"
+        height="${tinggiBatang}"
+        rx="4"
+        fill="#3B82F6"
+      >
+        <title>${item.bulan}: ${formatRupiah(item.total)}</title>
+      </rect>
+
+      <!-- Label nominal RPD di atas batang. -->
+      <text
+        x="${x + (lebarBatang / 2)}"
+        y="${Math.max(11, y - 5)}"
+        text-anchor="middle"
+        font-size="8"
+        font-weight="600"
+        fill="currentColor"
+      >${formatNominalRingkas(item.total)}</text>
+    `;
+  }).join("");
+
+  // Buat garis persentase kumulatif.
+  const titikGaris = dataKumulatif.map((persen, index) => {
+    const x = kiri + (index * jarak) + (jarak / 2);
+    const y = atas + areaTinggi - (Math.min(persen, 100) / 100) * areaTinggi;
+
+    return { x, y, persen };
+  });
+
+  const garis = titikGaris.map((titik, index) =>
+    `${index === 0 ? "M" : "L"} ${titik.x} ${titik.y}`
+  ).join(" ");
+
+  // Tampilkan titik dan angka persentase kumulatif.
+  const titik = titikGaris.map((item, index) => `
+    <circle cx="${item.x}" cy="${item.y}" r="3.5" fill="#F59E0B">
+      <title>${SIMBOK_RPD_MONTHS[index]}: ${item.persen.toFixed(2)}%</title>
+    </circle>
+
+    <text
+      x="${item.x}"
+      y="${Math.max(10, item.y - 9)}"
+      text-anchor="middle"
+      font-size="8"
+      font-weight="700"
+      fill="#1D4ED8"
+      paint-order="stroke"
+      stroke="#FFFFFF"
+      stroke-width="3"
+      stroke-linejoin="round"
+    >${item.persen.toFixed(1)}%</text>
+  `).join("");
+
+  // Label bulan pada sumbu horizontal.
+  const labelBulan = dataBulanan.map((item, index) => {
+    const x = kiri + (index * jarak) + (jarak / 2);
+
+    return `
+      <text
+        x="${x}"
+        y="${tinggi - 20}"
+        text-anchor="middle"
+        font-size="8"
+        fill="currentColor"
+      >${item.bulan.substring(0, 3)}</text>
+    `;
+  }).join("");
+
+  // Tampilkan grafik pada Dashboard.
+  container.innerHTML = `
+    <div style="width:100%; overflow-x:auto;">
+      <svg
+        viewBox="0 0 ${lebar} ${tinggi}"
+        style="width:100%; min-width:560px; height:auto; display:block;"
+        role="img"
+        aria-label="Grafik RPD bulanan dan persentase kumulatif tahun ${tahun}"
+      >
+        ${[0, 0.25, 0.5, 0.75, 1].map(nilai => {
+          const y = atas + areaTinggi * (1 - nilai);
+
+          return `
+            <line
+              x1="${kiri}"
+              y1="${y}"
+              x2="${lebar - kanan}"
+              y2="${y}"
+              stroke="currentColor"
+              opacity="0.12"
+              stroke-dasharray="4 4"
+            />
+          `;
+        }).join("")}
+
+        ${batang}
+
+        <path
+          d="${garis}"
+          fill="none"
+          stroke="#F59E0B"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        ${titik}
+        ${labelBulan}
+      </svg>
+    </div>
+
+    <!-- Legenda grafik dibuat lebih dekat dengan label bulan. -->
+    <div style="display:flex; gap:18px; flex-wrap:wrap; margin-top:-8px; font-size:11px;">
+      <span>
+        <span style="display:inline-block;width:10px;height:10px;background:#3B82F6;border-radius:2px;margin-right:5px;"></span>
+        RPD Bulanan
+      </span>
+      <span>
+        <span style="display:inline-block;width:10px;height:3px;background:#F59E0B;margin-right:5px;vertical-align:middle;"></span>
+        Persentase Kumulatif
+      </span>
+    </div>
+  `;
 }
 
 
@@ -5126,7 +5400,6 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   // =====================================================
   // RINGKASAN KOMPONEN BELANJA UNTUK DOKUMEN CETAK
   // =====================================================
-
   // Mengambil komponen belanja dari Master Detail Menu.
   const summaryComponents = Array.isArray(master.komponenBelanja)
     ? master.komponenBelanja
@@ -5226,11 +5499,9 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
     </section>
   `;
 
-
   // =====================================================
   // TABEL RPD PER BULAN
   // =====================================================
-
   const monthSections = months.map((month, monthIndex) => {
     const rows = [];
     let totalBulan = 0;
@@ -5300,7 +5571,6 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   // =====================================================
   // GRAFIK RPD BULANAN DAN KUMULATIF
   // =====================================================
-
   const chartW = 720;
   const chartH = 202;
   const plotLeft = 48;
@@ -5463,7 +5733,6 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   // =====================================================
   // GRAFIK VOLUME KEGIATAN
   // =====================================================
-
   const maxVolume = Math.max(1, ...months.map(month => monthVolumes[month]));
 
   const volumeBars = months.map((month, index) => {
@@ -5524,7 +5793,6 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   // =====================================================
   // RINGKASAN TAHAP
   // =====================================================
-
   const stageCards = stageTotals.map((stage, index) => `
     <div class="stage-card stage-${index + 1}">
       <span>${stage.name}</span>
@@ -6389,13 +6657,12 @@ function simbokPrintRPD() {
 
 
 
-/* ======================================================
+/* ==========================================================================================================================
    SIMBOK — RENCANA BULANAN (POA)
-====================================================== */
+========================================================================================================================== */
 /* ======================================================
    SIMBOK — DATA DAN FIRESTORE POA
 ====================================================== */
-
 const SIMBOK_COLLECTION_POA = "simbok_poa_bulanan";
 
 
@@ -9417,12 +9684,8 @@ async function simbokRenderPoaCards() {
   `;
 
   try {
-    // Pastikan cache RPD benar-benar tersedia.
-    if (
-      !simbokRPDLoaded ||
-      !Array.isArray(simbokRPDData) ||
-      simbokRPDData.length === 0
-    ) {
+    // Muat RPD hanya jika cache belum pernah berhasil dimuat.
+    if (!simbokRPDLoaded) {
       await simbokLoadRPD();
     }
 
@@ -11562,7 +11825,7 @@ function simbokDashboardRenderAnalisisAnggaran(
           y="${Math.max(20, y - 9)}"
           text-anchor="middle"
           fill="#263b59"
-          font-size="12"
+          font-size="14"
           font-weight="800"
         >
           ${item.nilai > 0
@@ -11575,7 +11838,7 @@ function simbokDashboardRenderAnalisisAnggaran(
           y="${chartBottom + 23}"
           text-anchor="middle"
           fill="#52647d"
-          font-size="13"
+          font-size="15"
           font-weight="700"
         >
           ${item.label}
@@ -11828,6 +12091,1589 @@ async function simbokDashboardRenderRingkasanUmum() {
     totalRencana
   );
 }
+
+
+/* ======================================================
+   SIMBOK DASHBOARD — RINGKASAN RPD
+   Menggunakan rumus dan cache yang sama dengan tab RPD.
+====================================================== */
+async function simbokDashboardRenderRingkasanRPD() {
+
+  // Pastikan data RPD tersedia dari cache atau Firestore.
+  if (!simbokRPDLoaded) {
+    await simbokLoadRPD();
+  }
+
+  // Gunakan tahun yang sama dengan tab Rencana Penggunaan Dana.
+  const tahun = Number(
+    document.getElementById("simbokPlanYearRpd")?.value ||
+    document.getElementById("simbokPlanYearMaster")?.value ||
+    2027
+  );
+
+  // Ambil seluruh Master pada tahun anggaran terpilih.
+  const yearMasters = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === tahun
+  );
+
+  // Hitung Total Pagu.
+  const totalPagu = yearMasters.reduce(
+    (total, master) =>
+      total + Number(master.totalPagu || 0),
+    0
+  );
+
+  // Gunakan fungsi perhitungan RPD yang sudah dipakai tab RPD.
+  const totalRPD = simbokGetRingkasanRPD(tahun);
+
+  // Hitung persentase capaian dan sisa pagu.
+  const persentase = totalPagu > 0
+    ? (totalRPD / totalPagu) * 100
+    : 0;
+
+  const sisaPagu = totalPagu - totalRPD;
+
+  // Tampilkan Total Pagu.
+  const paguElement = document.getElementById(
+    "simbokDashboardRpdPagu"
+  );
+
+  if (paguElement) {
+    paguElement.textContent = simbokCurrency(totalPagu);
+  }
+
+  // Tampilkan Total RPD.
+  const totalElement = document.getElementById(
+    "simbokDashboardRpdTotal"
+  );
+
+  if (totalElement) {
+    totalElement.textContent = simbokCurrency(totalRPD);
+  }
+
+  // Tampilkan Capaian RPD.
+  const percentElement = document.getElementById(
+    "simbokDashboardRpdPercent"
+  );
+
+  if (percentElement) {
+    percentElement.textContent =
+      `${persentase.toLocaleString("id-ID", {
+        maximumFractionDigits: 1
+      })}%`;
+  }
+
+  // Tampilkan Sisa Pagu.
+  const remainingElement = document.getElementById(
+    "simbokDashboardRpdRemaining"
+  );
+
+  if (remainingElement) {
+    remainingElement.textContent = simbokCurrency(sisaPagu);
+  }
+
+  // Render grafik RPD bulanan dan persentase kumulatif.
+  simbokDashboardRenderRPDChart(tahun, totalPagu);
+
+  // Render rekap total RPD berdasarkan tiga tahap.
+  simbokDashboardRenderRPDStage(tahun, totalRPD, totalPagu);
+
+  // Render grafik RPD berdasarkan kelompok Menu.
+  simbokDashboardRenderRPDMenuChart(tahun, totalRPD);
+
+  // Render grafik kebutuhan petugas per bulan.
+  simbokDashboardRenderPetugasChart(tahun);
+
+  // Render grafik, tabel, dan ringkasan setelah data RPD siap.
+  await simbokDashboardRenderPetugasChart(tahun);
+}
+
+
+
+/* ======================================================
+   DASHBOARD — HITUNG KEBUTUHAN PETUGAS RPD PER BULAN
+   Mengikuti rumus yang digunakan pada dokumen cetak RPD.
+====================================================== */
+function simbokDashboardGetKebutuhanPetugas(tahun) {
+
+  // Siapkan hasil perhitungan Januari sampai Desember.
+  const hasil = Object.fromEntries(
+    SIMBOK_RPD_MONTHS.map(bulan => [bulan, 0])
+  );
+
+  // Ambil seluruh dokumen RPD pada tahun terpilih.
+  const dataTahunan = simbokRPDData.filter(rpd =>
+    Number(rpd.tahunAnggaran) === Number(tahun)
+  );
+
+  // Proses setiap dokumen RPD berdasarkan Master Detail Menu.
+  dataTahunan.forEach(rpd => {
+
+    // Cari Master yang sesuai dengan dokumen RPD.
+    const master = simbokMasters.find(item =>
+      Number(item.tahunAnggaran) === Number(tahun) &&
+      String(item.kodeDetailMenu) === String(rpd.kodeDetailMenu)
+    );
+
+    if (!master) return;
+
+    // Pastikan komponen RPD tersedia.
+    const components = Array.isArray(rpd.komponenRPD)
+      ? rpd.komponenRPD
+      : [];
+
+    // Gabungkan nama kegiatan untuk pemeriksaan khusus.
+    const namaKegiatan = [
+      master.namaDetailMenu,
+      master.namaMenu,
+      master.namaRincianMenu
+    ].filter(Boolean).join(" ").toUpperCase();
+
+    // Hitung kebutuhan petugas setiap bulan.
+    SIMBOK_RPD_MONTHS.forEach(month => {
+
+      // Hanya komponen yang digunakan yang dihitung.
+      const activeComponents = components.filter(component =>
+        component.bulan?.[month]?.digunakan === true
+      );
+
+      if (!activeComponents.length) return;
+
+      // Kondisi khusus Lokakarya Mini Lintas Klaster
+      // dan Lintas Sektor: kebutuhan tetap 7 petugas.
+      if (
+        namaKegiatan.includes(
+          "LOKAKARYA MINI LINTAS KLASTER DAN LINTAS SEKTOR"
+        )
+      ) {
+        hasil[month] += 7;
+        return;
+      }
+
+      // Ambil nama jenis belanja dalam huruf kapital.
+      const getName = component =>
+        String(component.jenisBelanja || "").toUpperCase();
+
+      // Prioritas pertama: Transport Petugas.
+      const transportPetugas = activeComponents.filter(component =>
+        getName(component).includes("TRANSPORT PETUGAS")
+      );
+
+      if (transportPetugas.length > 0) {
+
+        hasil[month] += transportPetugas.reduce(
+          (total, component) => {
+            const data = component.bulan[month];
+
+            return total +
+              Number(component.jumlahOrang || 0) *
+              Number(data.jumlahLokasi || 0) *
+              Number(data.frekuensi || 0);
+          },
+          0
+        );
+
+        return;
+      }
+
+      // Jika tidak ada Transport Petugas,
+      // gunakan Transport Peserta sebagai pembanding.
+      const transportPeserta = activeComponents.find(component =>
+        getName(component).includes("TRANSPORT PESERTA")
+      );
+
+      // Prioritaskan Mamin. Jika tidak ada, gunakan Snack.
+      const konsumsi =
+        activeComponents.find(component =>
+          getName(component).includes("MAMIN")
+        ) ||
+        activeComponents.find(component =>
+          getName(component).includes("SNACK")
+        );
+
+      if (!transportPeserta || !konsumsi) return;
+
+      // Hitung selisih jumlah orang.
+      const selisihOrang = Math.max(
+        0,
+        Number(konsumsi.jumlahOrang || 0) -
+        Number(transportPeserta.jumlahOrang || 0)
+      );
+
+      const dataKonsumsi = konsumsi.bulan[month];
+
+      // Tambahkan kebutuhan petugas bulan tersebut.
+      hasil[month] +=
+        selisihOrang *
+        Number(dataKonsumsi.jumlahLokasi || 0) *
+        Number(dataKonsumsi.frekuensi || 0);
+
+    });
+  });
+
+  return hasil;
+}
+
+
+/* ======================================================
+   DASHBOARD — DATA PETUGAS EFEKTIF
+   Penyimpanan terpisah berdasarkan tahun anggaran.
+====================================================== */
+
+// Memuat seluruh pengaturan Petugas Efektif dari Firestore.
+async function simbokLoadPetugasEfektif(forceRefresh = false) {
+
+  // Gunakan cache jika sudah pernah dimuat.
+  if (simbokPetugasEfektifLoaded && !forceRefresh) {
+    return simbokPetugasEfektifData;
+  }
+
+  // Hindari pembacaan Firestore bersamaan.
+  if (simbokPetugasEfektifLoadPromise) {
+    return simbokPetugasEfektifLoadPromise;
+  }
+
+  simbokPetugasEfektifLoadPromise = (async () => {
+    try {
+      const records = await simbokGetCollection(
+        "simbok_kapasitas_petugas"
+      );
+
+      // Susun data berdasarkan tahun anggaran.
+      simbokPetugasEfektifData = {};
+
+      records.forEach(item => {
+        const tahun = Number(item.tahunAnggaran);
+
+        if (!tahun) return;
+
+        simbokPetugasEfektifData[tahun] = {
+          ...item,
+          tahunAnggaran: tahun,
+          dataBulanan: item.dataBulanan || {}
+        };
+      });
+
+      simbokPetugasEfektifLoaded = true;
+
+      return simbokPetugasEfektifData;
+
+    } catch (error) {
+      simbokPetugasEfektifLoaded = false;
+      console.error(
+        "Gagal memuat Petugas Efektif:",
+        error
+      );
+      throw error;
+
+    } finally {
+      simbokPetugasEfektifLoadPromise = null;
+    }
+  })();
+
+  return simbokPetugasEfektifLoadPromise;
+}
+
+
+// Menyimpan pengaturan Petugas Efektif untuk satu tahun.
+async function simbokSavePetugasEfektif(tahun, dataBulanan) {
+
+  const year = Number(tahun);
+
+  if (!Number.isInteger(year) || year < 2027) {
+    throw new Error("Tahun anggaran tidak valid.");
+  }
+
+  // ID dokumen dibuat tetap agar tidak terjadi duplikasi.
+  const documentId = `PETUGAS_EFEKTIF_${year}`;
+
+  const payload = {
+    tahunAnggaran: year,
+    dataBulanan,
+    updatedAt: serverTimestamp()
+  };
+
+  // Simpan ke collection khusus Petugas Efektif.
+  await setDoc(
+    doc(
+      collection(
+        smartofficeFirestore,
+        "simbok_kapasitas_petugas"
+      ),
+      documentId
+    ),
+    payload,
+    { merge: true }
+  );
+
+  // Perbarui cache hanya untuk tahun yang disimpan.
+  simbokPetugasEfektifData[year] = {
+    ...simbokPetugasEfektifData[year],
+    ...payload,
+    tahunAnggaran: year,
+    dataBulanan
+  };
+
+  simbokPetugasEfektifLoaded = true;
+
+  return true;
+}
+
+
+// Mengambil data Petugas dan Hari untuk satu bulan.
+function simbokDashboardGetPetugasBulan(tahun, bulan) {
+
+  const dataTahun =
+    simbokPetugasEfektifData[Number(tahun)];
+
+  const dataBulan = dataTahun?.dataBulanan?.[bulan] || {};
+
+  return {
+    petugas: Math.max(0, Number(dataBulan.petugas || 0)),
+    hari: Math.max(0, Number(dataBulan.hari || 0))
+  };
+}
+
+
+// Menghitung kapasitas, selisih, dan status setiap bulan.
+function simbokDashboardGetKapasitasPetugas(tahun) {
+
+  const kebutuhan =
+    simbokDashboardGetKebutuhanPetugas(tahun);
+
+  return SIMBOK_RPD_MONTHS.map(bulan => {
+
+    const data = simbokDashboardGetPetugasBulan(
+      tahun,
+      bulan
+    );
+
+    // Kapasitas dihitung dari Petugas dikali Hari Efektif.
+    const kapasitas = data.petugas * data.hari;
+
+    const jumlahKebutuhan = Number(kebutuhan[bulan] || 0);
+
+    // Selisih positif berarti kapasitas mencukupi.
+    const selisih = kapasitas - jumlahKebutuhan;
+
+    let status = "Belum Diatur";
+
+    if (data.petugas > 0 && data.hari > 0) {
+      status = selisih < 0
+        ? "Kurang"
+        : selisih > 0
+          ? "Lebih"
+          : "Cukup";
+    }
+
+    return {
+      bulan,
+      kebutuhan: jumlahKebutuhan,
+      petugas: data.petugas,
+      hari: data.hari,
+      kapasitas,
+      selisih,
+      status
+    };
+  });
+}
+
+
+
+/* ======================================================
+   DASHBOARD — RENDER ANALISIS KEBUTUHAN DAN KAPASITAS
+   Grafik, tabel bulanan, dan ringkasan analisis petugas.
+====================================================== */
+async function simbokDashboardRenderPetugasChart(tahun) {
+
+  // Pastikan data Petugas Efektif sudah dimuat sebelum dihitung.
+  try {
+    await simbokLoadPetugasEfektif();
+  } catch (error) {
+    console.error("Gagal memuat data Petugas Efektif:", error);
+    return;
+  }
+
+  // Ambil elemen HTML berdasarkan ID yang sudah tersedia.
+  const chartContainer = document.getElementById(
+    "simbokDashboardStaffComparisonChart"
+  );
+
+  const tableBody = document.getElementById(
+    "simbokDashboardStaffTableBody"
+  );
+
+  const annualNeedElement = document.getElementById(
+    "simbokDashboardStaffAnnualNeed"
+  );
+
+  const shortageElement = document.getElementById(
+    "simbokDashboardStaffShortageMonths"
+  );
+
+  const sufficientElement = document.getElementById(
+    "simbokDashboardStaffSufficientMonths"
+  );
+
+  // Elemen jumlah bulan yang belum diatur.
+  const unconfiguredElement = document.getElementById(
+    "simbokDashboardStaffUnconfiguredMonths"
+  );
+
+  // Elemen total kapasitas petugas selama setahun.
+  const totalCapacityElement = document.getElementById(
+    "simbokDashboardStaffTotalCapacity"
+  );
+
+  const analysisNoteElement = document.getElementById(
+    "simbokDashboardStaffAnalysisNote"
+  );
+
+  // Ambil hasil perhitungan kapasitas seluruh bulan.
+  const data = simbokDashboardGetKapasitasPetugas(tahun);
+
+  // Format angka tanpa desimal.
+  const formatAngka = angka =>
+    Number(angka || 0).toLocaleString("id-ID", {
+      maximumFractionDigits: 0
+    });
+
+  // Format nama bulan agar lebih ringkas pada grafik.
+  const namaBulanPendek = bulan => bulan.substring(0, 3);
+
+  // Hitung total kebutuhan selama satu tahun.
+  const totalKebutuhan = data.reduce(
+    (total, item) => total + item.kebutuhan,
+    0
+  );
+
+  // Hitung jumlah bulan dengan kapasitas kurang.
+  const bulanKurang = data.filter(
+    item => item.status === "Kurang"
+  ).length;
+
+  // Hitung jumlah bulan dengan kapasitas cukup atau lebih.
+  const bulanCukup = data.filter(
+    item => item.status === "Cukup" || item.status === "Lebih"
+  ).length;
+
+  // Hitung bulan yang belum diatur.
+  const bulanBelumDiatur = data.filter(
+    item => item.status === "Belum Diatur"
+  ).length;
+
+  // Hitung total kapasitas dari seluruh bulan yang sudah diatur.
+  const totalKapasitas = data.reduce(
+    (total, item) =>
+      total + (
+        item.status !== "Belum Diatur"
+          ? Number(item.kapasitas || 0)
+          : 0
+      ),
+    0
+  );
+
+  /* ==========================================
+     1. RENDER TABEL REKAP BULANAN
+  ========================================== */
+  if (tableBody) {
+
+    tableBody.innerHTML = data.map(item => {
+
+      // Tentukan kelas status untuk tampilan badge.
+      const statusClass = {
+        "Kurang": "status-danger",
+        "Cukup": "status-success",
+        "Lebih": "status-info",
+        "Belum Diatur": "status-muted"
+      }[item.status] || "status-muted";
+
+      // Tampilkan tanda plus untuk selisih positif.
+      const selisihText = item.selisih > 0
+        ? `+${formatAngka(item.selisih)}`
+        : formatAngka(item.selisih);
+
+      return `
+        <tr>
+          <td>${simbokEscape(item.bulan)}</td>
+          <td>${formatAngka(item.kebutuhan)}</td>
+          <td>${formatAngka(item.petugas)}</td>
+          <td>${formatAngka(item.hari)}</td>
+          <td>${formatAngka(item.kapasitas)}</td>
+          <td>${selisihText}</td>
+          <td>
+            <span class="simbok-staff-status ${statusClass}">
+              ${simbokEscape(item.status)}
+            </span>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  /* ==========================================
+     2. RENDER RINGKASAN ANALISIS
+  ========================================== */
+  if (annualNeedElement) {
+    annualNeedElement.textContent = formatAngka(totalKebutuhan);
+  }
+
+  if (shortageElement) {
+    shortageElement.textContent = `${bulanKurang} bulan`;
+  }
+
+  if (sufficientElement) {
+    sufficientElement.textContent = `${bulanCukup} bulan`;
+  }
+
+  // Tampilkan jumlah bulan yang belum diatur.
+  if (unconfiguredElement) {
+    unconfiguredElement.textContent = `${bulanBelumDiatur} bulan`;
+  }
+
+  // Tampilkan total kapasitas petugas selama setahun.
+  if (totalCapacityElement) {
+    totalCapacityElement.textContent = formatAngka(totalKapasitas);
+  }
+
+  // Buat catatan analisis secara otomatis.
+  if (analysisNoteElement) {
+
+    let catatan = "";
+
+    if (bulanBelumDiatur === 12) {
+
+      catatan =
+        "Pengaturan Petugas Efektif belum tersedia. " +
+        "Silakan atur jumlah petugas dan hari kerja efektif setiap bulan.";
+
+    } else if (bulanKurang > 0) {
+
+      catatan =
+        `Terdapat ${bulanKurang} bulan dengan kapasitas petugas yang ` +
+        `belum mencukupi kebutuhan. `;
+
+      if (bulanCukup > 0) {
+        catatan +=
+          `${bulanCukup} bulan lainnya memiliki kapasitas yang mencukupi. `;
+      }
+
+      if (bulanBelumDiatur > 0) {
+        catatan +=
+          `${bulanBelumDiatur} bulan belum memiliki pengaturan Petugas Efektif.`;
+      } else {
+        catatan +=
+          "Perlu dilakukan evaluasi dan penyesuaian distribusi petugas.";
+      }
+
+    } else if (bulanBelumDiatur > 0) {
+
+      catatan =
+        `Belum ditemukan kekurangan pada bulan yang sudah diatur. ` +
+        `Namun, masih terdapat ${bulanBelumDiatur} bulan yang belum memiliki ` +
+        "pengaturan Petugas Efektif.";
+
+    } else {
+
+      catatan =
+        "Kapasitas petugas telah mencukupi seluruh kebutuhan bulanan. " +
+        "Distribusi petugas dapat dipertahankan dengan tetap memperhatikan " +
+        "kesesuaian pelaksanaan kegiatan.";
+    }
+
+    analysisNoteElement.textContent = catatan;
+  }
+
+  /* ==========================================
+     3. RENDER GRAFIK PERBANDINGAN
+  ========================================== */
+  if (chartContainer) {
+
+    // Tentukan skala berdasarkan nilai terbesar.
+    const nilaiMaksimum = Math.max(
+      ...data.map(item =>
+        Math.max(item.kebutuhan, item.kapasitas)
+      ),
+      1
+    );
+
+    // Ukuran area grafik SVG.
+    const lebar = 900;
+    const tinggi = 300;
+    const kiri = 48;
+    const kanan = 18;
+    const atas = 25;
+    const bawah = 48;
+
+    const areaLebar = lebar - kiri - kanan;
+    const areaTinggi = tinggi - atas - bawah;
+    const jarak = areaLebar / 12;
+    const lebarBatang = Math.min(15, jarak * 0.28);
+
+    // Buat garis bantu horizontal dan label sumbu vertikal.
+    const garisBantu = [0, 0.25, 0.5, 0.75, 1].map(persen => {
+
+      const y = atas + areaTinggi - (persen * areaTinggi);
+      const nilai = nilaiMaksimum * persen;
+
+      return `
+        <line
+          x1="${kiri}"
+          y1="${y}"
+          x2="${lebar - kanan}"
+          y2="${y}"
+          stroke="currentColor"
+          opacity="0.12"
+          stroke-dasharray="4 4"
+        />
+
+        <text
+          x="${kiri - 8}"
+          y="${y + 4}"
+          text-anchor="end"
+          font-size="10"
+          fill="currentColor"
+          opacity="0.7"
+        >${formatAngka(nilai)}</text>
+      `;
+    }).join("");
+
+    // Buat dua batang untuk setiap bulan.
+    const batang = data.map((item, index) => {
+
+      const tengah = kiri + (index * jarak) + (jarak / 2);
+
+      const tinggiKebutuhan =
+        (item.kebutuhan / nilaiMaksimum) * areaTinggi;
+
+      const tinggiKapasitas =
+        (item.kapasitas / nilaiMaksimum) * areaTinggi;
+
+      const xKebutuhan = tengah - lebarBatang - 1;
+      const xKapasitas = tengah + 1;
+
+      const yKebutuhan =
+        atas + areaTinggi - tinggiKebutuhan;
+
+      const yKapasitas =
+        atas + areaTinggi - tinggiKapasitas;
+
+      return `
+        <!-- Batang kebutuhan petugas. -->
+        <rect
+          x="${xKebutuhan}"
+          y="${yKebutuhan}"
+          width="${lebarBatang}"
+          height="${tinggiKebutuhan}"
+          rx="3"
+          fill="#3B82F6"
+        >
+          <title>
+            ${item.bulan} - Kebutuhan: ${formatAngka(item.kebutuhan)}
+          </title>
+        </rect>
+
+        <!-- Batang kapasitas petugas. -->
+        <rect
+          x="${xKapasitas}"
+          y="${yKapasitas}"
+          width="${lebarBatang}"
+          height="${tinggiKapasitas}"
+          rx="3"
+          fill="#10B981"
+        >
+          <title>
+            ${item.bulan} - Kapasitas: ${formatAngka(item.kapasitas)}
+          </title>
+        </rect>
+
+        <!-- Label bulan. -->
+        <text
+          x="${tengah}"
+          y="${tinggi - 20}"
+          text-anchor="middle"
+          font-size="10"
+          fill="currentColor"
+        >${namaBulanPendek(item.bulan)}</text>
+      `;
+    }).join("");
+
+    // Tampilkan grafik dan legenda.
+    chartContainer.innerHTML = `
+      <div style="width:100%; overflow-x:auto;">
+
+        <svg
+          viewBox="0 0 ${lebar} ${tinggi}"
+          width="100%"
+          role="img"
+          aria-label="Grafik perbandingan kebutuhan dan kapasitas petugas per bulan"
+          style="min-width:620px; display:block;"
+        >
+
+          ${garisBantu}
+          ${batang}
+
+        </svg>
+
+        <div style="
+          display:flex;
+          justify-content:center;
+          flex-wrap:wrap;
+          gap:20px;
+          padding:8px 0 2px;
+          font-size:12px;
+        ">
+          <span style="display:flex; align-items:center; gap:7px;">
+            <span style="
+              width:10px;
+              height:10px;
+              border-radius:3px;
+              background:#3B82F6;
+            "></span>
+            Kebutuhan
+          </span>
+
+          <span style="display:flex; align-items:center; gap:7px;">
+            <span style="
+              width:10px;
+              height:10px;
+              border-radius:3px;
+              background:#10B981;
+            "></span>
+            Kapasitas
+          </span>
+        </div>
+
+      </div>
+    `;
+  }
+}
+
+
+/* ======================================================
+   DASHBOARD — MODAL ATUR PETUGAS EFEKTIF
+====================================================== */
+
+// Membuat 12 kartu input Petugas dan Hari.
+function simbokDashboardRenderStaffInputs(tahun) {
+  const container = document.getElementById(
+    "simbokStaffMonthInputs"
+  );
+
+  if (!container) return;
+
+  container.innerHTML = SIMBOK_RPD_MONTHS.map(bulan => {
+    const data = simbokDashboardGetPetugasBulan(tahun, bulan);
+
+    return `
+      <div class="simbok-staff-month-item">
+        <h4>${simbokEscape(bulan)}</h4>
+
+        <label>
+          Petugas Efektif
+          <input
+            type="number"
+            min="0"
+            step="1"
+            name="petugas_${simbokEscape(bulan)}"
+            value="${data.petugas}"
+            required
+          >
+        </label>
+
+        <label>
+          Hari Kerja Efektif
+          <input
+            type="number"
+            min="0"
+            max="31"
+            step="1"
+            name="hari_${simbokEscape(bulan)}"
+            value="${data.hari}"
+            required
+          >
+        </label>
+      </div>
+    `;
+  }).join("");
+}
+
+
+// Mengisi dropdown tahun dan mempertahankan tahun yang sedang dipilih.
+function simbokDashboardPopulateStaffYears(selectedYear) {
+  const select = document.getElementById("simbokStaffYearSelect");
+  if (!select) return;
+
+  // Sediakan pilihan tahun anggaran mulai 2027.
+  const startYear = 2027;
+  const endYear = Math.max(2035, Number(selectedYear) || startYear);
+
+  const years = [];
+  for (let year = startYear; year <= endYear; year++) {
+    years.push(year);
+  }
+
+  select.innerHTML = years.map(year => `
+    <option value="${year}">${year}</option>
+  `).join("");
+
+  select.value = String(selectedYear);
+}
+
+
+// Membuka modal dan menampilkan data sesuai tahun Dashboard.
+async function simbokDashboardOpenStaffModal() {
+  const modal = document.getElementById("simbokStaffModal");
+  if (!modal) return;
+
+  const tahun = Number(
+    document.getElementById("simbokDashboardYear")?.value ||
+    2027
+  );
+
+  try {
+    // Pastikan data pengaturan tersedia.
+    await simbokLoadPetugasEfektif();
+
+    // Isi pilihan tahun dan tampilkan data sesuai tahun terpilih.
+    simbokDashboardPopulateStaffYears(tahun);
+    simbokDashboardRenderStaffInputs(tahun);
+
+    modal.hidden = false;
+    document.body.classList.add("simbok-modal-open");
+
+  } catch (error) {
+    console.error("Gagal membuka pengaturan petugas:", error);
+
+    await simbokShowFeedbackModal({
+      type: "error",
+      title: "Gagal Memuat Data",
+      message: "Data Petugas Efektif tidak dapat dimuat."
+    });
+  }
+}
+
+
+// Menutup modal pengaturan Petugas Efektif.
+function simbokDashboardCloseStaffModal() {
+  const modal = document.getElementById("simbokStaffModal");
+
+  if (!modal) return;
+
+  modal.hidden = true;
+  document.body.classList.remove("simbok-modal-open");
+}
+
+
+// Mengumpulkan dan menyimpan pengaturan 12 bulan.
+async function simbokDashboardSubmitStaffForm(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const saveButton = document.getElementById(
+    "simbokStaffSaveButton"
+  );
+
+  if (saveButton?.disabled) return;
+
+  // Ambil tahun anggaran dari dropdown modal.
+  const tahun = Number(
+    document.getElementById("simbokStaffYearSelect").value
+  );
+
+  // Kumpulkan nilai Petugas dan Hari dari setiap bulan.
+  const dataBulanan = {};
+
+  SIMBOK_RPD_MONTHS.forEach(bulan => {
+    const petugas = Number(
+      form.elements[`petugas_${bulan}`]?.value
+    );
+
+    const hari = Number(
+      form.elements[`hari_${bulan}`]?.value
+    );
+
+    dataBulanan[bulan] = {
+      petugas,
+      hari
+    };
+  });
+
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  // Nonaktifkan tombol selama proses penyimpanan.
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Menyimpan...";
+  }
+
+  try {
+    await simbokSavePetugasEfektif(tahun, dataBulanan);
+
+    simbokDashboardCloseStaffModal();
+
+    // Perbarui tampilan analisis setelah penyimpanan berhasil.
+    simbokDashboardRenderPetugasChart(tahun);
+
+    await simbokShowFeedbackModal({
+      type: "success",
+      title: "Berhasil",
+      message: "Pengaturan Petugas Efektif berhasil disimpan."
+    });
+
+  } catch (error) {
+    console.error("Gagal menyimpan Petugas Efektif:", error);
+
+    await simbokShowFeedbackModal({
+      type: "error",
+      title: "Gagal Menyimpan",
+      message: "Pengaturan Petugas Efektif gagal disimpan."
+    });
+
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "Simpan Pengaturan";
+    }
+  }
+}
+
+
+
+/* ======================================================
+   DASHBOARD — REKAP TOTAL RPD PER TAHAP
+   Tahap 1: Januari–April
+   Tahap 2: Mei–Agustus
+   Tahap 3: September–Desember
+====================================================== */
+function simbokDashboardRenderRPDStage(tahun, totalRPD, totalPagu) {
+  const container = document.getElementById(
+    "simbokDashboardRpdStage"
+  );
+
+  if (!container) return;
+
+  // Pembagian alokasi pagu untuk setiap salur.
+  const tahapan = [
+    {
+      nomor: 1,
+      nama: "Salur 1",
+      periode: "Januari – April",
+      keterangan: "Alokasi 30% dari pagu",
+      bulanMulai: 1,
+      bulanSelesai: 4,
+      alokasi: 30,
+      warna: "#2878e8",
+      latar: "#eaf2ff"
+    },
+    {
+      nomor: 2,
+      nama: "Salur 2",
+      periode: "Mei – Agustus",
+      keterangan: "Alokasi 40% dari pagu",
+      bulanMulai: 5,
+      bulanSelesai: 8,
+      alokasi: 40,
+      warna: "#10a879",
+      latar: "#e8f8f0"
+    },
+    {
+      nomor: 3,
+      nama: "Salur 3",
+      periode: "September – Desember",
+      keterangan: "Alokasi 30% dari pagu",
+      bulanMulai: 9,
+      bulanSelesai: 12,
+      alokasi: 30,
+      warna: "#8b5cf6",
+      latar: "#f3edff"
+    }
+  ];
+
+  // Hitung total RPD untuk setiap tahap.
+  const dataTahapan = tahapan.map(tahap => {
+    let total = 0;
+
+    for (
+      let bulan = tahap.bulanMulai;
+      bulan <= tahap.bulanSelesai;
+      bulan++
+    ) {
+      total += simbokGetRingkasanRPD(tahun, bulan);
+    }
+
+    // Hitung persentase penyerapan terhadap alokasi salur.
+    const alokasiNominal = totalPagu * (tahap.alokasi / 100);
+
+    const persentase = alokasiNominal > 0
+      ? (total / alokasiNominal) * 100
+      : 0;
+
+    return {
+      ...tahap,
+      total,
+      persentase
+    };
+  });
+
+  // Format persentase menggunakan format Indonesia.
+  const formatPersentase = angka =>
+    angka.toLocaleString("id-ID", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+  
+  // ======================================================
+  // ANALISIS PENCAPAIAN TARGET SALUR 3
+  // Target kumulatif RPD sebesar 35% dari total pagu.
+  // ======================================================
+  const targetSalur3 = 35;
+  let akumulasiRPD = 0;
+  let bulanTargetTercapai = null;
+
+  // Periksa akumulasi RPD mulai Januari sampai Desember.
+  SIMBOK_RPD_MONTHS.forEach((namaBulan, index) => {
+    const totalBulan = simbokGetRingkasanRPD(
+      tahun,
+      index + 1
+    );
+
+    akumulasiRPD += totalBulan;
+
+    const capaianKumulatif = totalPagu > 0
+      ? (akumulasiRPD / totalPagu) * 100
+      : 0;
+
+    // Catat bulan pertama ketika target 35% tercapai.
+    if (
+      bulanTargetTercapai === null &&
+      capaianKumulatif >= targetSalur3
+    ) {
+      bulanTargetTercapai = namaBulan;
+    }
+  });
+
+  // Capaian kumulatif sampai bulan terakhir yang memiliki RPD.
+  const bulanTerakhirTerisi = SIMBOK_RPD_MONTHS
+    .map((namaBulan, index) => ({
+      namaBulan,
+      nomor: index + 1,
+      total: simbokGetRingkasanRPD(tahun, index + 1)
+    }))
+    .filter(item => item.total > 0)
+    .reduce(
+      (terakhir, item) =>
+        item.nomor > terakhir ? item.nomor : terakhir,
+      0
+    );
+
+  const capaianSaatIni = totalPagu > 0
+    ? (
+        SIMBOK_RPD_MONTHS
+          .slice(0, bulanTerakhirTerisi)
+          .reduce(
+            (total, namaBulan, index) =>
+              total + simbokGetRingkasanRPD(tahun, index + 1),
+            0
+          ) / totalPagu
+      ) * 100
+    : 0;
+
+  const sisaTarget = Math.max(
+    0,
+    targetSalur3 - capaianSaatIni
+  );
+
+  // Buat kartu rekap setiap tahap.
+  const rows = dataTahapan.map(tahap => `
+    <div style="
+      display:flex;
+      align-items:center;
+      /* Kartu salur dibuat lebih ringkas. */
+      gap:9px;
+      padding:8px 10px;
+      border:1px solid #e5ebf3;
+      border-radius:10px;
+      background:#ffffff;
+      margin-bottom:5px;
+    ">
+
+      <!-- Nomor tahap dengan warna identitas. -->
+      <div style="
+        width:30px;
+        height:30px;
+        min-width:30px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:11px;
+        background:${tahap.latar};
+        color:${tahap.warna};
+        font-size:13px;
+        font-weight:800;
+      ">
+        ${tahap.nomor}
+      </div>
+
+      <!-- Nama tahap dan periode. -->
+      <div style="
+        flex:1;
+        min-width:0;
+      ">
+        <div style="
+          color:#233b5b;
+          font-size:12px;
+          font-weight:800;
+          margin-bottom:2px;
+        ">
+          ${tahap.nama} (${tahap.periode})
+        </div>
+
+        <div style="
+          color:#718096;
+          font-size:10px;
+        ">
+          ${tahap.keterangan}
+        </div>
+      </div>
+
+      <!-- Nominal RPD tahap. -->
+      <div style="
+        color:#243b5b;
+        font-size:12px;
+        font-weight:800;
+        white-space:nowrap;
+      ">
+        ${simbokCurrency(tahap.total)}
+      </div>
+
+      <!-- Persentase kontribusi. -->
+      <div style="
+        min-width:55px;
+        text-align:center;
+        padding:5px 7px;
+        border-radius:20px;
+        background:${tahap.latar};
+        color:${tahap.warna};
+        font-size:11px;
+        font-weight:800;
+      ">
+        ${formatPersentase(tahap.persentase)}%
+      </div>
+    </div>
+  `).join("");
+
+  // Tampilkan rekap tahap dan total tahunan.
+  container.innerHTML = `
+    <div style="padding:2px 0;">
+
+      ${rows}        
+      
+      <!-- ANALISIS PENCAPAIAN TARGET SALUR 3 -->
+      <div style="
+        margin-top:6px;
+        padding:10px;
+        border:1px solid #dce7f5;
+        border-radius:10px;
+        background:linear-gradient(120deg,#f4f8ff,#ffffff);
+      ">
+
+        <div style="
+          display:flex;
+          align-items:center;
+          gap:8px;
+          margin-bottom:12px;
+        ">
+          <div style="
+            width:30px;
+            height:30px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:9px;
+            background:#e6efff;
+            color:#2878e8;
+            font-size:16px;
+          ">
+            <!-- Ikon analisis grafik dalam SVG inline. -->
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#2878e8"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 3v18h18"/>
+              <path d="m19 9-5 5-4-4-5 5"/>
+            </svg>
+          </div>
+
+          <div>
+            <div style="
+              color:#233b5b;
+              font-size:12px;
+              font-weight:800;
+            ">
+              Analisis Pencapaian Target Salur 3
+            </div>
+            <div style="
+              color:#8190a5;
+              font-size:10px;
+            ">
+              Target kumulatif RPD sebesar 35% dari pagu
+            </div>
+          </div>
+        </div>
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:10px;
+          margin-bottom:7px;
+        ">
+          <span style="font-size:11px;color:#718096;">
+            Capaian kumulatif saat ini
+          </span>
+
+          <strong style="
+            color:#2878e8;
+            font-size:15px;
+          ">
+            ${formatPersentase(capaianSaatIni)}%
+          </strong>
+        </div>
+
+        <div style="
+          height:9px;
+          background:#e8eef7;
+          border-radius:20px;
+          overflow:hidden;
+        ">
+          <div style="
+            width:${Math.min(capaianSaatIni / targetSalur3 * 100, 100)}%;
+            height:100%;
+            background:#2878e8;
+            border-radius:20px;
+          "></div>
+        </div>
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          margin-top:5px;
+          color:#8190a5;
+          font-size:10px;
+        ">
+          <span>0%</span>
+          <span>Target 35%</span>
+        </div>
+
+        <div style="
+          margin-top:12px;
+          padding:11px;
+          border-radius:9px;
+          background:#ffffff;
+          border:1px solid #e5ebf3;
+        ">
+          <div style="
+            color:#718096;
+            font-size:10px;
+            margin-bottom:4px;
+          ">
+            Hasil Analisis
+          </div>
+
+          <div style="
+            color:#233b5b;
+            font-size:12px;
+            font-weight:800;
+          ">
+            ${bulanTargetTercapai
+              ? `Target 35% tercapai pada bulan ${bulanTargetTercapai}.`
+              : "Target 35% belum tercapai."}
+          </div>
+
+          <div style="
+            color:#718096;
+            font-size:11px;
+            margin-top:5px;
+          ">
+            ${bulanTargetTercapai
+              ? `Target kumulatif telah tercapai pada ${bulanTargetTercapai}.`
+              : `Masih diperlukan ${formatPersentase(sisaTarget)}% lagi untuk mencapai target Salur 3.`}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  `;
+}
+
+
+/* ======================================================
+   DASHBOARD — GRAFIK RPD PER MENU
+   Mengelompokkan total RPD berdasarkan Menu Master.
+====================================================== */
+function simbokDashboardRenderRPDMenuChart(tahun, totalRPD) {
+  const container = document.getElementById(
+    "simbokDashboardRpdMenuChart"
+  );
+
+  if (!container) return;
+
+  // Ambil Master pada tahun anggaran terpilih.
+  const masters = simbokMasters.filter(master =>
+    Number(master.tahunAnggaran) === Number(tahun)
+  );
+
+  // Kelompokkan RPD berdasarkan kode Menu.
+  const menuMap = new Map();
+
+  masters.forEach(master => {
+    const kode = String(master.kodeMenu || "").trim();
+    const nama = String(master.namaMenu || "").trim();
+
+    if (!kode) return;
+
+    if (!menuMap.has(kode)) {
+      // Simpan total pagu dan RPD untuk masing-masing Menu.
+      menuMap.set(kode, {
+        kode,
+        nama: nama || "Menu tanpa nama",
+        total: 0,
+        totalPagu: 0
+      });
+    }
+
+    // Akumulasi pagu seluruh Detail Menu dalam kelompok Menu.
+    menuMap.get(kode).totalPagu +=
+      simbokNumber(master.totalPagu);
+
+    // Cari dokumen RPD milik Detail Menu.
+    const rpdId = simbokGetRPDDocumentId(master);
+
+    const rpd = simbokRPDData.find(item =>
+      item.id === rpdId
+    );
+
+    // Tambahkan total RPD Detail Menu ke kelompok Menu.
+    if (rpd) {
+      menuMap.get(kode).total +=
+        simbokCalculateTotalRPD(rpd);
+    }
+  });
+
+  // Tampilkan seluruh Menu, termasuk yang belum memiliki RPD.
+  // Urutkan berdasarkan RPD terbesar, kemudian kode Menu.
+  const daftarMenu = Array.from(menuMap.values())
+    .sort((a, b) =>
+      b.total - a.total ||
+      a.kode.localeCompare(b.kode, "id")
+    );
+
+  // Tampilkan kondisi kosong.
+  if (!daftarMenu.length) {
+    container.innerHTML = `
+      <div class="simbok-dashboard-empty">
+        Belum ada data RPD per Menu untuk tahun ${tahun}.
+      </div>
+    `;
+    return;
+  }
+
+  // Tentukan nilai tertinggi untuk panjang batang.
+  const nilaiMaksimum = Math.max(
+    ...daftarMenu.map(menu => menu.total),
+    1
+  );
+
+  // Warna batang dibuat bergantian secara lembut.
+  const warnaBatang = [
+    "#2878e8",
+    "#5996ef",
+    "#10a879",
+    "#8b5cf6",
+    "#f59e0b",
+    "#06a6b8",
+    "#6476d9",
+    "#ec6288"
+  ];
+
+  // Format persentase.
+  const formatPersentase = angka =>
+    angka.toLocaleString("id-ID", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+
+  // Buat baris grafik horizontal.
+  const rows = daftarMenu.map((menu, index) => {
+    // Hitung capaian RPD terhadap pagu Menu masing-masing.
+    const persentase = menu.totalPagu > 0
+      ? (menu.total / menu.totalPagu) * 100
+      : 0;
+
+    // Batang menunjukkan persentase capaian terhadap pagu.
+    // Maksimal panjang visual 100%, tetapi angka persentase
+    // tetap menunjukkan nilai sebenarnya.
+    const lebarBatang = Math.min(persentase, 100);
+
+    const warna = warnaBatang[index % warnaBatang.length];
+
+    return `
+      <div style="
+        padding:10px 0;
+        border-bottom:1px solid #edf1f6;
+      ">
+
+        <!-- Nama Menu, nominal, dan persentase. -->
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:10px;
+          margin-bottom:7px;
+        ">
+
+          <div style="
+            display:flex;
+            align-items:center;
+            gap:8px;
+            min-width:0;
+            flex:1;
+          ">
+            <span style="
+              width:7px;
+              height:7px;
+              min-width:7px;
+              border-radius:50%;
+              background:${warna};
+            "></span>
+
+            <div style="min-width:0;">
+              <strong style="
+                display:block;
+                color:#334967;
+                font-size:12px;
+                font-weight:700;
+                overflow-wrap:anywhere;
+              ">
+                ${simbokEscape(menu.nama)}
+              </strong>
+
+              <!-- Informasi pagu masing-masing Menu. -->
+              <span style="
+                display:block;
+                color:#8190a5;
+                font-size:10px;
+                margin-top:3px;
+              ">
+                Pagu: ${simbokCurrency(menu.totalPagu)}
+              </span>
+            </div>
+          </div>
+
+          <div style="
+            display:flex;
+            align-items:center;
+            justify-content:flex-end;
+            gap:7px;
+            flex-shrink:0;
+          ">
+            <strong style="
+              color:#233b5b;
+              font-size:12px;
+              font-weight:800;
+              white-space:nowrap;
+            ">
+              ${simbokCurrency(menu.total)}
+            </strong>
+
+            <span style="
+              min-width:48px;
+              text-align:center;
+              padding:4px 6px;
+              border-radius:20px;
+              background:${warna}16;
+              color:${warna};
+              font-size:10px;
+              font-weight:800;
+            ">
+              ${formatPersentase(persentase)}%
+            </span>
+          </div>
+        </div>
+
+        <!-- Batang horizontal proporsional. -->
+        <div style="
+          width:100%;
+          height:9px;
+          overflow:hidden;
+          border-radius:20px;
+          background:#edf2f8;
+        ">
+          <div style="
+            width:${lebarBatang}%;
+            height:100%;
+            border-radius:20px;
+            background:linear-gradient(
+              90deg,
+              ${warna},
+              ${warna}cc
+            );
+            transition:width .3s ease;
+          "></div>
+        </div>
+
+      </div>
+    `;
+  }).join("");
+
+  // Tampilkan grafik dan total keseluruhan.
+  container.innerHTML = `
+    <div style="padding:2px 0;">
+
+      ${rows}
+
+      <!-- Ringkasan total seluruh Menu. -->
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        padding:12px 2px 3px;
+      ">
+        <span style="
+          color:#718096;
+          font-size:11px;
+          font-weight:600;
+        ">
+          Total RPD seluruh Menu
+        </span>
+
+        <strong style="
+          color:#1e3a5f;
+          font-size:13px;
+          font-weight:900;
+          white-space:nowrap;
+        ">
+          ${simbokCurrency(totalRPD)}
+        </strong>
+      </div>
+
+    </div>
+  `;
+}
+
 
 
 
@@ -13001,8 +14847,62 @@ function simbokInitPlanning() {
   // Render ringkasan umum Dashboard.
   simbokDashboardRenderRingkasanUmum();
 
+  // Render Ringkasan RPD menggunakan cache RPD yang sama.
+  simbokDashboardRenderRingkasanRPD();
+
   // Render awal Rencana Bulanan, termasuk ringkasan RPD.
   simbokRenderPoaCards();
+
+  /* Event modal Atur Petugas Efektif. */
+
+  // Membuka modal.
+  simbokAddHandler(
+    document.getElementById("simbokDashboardSetStaffButton"),
+    "click",
+    simbokDashboardOpenStaffModal
+  );
+
+  // Menutup modal melalui tombol X.
+  simbokAddHandler(
+    document.getElementById("simbokStaffModalClose"),
+    "click",
+    simbokDashboardCloseStaffModal
+  );
+
+  // Menutup modal melalui tombol Batal.
+  simbokAddHandler(
+    document.getElementById("simbokStaffModalCancel"),
+    "click",
+    simbokDashboardCloseStaffModal
+  );
+
+  // Menutup modal jika area luar diklik.
+  simbokAddHandler(
+    document.getElementById("simbokStaffModal"),
+    "click",
+    event => {
+      if (event.target.id === "simbokStaffModal") {
+        simbokDashboardCloseStaffModal();
+      }
+    }
+  );
+
+  // Menyimpan pengaturan Petugas Efektif.
+  simbokAddHandler(
+    document.getElementById("simbokStaffForm"),
+    "submit",
+    simbokDashboardSubmitStaffForm
+  );
+
+  // Memuat ulang input bulan ketika tahun anggaran diganti.
+  simbokAddHandler(
+    document.getElementById("simbokStaffYearSelect"),
+    "change",
+    event => {
+      simbokDashboardRenderStaffInputs(Number(event.target.value));
+    }
+  );
+
 }
 
 /* Memuat halaman utama modul simBOK. */

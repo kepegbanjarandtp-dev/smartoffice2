@@ -17003,8 +17003,9 @@ body.simbok-modal-open {
   min-width: 0;
 }
 
+
 /* ============================================================
-   09. ANALISIS KEBUTUHAN PETUGAS
+   09. ANALISIS KEBUTUHAN DAN KAPASITAS PETUGAS
 ============================================================ */
 
 .simbok-dashboard-action-button {
@@ -17038,21 +17039,28 @@ body.simbok-modal-open {
   outline-offset: 2px;
 }
 
-.simbok-dashboard-staff-layout {
+/* CARD GRAFIK FULL WIDTH */
+.simbok-dashboard-staff-chart-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 280px;
+  padding: 14px;
+}
+
+.simbok-dashboard-staff-chart-card #simbokDashboardStaffComparisonChart {
+  width: 100%;
+  min-width: 0;
+  min-height: 220px;
+  flex: 1;
+}
+
+/* BAGIAN BAWAH: TABEL DAN RINGKASAN */
+.simbok-dashboard-staff-bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
   align-items: stretch;
   gap: 11px;
   width: 100%;
-  min-width: 0;
-}
-
-.simbok-dashboard-staff-layout > .simbok-dashboard-card {
-  min-height: 210px;
-}
-
-#simbokDashboardStaffComparisonChart {
-  flex: 1;
   min-width: 0;
 }
 
@@ -17061,8 +17069,19 @@ body.simbok-modal-open {
 ============================================================ */
 
 .simbok-dashboard-staff-table-card {
+  min-width: 0;
   justify-content: flex-start;
+  gap: 7px;
   padding: 9px;
+}
+
+/* Mengangkat tabel sekaligus mengurangi ruang layout di bawahnya. */
+.simbok-dashboard-staff-table-card .simbok-dashboard-table-wrap {
+  margin-top: -10px;
+}
+
+.simbok-dashboard-staff-table-card .simbok-dashboard-card-title {
+  margin-bottom: 12px;
 }
 
 .simbok-dashboard-table-wrap {
@@ -17107,6 +17126,112 @@ body.simbok-modal-open {
 }
 
 /* ============================================================
+   11. RINGKASAN ANALISIS PETUGAS
+============================================================ */
+
+.simbok-dashboard-staff-summary {
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 14px;
+  gap: 7px;
+}
+
+.simbok-dashboard-staff-summary .simbok-dashboard-card-title {
+  margin-bottom: 2px;
+}
+
+.simbok-staff-summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 43px;
+  padding: 7px 10px;
+  border: 1px solid #e7edf6;
+  border-radius: 11px;
+  background: #fbfdff;
+}
+
+.simbok-staff-summary-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.simbok-staff-summary-item > div strong {
+  color: #263b59;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.simbok-staff-summary-item small {
+  color: #7b8ba2;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.simbok-staff-summary-item > strong {
+  flex: 0 0 auto;
+  color: #1768df;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.simbok-staff-analysis-note {
+  margin-top: 1px;
+  padding: 13px;
+  border: 1px solid #cfe1ff;
+  border-radius: 11px;
+  background: #eff6ff;
+}
+
+.simbok-staff-analysis-note > strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #174b9b;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.simbok-staff-analysis-note p {
+  margin: 0;
+  color: #435a79;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* RESPONSIVE TABLET */
+@media (max-width: 1000px) {
+  .simbok-dashboard-staff-bottom {
+    grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);
+  }
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 760px) {
+  .simbok-dashboard-staff-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .simbok-dashboard-staff-chart-card {
+    min-height: 230px;
+  }
+
+  .simbok-dashboard-staff-chart-card #simbokDashboardStaffComparisonChart {
+    min-height: 190px;
+  }
+
+  .simbok-dashboard-staff-summary {
+    gap: 7px;
+  }
+}
+
+
+/* ============================================================
    11. RESPONSIVE TABLET
 ============================================================ */
 
@@ -17117,14 +17242,6 @@ body.simbok-modal-open {
 
   .simbok-dashboard-monthly-chart-card {
     min-height: 150px;
-  }
-
-  .simbok-dashboard-staff-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-dashboard-staff-layout > .simbok-dashboard-card {
-    min-height: 190px;
   }
 }
 
@@ -17276,14 +17393,6 @@ body.simbok-modal-open {
     width: 100%;
     margin-left: 40px;
   }
-
-  .simbok-dashboard-staff-layout {
-    gap: 9px;
-  }
-
-  .simbok-dashboard-staff-layout > .simbok-dashboard-card {
-    min-height: 170px;
-  }
 }
 
 /* ============================================================
@@ -17408,6 +17517,208 @@ body.simbok-modal-open {
   .simbok-dashboard-title-icon svg {
     width: 18px;
     height: 18px;
+  }
+}
+
+
+
+
+/* ======================================================
+   MODAL ATUR PETUGAS EFEKTIF
+====================================================== */
+
+.simbok-staff-modal {
+  width: min(960px, calc(100vw - 28px));
+  max-height: min(92vh, 900px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(15, 35, 70, .2);
+}
+
+.simbok-staff-modal-header {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e8edf4;
+}
+
+.simbok-staff-modal-header h3 {
+  margin: 5px 0;
+  color: #183153;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.simbok-staff-modal-header p {
+  margin: 0;
+  color: #7b8798;
+  font-size: 12px;
+}
+
+/* Form menjadi wadah flex agar area isi dapat di-scroll. */
+#simbokStaffForm {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Area konten menjadi satu-satunya bagian yang bisa di-scroll. */
+.simbok-staff-modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 18px 22px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.simbok-staff-year-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: #f0f6ff;
+  border: 1px solid #dceaff;
+  border-radius: 10px;
+  color: #53657d;
+  font-size: 12px;
+}
+
+/* Tampilan dropdown Tahun Anggaran. */
+.simbok-staff-year-info label {
+  color: #53657d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.simbok-staff-year-info select {
+  min-width: 110px;
+  height: 35px;
+  padding: 0 10px;
+  border: 1px solid #d5e2f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1768df;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Empat kolom untuk menampilkan 12 bulan dalam tiga baris. */
+.simbok-staff-input-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.simbok-staff-month-item {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.simbok-staff-month-item h4 {
+  margin: 0 0 10px;
+  color: #29415f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.simbok-staff-month-item label {
+  display: block;
+  margin-top: 8px;
+  color: #68778b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.simbok-staff-month-item input {
+  width: 100%;
+  height: 36px;
+  margin-top: 5px;
+  padding: 0 9px;
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+  color: #203650;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.simbok-staff-month-item input:focus {
+  border-color: #2878e8;
+  box-shadow: 0 0 0 3px rgba(40, 120, 232, .1);
+}
+
+.simbok-staff-modal-note {
+  margin: 16px 0 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #f1f7ff;
+  color: #58708e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.simbok-staff-modal-footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 15px 22px;
+  border-top: 1px solid #e8edf4;
+  background: #fff;
+}
+
+/* Tablet: tiga kolom. */
+@media (max-width: 760px) {
+  .simbok-staff-input-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* HP: dua kolom. */
+@media (max-width: 600px) {
+  .simbok-staff-input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .simbok-staff-modal-header,
+  .simbok-staff-modal-content {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .simbok-staff-modal-footer {
+    padding: 12px 15px;
+  }
+}
+
+/* HP sangat kecil tetap menggunakan dua kolom. */
+@media (max-width: 360px) {
+  .simbok-staff-input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .simbok-staff-month-item {
+    padding: 8px;
   }
 }
 
