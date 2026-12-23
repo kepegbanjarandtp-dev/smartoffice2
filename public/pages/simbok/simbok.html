@@ -593,21 +593,37 @@
                 Atur Petugas Efektif
               </button>
             </div>
+            
+            <!-- GRAFIK PERBANDINGAN — FULL WIDTH -->
+            <article class="simbok-dashboard-card simbok-dashboard-staff-chart-card">
+              <div class="simbok-dashboard-card-title">
+                <span class="simbok-dashboard-small-icon">
+                  <svg><use href="#dash-icon-chart"></use></svg>
+                </span>
+                <h4>Grafik Kebutuhan dan Kapasitas Petugas per Bulan</h4>
+              </div>
 
-            <div class="simbok-dashboard-staff-layout">
-
-              <!-- Grafik kebutuhan dan kapasitas petugas. -->
-              <article class="simbok-dashboard-card">
-                <div id="simbokDashboardStaffComparisonChart">
-                  <div class="simbok-dashboard-empty">
-                    Grafik perbandingan kebutuhan dan kapasitas petugas
-                    akan ditampilkan di sini.
-                  </div>
+              <!-- Grafik akan diisi melalui JavaScript. -->
+              <div id="simbokDashboardStaffComparisonChart">
+                <div class="simbok-dashboard-empty">
+                  Grafik perbandingan kebutuhan dan kapasitas petugas
+                  akan ditampilkan di sini.
                 </div>
-              </article>
+              </div>
+            </article>
 
-              <!-- Tabel kebutuhan dan kapasitas petugas per bulan. -->
+            <!-- BAGIAN BAWAH: TABEL DAN RINGKASAN -->
+            <div class="simbok-dashboard-staff-bottom">
+
+              <!-- CARD KIRI: REKAP BULANAN -->
               <article class="simbok-dashboard-card simbok-dashboard-staff-table-card">
+
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-clipboard"></use></svg>
+                  </span>
+                  <h4>Rekap Kebutuhan dan Kapasitas Petugas</h4>
+                </div>
 
                 <div class="simbok-dashboard-table-wrap">
                   <table class="simbok-dashboard-staff-table">
@@ -632,10 +648,75 @@
                     </tbody>
                   </table>
                 </div>
+              </article>
+              
+              <!-- CARD KANAN: RINGKASAN ANALISIS -->
+              <article class="simbok-dashboard-card simbok-dashboard-staff-summary">
+
+                <div class="simbok-dashboard-card-title">
+                  <span class="simbok-dashboard-small-icon">
+                    <svg><use href="#dash-icon-chart"></use></svg>
+                  </span>
+                  <h4>Ringkasan Analisis</h4>
+                </div>
+
+                <!-- Total kebutuhan petugas selama satu tahun. -->
+                <div class="simbok-staff-summary-item">
+                  <div>
+                    <strong>Total Kebutuhan Tahunan</strong>
+                    <small>Akumulasi kebutuhan petugas</small>
+                  </div>
+                  <strong id="simbokDashboardStaffAnnualNeed">0</strong>
+                </div>
+
+                <!-- Jumlah bulan dengan kapasitas kurang. -->
+                <div class="simbok-staff-summary-item">
+                  <div>
+                    <strong>Bulan Kekurangan Kapasitas</strong>
+                    <small>Kebutuhan lebih besar dari kapasitas</small>
+                  </div>
+                  <strong id="simbokDashboardStaffShortageMonths">0 bulan</strong>
+                </div>
+
+                <!-- Jumlah bulan dengan kapasitas cukup. -->
+                <div class="simbok-staff-summary-item">
+                  <div>
+                    <strong>Bulan Kapasitas Mencukupi</strong>
+                    <small>Kapasitas sama atau lebih besar dari kebutuhan</small>
+                  </div>
+                  <strong id="simbokDashboardStaffSufficientMonths">0 bulan</strong>
+                </div>
+
+                <!-- Jumlah bulan yang belum memiliki pengaturan petugas. -->
+                <div class="simbok-staff-summary-item">
+                  <div>
+                    <strong>Bulan Belum Diatur</strong>
+                    <small>Pengaturan petugas efektif belum lengkap</small>
+                  </div>
+                  <strong id="simbokDashboardStaffUnconfiguredMonths">0 bulan</strong>
+                </div>
+
+                <!-- Akumulasi kapasitas petugas selama setahun. -->
+                <div class="simbok-staff-summary-item">
+                  <div>
+                    <strong>Total Kapasitas Tersedia</strong>
+                    <small>Akumulasi petugas × hari kerja efektif</small>
+                  </div>
+                  <strong id="simbokDashboardStaffTotalCapacity">0</strong>
+                </div>
+
+                <!-- Catatan analisis dibuat otomatis oleh JavaScript. -->
+                <div class="simbok-staff-analysis-note">
+                  <strong>Catatan Analisis</strong>
+                  <p id="simbokDashboardStaffAnalysisNote">
+                    Ringkasan analisis akan ditampilkan setelah data tersedia.
+                  </p>
+                </div>
 
               </article>
 
             </div>
+
           </section>
 
           <!-- =====================================================
@@ -3009,5 +3090,75 @@
 
       </div>
     </div>
+
+    <!-- ======================================================
+        MODAL — ATUR PETUGAS EFEKTIF
+    ====================================================== -->
+    <div class="simbok-modal-backdrop" id="simbokStaffModal" hidden>
+      <section
+        class="simbok-staff-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="simbokStaffModalTitle"
+      >
+        <header class="simbok-staff-modal-header">
+          <div>
+            <span class="simbok-plan-eyebrow">ANALISIS KAPASITAS PETUGAS</span>
+            <h3 id="simbokStaffModalTitle">Atur Petugas Efektif</h3>
+            <p>Atur jumlah petugas dan hari kerja efektif setiap bulan.</p>
+          </div>
+
+          <button
+            type="button"
+            class="simbok-rpd-modal-close"
+            id="simbokStaffModalClose"
+            aria-label="Tutup"
+          >×</button>
+        </header>
+
+        <form id="simbokStaffForm">
+          <div class="simbok-staff-modal-content">
+
+            <!-- Dropdown untuk memilih tahun pengaturan Petugas Efektif. -->
+            <div class="simbok-staff-year-info">
+              <label for="simbokStaffYearSelect">Tahun Anggaran</label>
+              <select id="simbokStaffYearSelect">
+                <!-- Pilihan tahun dibuat melalui JavaScript. -->
+              </select>
+            </div>
+
+            <div class="simbok-staff-input-grid" id="simbokStaffMonthInputs">
+              <!-- Input 12 bulan dibuat melalui JavaScript. -->
+            </div>
+
+            <p class="simbok-staff-modal-note">
+              Kapasitas petugas akan dihitung otomatis dari jumlah petugas
+              dikalikan hari kerja efektif.
+            </p>
+          </div>
+
+          <footer class="simbok-staff-modal-footer">
+            <!-- Tombol sekunder untuk membatalkan pengaturan. -->
+            <button
+              type="button"
+              class="simbok-plan-button is-secondary"
+              id="simbokStaffModalCancel"
+            >
+              Batal
+            </button>
+
+            <!-- Tombol utama untuk menyimpan pengaturan. -->
+            <button
+              type="submit"
+              class="simbok-plan-button is-primary"
+              id="simbokStaffSaveButton"
+            >
+              Simpan Pengaturan
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
 
   </div>
