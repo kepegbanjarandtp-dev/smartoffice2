@@ -15737,6 +15737,30 @@ body.simbok-modal-open {
   font-weight: 650;
 }
 
+/* Dropdown tahun anggaran pada Dashboard. */
+.simbok-dashboard-year-select {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid #c9ddfb;
+  border-radius: 8px;
+  background: #edf5ff;
+  color: #1557bd;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.simbok-dashboard-year-select select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1557bd;
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
 /* ============================================================
    04. KARTU INDIKATOR
 ============================================================ */
@@ -16274,7 +16298,7 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #f0f6ff;
   color: #1768df;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 850;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -16325,7 +16349,7 @@ body.simbok-modal-open {
 
 .simbok-dashboard-rincian-footer strong {
   color: #1768df;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 850;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
