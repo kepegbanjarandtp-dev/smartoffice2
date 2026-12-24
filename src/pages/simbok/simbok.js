@@ -3540,9 +3540,10 @@ async function simbokRenderRPD() {
     document.getElementById("simbokRpdOverviewTotal").textContent =
       simbokCurrency(ringkasanRPD);
 
+    // Format persentase maksimal dua desimal, tanpa nol tambahan.
     document.getElementById("simbokRpdOverviewPercent").textContent =
       `${ringkasanPersentase.toLocaleString("id-ID", {
-        maximumFractionDigits: 1
+        maximumFractionDigits: 2
       })}%`;
 
     document.getElementById("simbokRpdOverviewSisa").textContent =
@@ -3637,9 +3638,10 @@ async function simbokRenderRPD() {
             ? "is-warning"
             : "is-success";
 
+      // Format persentase maksimal dua desimal, tanpa nol tambahan.
       const teksPersentase = totalPagu > 0
         ? `${persentaseRPD.toLocaleString("id-ID", {
-            maximumFractionDigits: 1
+            maximumFractionDigits: 2
           })}%`
         : "–";
 
@@ -4026,7 +4028,8 @@ function simbokDashboardRenderRPDChart(tahun, totalPagu) {
   const areaLebar = lebar - kiri - kanan;
   const areaTinggi = tinggi - atas - bawah;
   const jarak = areaLebar / 12;
-  const lebarBatang = jarak * 0.48;
+  // Perlebar batang agar label persentase lebih tertampung.
+  const lebarBatang = jarak * 0.68;
 
   // Format nominal ringkas untuk label di dalam grafik.
   const formatNominalRingkas = angka => {
@@ -4092,21 +4095,27 @@ function simbokDashboardRenderRPDChart(tahun, totalPagu) {
   // Tampilkan titik dan angka persentase kumulatif.
   const titik = titikGaris.map((item, index) => `
     <circle cx="${item.x}" cy="${item.y}" r="3.5" fill="#F59E0B">
-      <title>${SIMBOK_RPD_MONTHS[index]}: ${item.persen.toFixed(2)}%</title>
+      <title>${SIMBOK_RPD_MONTHS[index]}: ${item.persen.toLocaleString("id-ID", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      })}%</title>
     </circle>
 
     <text
       x="${item.x}"
       y="${Math.max(10, item.y - 9)}"
       text-anchor="middle"
-      font-size="8"
+      font-size="7"
       font-weight="700"
       fill="#1D4ED8"
       paint-order="stroke"
       stroke="#FFFFFF"
       stroke-width="3"
       stroke-linejoin="round"
-    >${item.persen.toFixed(1)}%</text>
+    >${item.persen.toLocaleString("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    })}%</text>
   `).join("");
 
   // Label bulan pada sumbu horizontal.
@@ -4313,7 +4322,6 @@ function simbokRenderRPDComponentSummary(master, rpd = null) {
 /* ======================================================
    MEMBUKA MODAL BUAT / EDIT / LIHAT DETAIL RPD
 ====================================================== */
-
 async function simbokOpenRPDModal(master, forceReadOnly = false) {
   if (!master) return;
 
@@ -4421,6 +4429,9 @@ async function simbokOpenRPDModal(master, forceReadOnly = false) {
 
     document.getElementById("simbokRpdTotal").textContent =
       simbokCurrency(totalRPD);
+
+    // Menampilkan persentase RPD saat modal pertama kali dibuka.
+    simbokUpdateRPDPercentage(totalPagu, totalRPD);
 
     document.getElementById("simbokRpdSisa").textContent =
       simbokCurrency(sisa);
@@ -5127,6 +5138,23 @@ function simbokGetRPDComponentOverages() {
 }
 
 
+/* Menghitung dan menampilkan persentase RPD terhadap Total Pagu. */
+function simbokUpdateRPDPercentage(totalPagu, totalRPD) {
+  const element = document.getElementById("simbokRpdPersentase");
+  if (!element) return;
+
+  const persentase = totalPagu > 0
+    ? (totalRPD / totalPagu) * 100
+    : 0;
+
+  element.textContent =
+    `${persentase.toLocaleString("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    })}% dari Total Pagu`;
+}
+
+
 /* Memperbarui ringkasan dan peringatan pagu RPD. */
 function simbokUpdateRPDSummary() {
   const master = simbokRpdEditingMaster;
@@ -5145,6 +5173,9 @@ function simbokUpdateRPDSummary() {
 
   document.getElementById("simbokRpdTotal").textContent =
     simbokCurrency(totalRPD);
+
+  // Memperbarui persentase RPD terhadap Total Pagu.
+  simbokUpdateRPDPercentage(totalPagu, totalRPD);
 
   document.getElementById("simbokRpdSisa").textContent =
     simbokCurrency(sisa);
@@ -10310,7 +10341,7 @@ async function simbokRenderPoaCards() {
 
                 <strong class="simbok-poa-summary-percent ${percentageLevel}">
                   ${persentase.toLocaleString("id-ID", {
-                    maximumFractionDigits: 1
+                    maximumFractionDigits: 2
                   })}%
                 </strong>
               </div>
@@ -11114,8 +11145,10 @@ function simbokDashboardRenderAnggaranPerMenu(tahun) {
           "></div>
         </div>
 
-        <small style="color:#8190a5;font-size:9px;">
-          ${persentase.toFixed(1)}% dari total pagu
+        <small style="color:#334155;font-size:10px;font-weight:600;">
+          ${persentase.toLocaleString("id-ID", {
+            maximumFractionDigits: 2
+          })}% dari total pagu
         </small>
       </div>
     `;
@@ -11187,10 +11220,10 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
       simbokNumber(master.totalPagu);
   });
 
-  // Urutkan berdasarkan total pagu terbesar.
+  // Urutkan berdasarkan kode Menu secara menaik.
   const daftarMenu = Array.from(menuMap.values())
     .filter(menu => menu.totalPagu > 0)
-    .sort((a, b) => b.totalPagu - a.totalPagu);
+    .sort((a, b) => a.kode.localeCompare(b.kode, "id"));
 
   // Hitung keseluruhan pagu.
   const totalPagu = daftarMenu.reduce(
@@ -11266,7 +11299,9 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
           <strong>${simbokEscape(menu.nama)}</strong>
           <div>
             <span>${simbokCurrency(menu.totalPagu)}</span>
-            <small>${percentage.toFixed(1)}%</small>
+            <small>${percentage.toLocaleString("id-ID", {
+              maximumFractionDigits: 2
+            })}%</small>
           </div>
         </div>
       </div>
@@ -11646,7 +11681,10 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
           <strong>${simbokEscape(kelompok.nama)}</strong>
           <span>
             ${simbokCurrency(kelompok.totalPagu)}
-            <small>${percentage.toFixed(1)}%</small>
+            <small>${percentage.toLocaleString("id-ID", {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 2
+            })}%</small>
           </span>
         </div>
       </div>
@@ -11864,11 +11902,11 @@ function simbokDashboardRenderAnalisisAnggaran(
     1
   );
 
-  // Ukuran area grafik diperbesar agar memenuhi tinggi card.
+  // Ukuran grafik dibuat lebih ringkas agar tinggi card seimbang.
   const chartWidth = 520;
-  const chartHeight = 330;
-  const chartTop = 35;
-  const chartBottom = 285;
+  const chartHeight = 300;
+  const chartTop = 30;
+  const chartBottom = 255;
   const chartArea = chartBottom - chartTop;
 
   // Buat garis bantu grafik.
@@ -11916,7 +11954,7 @@ function simbokDashboardRenderAnalisisAnggaran(
           y="${Math.max(20, y - 9)}"
           text-anchor="middle"
           fill="#263b59"
-          font-size="14"
+          font-size="12"
           font-weight="800"
         >
           ${item.nilai > 0
@@ -11929,7 +11967,7 @@ function simbokDashboardRenderAnalisisAnggaran(
           y="${chartBottom + 23}"
           text-anchor="middle"
           fill="#52647d"
-          font-size="15"
+          font-size="11"
           font-weight="700"
         >
           ${item.label}
@@ -11955,7 +11993,7 @@ function simbokDashboardRenderAnalisisAnggaran(
       ? `Rencana bulanan sebesar ${simbokCurrency(totalRencana)} atau ${capaianRencana.toFixed(2)}% dari total pagu. Realisasi anggaran belum tersedia. Sisa pagu saat ini ${simbokCurrency(sisaPagu)}.`
       : "Belum terdapat rencana bulanan pada tahun anggaran ini. Realisasi anggaran belum tersedia.";
   
-  // Tampilkan grafik dan analisis anggaran.
+  // Tampilkan grafik saja tanpa narasi analisis berulang.
   container.innerHTML = `
     <div style="width:100%;overflow:hidden;">
       <svg
@@ -11963,38 +12001,11 @@ function simbokDashboardRenderAnalisisAnggaran(
         width="100%"
         role="img"
         aria-label="Grafik Analisis Anggaran tahun ${tahun}"
-        style="display:block;width:100%;height:330px;"
+        style="display:block;width:100%;height:300px;"
       >
         ${gridLines}
         ${bars}
       </svg>
-    </div>
-
-    <div style="
-      margin-top:0;
-      padding:13px 14px;
-      border:1px solid #dce7f5;
-      border-radius:10px;
-      background:#f7faff;
-    ">
-      <div style="
-        margin-bottom:7px;
-        color:#23466f;
-        font-size:12px;
-        font-weight:800;
-      ">
-        Analisis Anggaran
-      </div>
-
-      <p style="
-        margin:0;
-        color:#52647d;
-        font-size:11px;
-        line-height:1.7;
-        text-align:justify;
-      ">
-        ${simbokEscape(analisis)}
-      </p>
     </div>
   `;
 
@@ -12163,16 +12174,13 @@ async function simbokDashboardRenderRingkasanUmum() {
     updateElement.textContent = `Update: ${updateTime}`;
   }
 
-  // Tampilkan rincian anggaran berdasarkan Menu.
-  simbokDashboardRenderAnggaranPerMenu(tahun);
-
-  // Tampilkan diagram komposisi anggaran berdasarkan Menu.
+  // Tampilkan diagram Komposisi Anggaran berdasarkan Menu.
   simbokDashboardRenderKomposisiMenu(tahun);
 
   // Tampilkan jumlah Rincian Menu per Menu.
   simbokDashboardRenderRincianMenu();
 
-  // Tampilkan komposisi komponen belanja.
+  // Tampilkan komposisi Komponen Belanja.
   simbokDashboardRenderKomponenBelanja(tahun);
 
   // Tampilkan grafik Analisis Anggaran.
@@ -12248,9 +12256,11 @@ async function simbokDashboardRenderRingkasanRPD() {
   );
 
   if (percentElement) {
+    // Format persentase tanpa angka desimal yang tidak diperlukan.
     percentElement.textContent =
       `${persentase.toLocaleString("id-ID", {
-        maximumFractionDigits: 1
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
       })}%`;
   }
 
@@ -13334,11 +13344,11 @@ function simbokDashboardRenderRPDStage(tahun, totalRPD, totalPagu) {
     };
   });
 
-  // Format persentase menggunakan format Indonesia.
+  // Format persentase maksimal dua desimal tanpa nol tambahan.
   const formatPersentase = angka =>
     angka.toLocaleString("id-ID", {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
     });
   
   // ======================================================
@@ -13744,11 +13754,11 @@ function simbokDashboardRenderRPDMenuChart(tahun, totalRPD) {
     "#ec6288"
   ];
 
-  // Format persentase.
+  // Format persentase maksimal dua desimal tanpa nol tambahan.
   const formatPersentase = angka =>
     angka.toLocaleString("id-ID", {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
     });
 
   // Buat baris grafik horizontal.
@@ -14111,9 +14121,12 @@ function simbokInitPlanning() {
         if (select) select.value = String(tahun);
       });
 
-      // Perbarui daftar Master dan seluruh ringkasan Dashboard.
+      // Perbarui daftar Master dan ringkasan umum Dashboard.
       simbokRenderMasters();
       simbokDashboardRenderRingkasanUmum();
+
+      // Perbarui ringkasan RPD sesuai tahun Dashboard.
+      simbokDashboardRenderRingkasanRPD();
     }
   );
 
