@@ -565,7 +565,7 @@
           </section>
 
           <!-- =====================================================
-              04. ANALISIS KEBUTUHAN DAN KAPASITAS PETUGAS
+              04. ANALISIS KEBUTUHAN DAN KETERSEDIAAN PETUGAS
           ====================================================== -->
           <section class="simbok-dashboard-section">
 
@@ -574,9 +574,9 @@
                 <svg><use href="#dash-icon-layers"></use></svg>
               </div>
               <div>
-                <h3>Analisis Kebutuhan dan Kapasitas Petugas</h3>
+                <h3>Analisis Kebutuhan dan Ketersediaan Petugas</h3>
                 <p>
-                  Perbandingan total kebutuhan petugas dengan kapasitas
+                  Perbandingan total kebutuhan petugas dengan Ketersediaan
                   petugas efektif setiap bulan.
                 </p>
               </div>
@@ -600,13 +600,13 @@
                 <span class="simbok-dashboard-small-icon">
                   <svg><use href="#dash-icon-chart"></use></svg>
                 </span>
-                <h4>Grafik Kebutuhan dan Kapasitas Petugas per Bulan</h4>
+                <h4>Grafik Kebutuhan dan Ketersediaan Petugas per Bulan</h4>
               </div>
 
               <!-- Grafik akan diisi melalui JavaScript. -->
               <div id="simbokDashboardStaffComparisonChart">
                 <div class="simbok-dashboard-empty">
-                  Grafik perbandingan kebutuhan dan kapasitas petugas
+                  Grafik perbandingan kebutuhan dan ketersediaan petugas
                   akan ditampilkan di sini.
                 </div>
               </div>
@@ -622,7 +622,7 @@
                   <span class="simbok-dashboard-small-icon">
                     <svg><use href="#dash-icon-clipboard"></use></svg>
                   </span>
-                  <h4>Rekap Kebutuhan dan Kapasitas Petugas</h4>
+                  <h4>Rekap Kebutuhan dan Katersediaan Petugas</h4>
                 </div>
 
                 <div class="simbok-dashboard-table-wrap">
@@ -633,7 +633,7 @@
                         <th>Kebutuhan</th>
                         <th>Petugas</th>
                         <th>Hari</th>
-                        <th>Kapasitas</th>
+                        <th>Ketersediaan</th>
                         <th>Selisih</th>
                         <th>Status</th>
                       </tr>
@@ -669,20 +669,20 @@
                   <strong id="simbokDashboardStaffAnnualNeed">0</strong>
                 </div>
 
-                <!-- Jumlah bulan dengan kapasitas kurang. -->
+                <!-- Jumlah bulan dengan petugas kurang. -->
                 <div class="simbok-staff-summary-item">
                   <div>
-                    <strong>Bulan Kekurangan Kapasitas</strong>
-                    <small>Kebutuhan lebih besar dari kapasitas</small>
+                    <strong>Bulan Kekurangan Petugas</strong>
+                    <small>Kebutuhan lebih besar dari ketersediaan petugas</small>
                   </div>
                   <strong id="simbokDashboardStaffShortageMonths">0 bulan</strong>
                 </div>
 
-                <!-- Jumlah bulan dengan kapasitas cukup. -->
+                <!-- Jumlah bulan dengan petugas cukup. -->
                 <div class="simbok-staff-summary-item">
                   <div>
-                    <strong>Bulan Kapasitas Mencukupi</strong>
-                    <small>Kapasitas sama atau lebih besar dari kebutuhan</small>
+                    <strong>BulanKetersediaan Petugas Mencukupi</strong>
+                    <small>Ketersediaan petugas sama atau lebih besar dari kebutuhan</small>
                   </div>
                   <strong id="simbokDashboardStaffSufficientMonths">0 bulan</strong>
                 </div>
@@ -696,10 +696,10 @@
                   <strong id="simbokDashboardStaffUnconfiguredMonths">0 bulan</strong>
                 </div>
 
-                <!-- Akumulasi kapasitas petugas selama setahun. -->
+                <!-- Akumulasi ketersediaan petugas selama setahun. -->
                 <div class="simbok-staff-summary-item">
                   <div>
-                    <strong>Total Kapasitas Tersedia</strong>
+                    <strong>Total Petugas Tersedia</strong>
                     <small>Akumulasi petugas × hari kerja efektif</small>
                   </div>
                   <strong id="simbokDashboardStaffTotalCapacity">0</strong>
@@ -711,6 +711,15 @@
                   <p id="simbokDashboardStaffAnalysisNote">
                     Ringkasan analisis akan ditampilkan setelah data tersedia.
                   </p>
+                </div>
+
+                <!-- Evaluasi otomatis berdasarkan kondisi ketersediaan petugas. -->
+                <div
+                  id="simbokDashboardStaffEvaluation"
+                  class="simbok-staff-evaluation"
+                  aria-live="polite"
+                >
+                  <!-- Konten evaluasi diisi oleh JavaScript. -->
                 </div>
 
               </article>
@@ -2504,7 +2513,11 @@
               <button type="button"
                 class="simbok-modal-close"
                 id="simbokClosePoaModal"
-                aria-label="Tutup">×</button>
+                aria-label="Tutup">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 7 10 10M17 7 7 17"/>
+                </svg>
+              </button>
             </header>
 
             <form id="simbokPoaForm">
@@ -3103,7 +3116,7 @@
       >
         <header class="simbok-staff-modal-header">
           <div>
-            <span class="simbok-plan-eyebrow">ANALISIS KAPASITAS PETUGAS</span>
+            <span class="simbok-plan-eyebrow">ANALISIS KETERSEDIAAN PETUGAS</span>
             <h3 id="simbokStaffModalTitle">Atur Petugas Efektif</h3>
             <p>Atur jumlah petugas dan hari kerja efektif setiap bulan.</p>
           </div>
@@ -3132,7 +3145,7 @@
             </div>
 
             <p class="simbok-staff-modal-note">
-              Kapasitas petugas akan dihitung otomatis dari jumlah petugas
+              ketersediaan petugas akan dihitung otomatis dari jumlah petugas
               dikalikan hari kerja efektif.
             </p>
           </div>
