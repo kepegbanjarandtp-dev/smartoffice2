@@ -355,27 +355,28 @@
                   <strong id="simbokDashboardSisaPagu">Rp0</strong>
                 </div>
               </article>
-
             </div>
 
-            <!-- Dua panel: anggaran per menu dan komposisi anggaran. -->
+            <!-- Dua panel: analisis anggaran dan komposisi anggaran. -->
             <div class="simbok-dashboard-overview-grid">
 
+              <!-- CARD 1: ANALISIS ANGGARAN -->
               <article class="simbok-dashboard-card">
                 <div class="simbok-dashboard-card-title">
                   <span class="simbok-dashboard-small-icon">
-                    <svg><use href="#dash-icon-clipboard"></use></svg>
+                    <svg><use href="#dash-icon-chart"></use></svg>
                   </span>
-                  <h4>Anggaran per Menu</h4>
+                  <h4>Analisis Anggaran</h4>
                 </div>
 
-                <div id="simbokDashboardMenuBudget">
+                <div id="simbokDashboardBudgetAnalysis">
                   <div class="simbok-dashboard-empty">
-                    Data anggaran per menu akan ditampilkan di sini.
+                    Grafik analisis anggaran akan ditampilkan di sini.
                   </div>
                 </div>
               </article>
 
+              <!-- CARD 2: KOMPOSISI ANGGARAN -->
               <article class="simbok-dashboard-card">
                 <div class="simbok-dashboard-card-title">
                   <span class="simbok-dashboard-small-icon">
@@ -429,26 +430,8 @@
                     Diagram komposisi komponen belanja akan ditampilkan di sini.
                   </div>
                 </div>
-              </article>
-
-              <!-- CARD 3: ANALISIS ANGGARAN -->
-              <article class="simbok-dashboard-card">
-                <div class="simbok-dashboard-card-title">
-                  <span class="simbok-dashboard-small-icon">
-                    <svg><use href="#dash-icon-chart"></use></svg>
-                  </span>
-                  <h4>Analisis Anggaran</h4>
-                </div>
-
-                <div id="simbokDashboardBudgetAnalysis">
-                  <div class="simbok-dashboard-empty">
-                    Grafik analisis anggaran akan ditampilkan di sini.
-                  </div>
-                </div>
-              </article>
-
+              </article>          
             </div>
-
           </section>
 
           <!-- =====================================================
@@ -2024,6 +2007,9 @@
                     <div class="simbok-rpd-budget-content">
                       <span>Total RPD</span>
                       <strong id="simbokRpdTotal">Rp0</strong>
+
+                      <!-- Persentase Total RPD terhadap Total Pagu -->
+                      <small id="simbokRpdPersentase">0,00% dari Total Pagu</small>
                     </div>
                   </div>
 
