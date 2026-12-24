@@ -7039,12 +7039,12 @@ async function simbokDeletePoaCard(firestoreId, button) {
     return;
   }
 
-  // Hanya Super Admin atau pemegang program yang berhak menghapus.
-  if (!simbokCanManageRPD(master)) {
+  // Penghapusan seluruh POA tahunan khusus SUPERADMIN.
+  if (!simbokIsSuperAdmin()) {
     await simbokShowFeedbackModal({
       type: "warning",
       title: "Akses Ditolak",
-      message: "Anda tidak memiliki hak untuk menghapus POA kegiatan ini."
+      message: "Hanya SUPERADMIN yang dapat menghapus POA kegiatan."
     });
     return;
   }
@@ -7477,6 +7477,17 @@ async function simbokOpenPoaModal(
 
   modal.dataset.mode = readOnly ? "view" : "edit";
 
+  // Kunci seluruh informasi pelaksanaan pada mode Lihat Detail.
+  monthSelect.disabled = readOnly;
+
+  [
+    "simbokPoaLokasiPelaksanaan",
+    "simbokPoaTenagaPelaksana"
+  ].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.disabled = readOnly;
+  });
+
   const saveButton = document.getElementById("simbokSavePoa");
 
   if (saveButton) {
@@ -7740,6 +7751,19 @@ async function simbokSelectPoaDetail(firestoreId) {
   );
 
   if (!master) return;
+
+  // Cek hak akses sebelum identitas dan editor POA ditampilkan.
+  if (!simbokCanManageRPD(master)) {
+    await simbokShowFeedbackModal({
+      type: "warning",
+      title: "Akses Ditolak",
+      message:
+        "Detail Menu ini bukan tanggung jawab Anda. " +
+        "POA hanya dapat diisi oleh pemegang kegiatan yang bersangkutan."
+    });
+
+    return;
+  }
 
   const month = Number(simbokPoaEditingMonth);
 
@@ -8096,28 +8120,16 @@ function simbokRenderPoaComponents() {
       `;
     };
 
-    const jenisField = component.manual
-      ? `
-        <label>
-          Jenis Belanja
-          <select
-            data-poa-field="rekening"
-            data-poa-index="${index}"
-            ${readOnly ? "disabled" : ""}>
-            <option value="">Pilih Jenis Belanja</option>
-            ${rekeningOptions}
-          </select>
-        </label>
-      `
-      : `
-        <label>
-          Jenis Belanja
-          <input
-            type="text"
-            value="${simbokEscape(component.jenisBelanja || "-")}"
-            readonly>
-        </label>
-      `;
+    // Jenis Belanja selalu mengikuti Master dan tidak dapat diubah.
+    const jenisField = `
+      <label>
+        Jenis Belanja
+        <input
+          type="text"
+          value="${simbokEscape(component.jenisBelanja || "-")}"
+          readonly>
+      </label>
+    `;
 
     const hargaInput = `
       <input
@@ -8173,13 +8185,14 @@ function simbokRenderPoaComponents() {
         </div>
 
         <div class="simbok-poa-month-fields simbok-poa-fields-volume">
+
           ${field("Jumlah", "jumlahOrang", jumlahOrang, {
             type: "number",
-            editable: component.manual === true
+            editable: jenis.includes("INSENTIF")
           })}
 
           ${field("Satuan", "satuanOrang", component.satuanOrang || "Orang", {
-            editable: component.manual === true
+            editable: jenis.includes("INSENTIF")
           })}
 
           ${field("Jumlah", "jumlahLokasi", jumlahLokasi, {
@@ -8665,7 +8678,7 @@ function simbokUpdatePoaModalTotal() {
     }
 
     alertElement.innerHTML = `
-      <strong>Rencana POA belum memenuhi batas pagu.</strong>
+      <strong>Rencana POA Melebihi Batas Pagu Anggaran.</strong>
       <ul>
         ${issues.map(issue => {
           const nama = simbokEscape(issue.nama || "Komponen");
@@ -8691,7 +8704,7 @@ function simbokUpdatePoaModalTotal() {
           return `<li>${nama}: ${simbokEscape(issue.message || "Data komponen tidak valid.")}</li>`;
         }).join("")}
       </ul>
-      <span>Perbaiki komponen tersebut sebelum menyimpan POA.</span>
+      <span>Sesuaikan kembali nilai rencana agar tidak melebihi pagu anggaran sebelum menyimpan POA.</span>
     `;
   } else if (alertElement) {
     alertElement.remove();
@@ -10003,6 +10016,10 @@ async function simbokRenderPoaCards() {
     wrap.innerHTML = cards.map(item => {
       const master = item.master;
 
+      // Hak akses tombol pada card POA.
+      const canManage = simbokCanManageRPD(master);
+      const isSuperAdmin = simbokIsSuperAdmin();
+
       // Menghitung ringkasan anggaran per Detail Menu.
       const totalPagu = Number(master.totalPagu || 0);
       const totalRencana = Number(item.totalPoa || 0);
@@ -10324,23 +10341,26 @@ async function simbokRenderPoaCards() {
 
             </div>
 
-            <!-- Tombol tindakan kartu -->
-            <div class="simbok-poa-card-actions">
+            <!-- Tombol tindakan kartu POA -->
+            <div class="simbok-poa-card-actions ${
+              canManage ? "has-edit" : "view-only"
+            } ${isSuperAdmin ? "has-delete" : ""}">
 
-              <button
-                type="button"
-                class="simbok-poa-action-edit"
-                data-poa-open="${master.firestoreId}"
-                data-poa-month="${month || 0}"
-                data-poa-mode="edit">
+              ${canManage ? `
+                <button
+                  type="button"
+                  class="simbok-poa-action-edit"
+                  data-poa-open="${master.firestoreId}"
+                  data-poa-month="${month || 0}"
+                  data-poa-mode="edit">
 
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 20h9"/>
-                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
-                </svg>
-                Edit POA
-
-              </button>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+                  </svg>
+                  Edit POA
+                </button>
+              ` : ""}
 
               <button
                 type="button"
@@ -10354,24 +10374,24 @@ async function simbokRenderPoaCards() {
                   <circle cx="12" cy="12" r="3"/>
                 </svg>
                 Lihat Detail
-
               </button>
 
-              <button
-                type="button"
-                class="simbok-poa-action-delete"
-                data-poa-delete="${master.firestoreId}"
-                title="Hapus POA"
-                aria-label="Hapus POA">
+              ${isSuperAdmin ? `
+                <button
+                  type="button"
+                  class="simbok-poa-action-delete"
+                  data-poa-delete="${master.firestoreId}"
+                  title="Hapus POA"
+                  aria-label="Hapus POA">
 
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 6h18"/>
-                  <path d="M8 6V4h8v2"/>
-                  <path d="m19 6-1 14H6L5 6"/>
-                  <path d="M10 11v5M14 11v5"/>
-                </svg>
-
-              </button>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18"/>
+                    <path d="M8 6V4h8v2"/>
+                    <path d="m19 6-1 14H6L5 6"/>
+                    <path d="M10 11v5M14 11v5"/>
+                  </svg>
+                </button>
+              ` : ""}
 
             </div>
 
@@ -11115,17 +11135,31 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
 
   if (!container) return;
 
-  // Palet warna premium untuk setiap kelompok Menu.
+  // Palet warna premium glossy untuk setiap kelompok Menu.
   const colors = [
-    "#2878e8",
-    "#8b5cf6",
-    "#10a879",
-    "#f59e0b",
-    "#ec6288",
-    "#06a6b8",
-    "#6476d9",
-    "#a3a3a3"
+    { light: "#65A5FF", mid: "#1677FF", dark: "#0751C5" },
+    { light: "#B18AFF", mid: "#7738E8", dark: "#4C1DA8" },
+    { light: "#43D9A5", mid: "#00A878", dark: "#00734F" },
+    { light: "#FFC45C", mid: "#F28C00", dark: "#BB6200" },
+    { light: "#FF8EB0", mid: "#E84378", dark: "#B51D53" },
+    { light: "#50D4E8", mid: "#009DB8", dark: "#006B83" },
+    { light: "#899AFF", mid: "#4F5FD5", dark: "#303D9F" }
   ];
+
+  // Membuat gradasi glossy untuk setiap irisan donut.
+  const donutGradients = colors.map((color, index) => `
+    <linearGradient
+      id="simbokDonutGradient${index}"
+      x1="0%"
+      y1="0%"
+      x2="100%"
+      y2="100%"
+    >
+      <stop offset="0%" stop-color="${color.light}"/>
+      <stop offset="48%" stop-color="${color.mid}"/>
+      <stop offset="100%" stop-color="${color.dark}"/>
+    </linearGradient>
+  `).join("");
 
   // Ambil Master sesuai tahun anggaran terpilih.
   const masters = simbokMasters.filter(master =>
@@ -11179,7 +11213,7 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
   const circumference = 2 * Math.PI * radius;
   let accumulated = 0;
 
-  // Bentuk setiap segmen diagram berdasarkan proporsi pagu.
+  // Bentuk setiap segmen donut dengan animasi pembentukan.
   const donutSegments = daftarMenu.map((menu, index) => {
     const percentage = menu.totalPagu / totalPagu * 100;
     const segmentLength = circumference * percentage / 100;
@@ -11193,12 +11227,22 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
         cy="110"
         r="${radius}"
         fill="none"
-        stroke="${colors[index % colors.length]}"
-        stroke-width="25"
-        stroke-dasharray="${segmentLength} ${circumference - segmentLength}"
+        stroke="url(#simbokDonutGradient${index % colors.length})"
+        stroke-width="29"
+        stroke-dasharray="0 ${circumference}"
         stroke-dashoffset="${-offset}"
         transform="rotate(-90 110 110)"
-      />
+        stroke-linecap="butt"
+      >
+        <animate
+          attributeName="stroke-dasharray"
+          from="0 ${circumference}"
+          to="${segmentLength} ${circumference - segmentLength}"
+          dur="0.9s"
+          begin="${index * 100}ms"
+          fill="freeze"
+        />
+      </circle>
     `;
   }).join("");
 
@@ -11210,7 +11254,12 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
       <div class="simbok-dashboard-donut-item">
         <span
           class="simbok-dashboard-donut-dot"
-          style="background:${colors[index % colors.length]}"
+          style="background:linear-gradient(
+            135deg,
+            ${colors[index % colors.length].light},
+            ${colors[index % colors.length].mid},
+            ${colors[index % colors.length].dark}
+          )"
         ></span>
 
         <div class="simbok-dashboard-donut-info">
@@ -11234,6 +11283,9 @@ function simbokDashboardRenderKomposisiMenu(tahun) {
           role="img"
           aria-label="Diagram komposisi anggaran per menu tahun ${tahun}"
         >
+          <defs>
+            ${donutGradients}
+          </defs>
           <circle
             cx="110"
             cy="110"
@@ -11427,16 +11479,31 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
 
   if (!container) return;
 
-  // Warna untuk masing-masing kelompok rekening.
+  // Palet warna premium vibrant untuk Komponen Belanja.
   const colors = [
-    "#2878e8",
-    "#8b5cf6",
-    "#10a879",
-    "#f59e0b",
-    "#ec6288",
-    "#06a6b8",
-    "#64748b"
+    { light: "#65A5FF", mid: "#1677FF", dark: "#0751C5" },
+    { light: "#B18AFF", mid: "#7738E8", dark: "#4C1DA8" },
+    { light: "#43D9A5", mid: "#00A878", dark: "#00734F" },
+    { light: "#FFC45C", mid: "#F28C00", dark: "#BB6200" },
+    { light: "#FF8EB0", mid: "#E84378", dark: "#B51D53" },
+    { light: "#50D4E8", mid: "#009DB8", dark: "#006B83" },
+    { light: "#899AFF", mid: "#4F5FD5", dark: "#303D9F" }
   ];
+
+  // Siapkan gradasi glossy setiap kelompok rekening.
+  const donutGradients = colors.map((color, index) => `
+    <linearGradient
+      id="simbokComponentGradient${index}"
+      x1="0%"
+      y1="0%"
+      x2="100%"
+      y2="100%"
+    >
+      <stop offset="0%" stop-color="${color.light}"/>
+      <stop offset="48%" stop-color="${color.mid}"/>
+      <stop offset="100%" stop-color="${color.dark}"/>
+    </linearGradient>
+  `).join("");
 
   // Ambil Master sesuai tahun anggaran terpilih.
   const masters = simbokMasters.filter(master =>
@@ -11526,6 +11593,7 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
   const circumference = 2 * Math.PI * radius;
   let accumulated = 0;
 
+  // Siapkan segmen donut dengan animasi pembentukan.
   const donutSegments = kelompokList.map((kelompok, index) => {
     const percentage = kelompok.totalPagu / totalPagu * 100;
     const segmentLength = circumference * percentage / 100;
@@ -11539,12 +11607,22 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
         cy="110"
         r="${radius}"
         fill="none"
-        stroke="${colors[index % colors.length]}"
-        stroke-width="25"
-        stroke-dasharray="${segmentLength} ${circumference - segmentLength}"
+        stroke="url(#simbokComponentGradient${index % colors.length})"
+        stroke-width="29"
+        stroke-dasharray="0 ${circumference}"
         stroke-dashoffset="${-offset}"
         transform="rotate(-90 110 110)"
-      />
+        stroke-linecap="butt"
+      >
+        <animate
+          attributeName="stroke-dasharray"
+          from="0 ${circumference}"
+          to="${segmentLength} ${circumference - segmentLength}"
+          dur="0.9s"
+          begin="${index * 100}ms"
+          fill="freeze"
+        />
+      </circle>
     `;
   }).join("");
 
@@ -11556,7 +11634,12 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
       <div class="simbok-dashboard-component-legend-item">
         <span
           class="simbok-dashboard-component-dot"
-          style="background:${colors[index % colors.length]}"
+          style="background:linear-gradient(
+            135deg,
+            ${colors[index % colors.length].light},
+            ${colors[index % colors.length].mid},
+            ${colors[index % colors.length].dark}
+          )"
         ></span>
 
         <div>
@@ -11585,7 +11668,12 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
         <div class="simbok-dashboard-component-group-title">
           <span
             class="simbok-dashboard-component-group-marker"
-            style="background:${colors[index % colors.length]}"
+            style="background:linear-gradient(
+              135deg,
+              ${colors[index % colors.length].light},
+              ${colors[index % colors.length].mid},
+              ${colors[index % colors.length].dark}
+            )"
           ></span>
 
           <strong>${simbokEscape(kelompok.nama)}</strong>
@@ -11621,6 +11709,9 @@ function simbokDashboardRenderKomponenBelanja(tahun) {
           role="img"
           aria-label="Komposisi komponen belanja tahun ${tahun}"
         >
+          <defs>
+            ${donutGradients}
+          </defs>
           <circle
             cx="110"
             cy="110"
@@ -12529,6 +12620,11 @@ async function simbokDashboardRenderPetugasChart(tahun) {
     "simbokDashboardStaffAnalysisNote"
   );
 
+  // Elemen untuk menampilkan evaluasi kapasitas petugas.
+  const evaluationElement = document.getElementById(
+    "simbokDashboardStaffEvaluation"
+  );
+
   // Ambil hasil perhitungan kapasitas seluruh bulan.
   const data = simbokDashboardGetKapasitasPetugas(tahun);
 
@@ -12561,6 +12657,86 @@ async function simbokDashboardRenderPetugasChart(tahun) {
   const bulanBelumDiatur = data.filter(
     item => item.status === "Belum Diatur"
   ).length;
+
+  // ======================================================
+  // EVALUASI OTOMATIS KAPASITAS PETUGAS
+  // ======================================================
+  if (evaluationElement) {
+
+    let evaluasi = {
+      status: "is-incomplete",
+      judul: "Pengaturan Belum Lengkap",
+      pesan: "Masih ada bulan yang belum memiliki pengaturan Petugas dan Hari Efektif.",
+      icon: `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5"></path>
+          <path d="M12 16h.01"></path>
+        </svg>
+      `
+    };
+
+    // Prioritas pertama: terdapat bulan yang kekurangan kapasitas.
+    if (bulanKurang > 0) {
+      evaluasi = {
+        status: "is-warning",
+        judul: "Perlu Perhatian",
+        pesan: `Terdapat ${bulanKurang} bulan dengan kapasitas petugas yang belum mencukupi. Perlu penyesuaian jumlah petugas atau hari kerja efektif.`,
+        icon: `
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.3 3.9 2.5 17.4a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        `
+      };
+
+    // Jika tidak ada kekurangan tetapi masih ada bulan belum diatur.
+    } else if (bulanBelumDiatur > 0) {
+      evaluasi = {
+        status: "is-incomplete",
+        judul: "Perlu Melengkapi Pengaturan",
+        pesan: `Belum ada kekurangan pada bulan yang sudah diatur. Namun, masih terdapat ${bulanBelumDiatur} bulan yang belum dikonfigurasi sehingga evaluasi tahunan belum lengkap.`,
+        icon: `
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5"></path>
+            <path d="M12 16h.01"></path>
+          </svg>
+        `
+      };
+
+    // Jika seluruh bulan sudah diatur dan tidak ada kekurangan.
+    } else {
+      evaluasi = {
+        status: "is-safe",
+        judul: "Kapasitas Petugas Aman",
+        pesan: "Seluruh bulan telah memiliki pengaturan Petugas dan Hari Efektif. Kapasitas petugas telah mencukupi kebutuhan tahunan.",
+        icon: `
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="m8 12 2.5 2.5L16 9"></path>
+          </svg>
+        `
+      };
+    }
+
+    // Tampilkan hasil evaluasi sesuai kondisi kapasitas.
+    evaluationElement.innerHTML = `
+      <div class="simbok-staff-evaluation-icon">
+        ${evaluasi.icon}
+      </div>
+
+      <div class="simbok-staff-evaluation-content">
+        <strong>${evaluasi.judul}</strong>
+        <p>${evaluasi.pesan}</p>
+      </div>
+    `;
+
+    // Terapkan warna berdasarkan status evaluasi.
+    evaluationElement.className =
+      `simbok-staff-evaluation ${evaluasi.status}`;
+  }
 
   // Hitung total kapasitas dari seluruh bulan yang sudah diatur.
   const totalKapasitas = data.reduce(
@@ -12737,8 +12913,8 @@ async function simbokDashboardRenderPetugasChart(tahun) {
         >${formatAngka(nilai)}</text>
       `;
     }).join("");
-
-    // Buat dua batang untuk setiap bulan.
+    
+    // Buat dua batang untuk setiap bulan beserta angka di atasnya.
     const batang = data.map((item, index) => {
 
       const tengah = kiri + (index * jarak) + (jarak / 2);
@@ -12758,6 +12934,10 @@ async function simbokDashboardRenderPetugasChart(tahun) {
       const yKapasitas =
         atas + areaTinggi - tinggiKapasitas;
 
+      // Posisi angka sedikit di atas masing-masing batang.
+      const labelKebutuhanY = Math.max(12, yKebutuhan - 7);
+      const labelKapasitasY = Math.max(12, yKapasitas - 7);
+
       return `
         <!-- Batang kebutuhan petugas. -->
         <rect
@@ -12773,6 +12953,18 @@ async function simbokDashboardRenderPetugasChart(tahun) {
           </title>
         </rect>
 
+        <!-- Angka kebutuhan di atas batang biru. -->
+        ${item.kebutuhan > 0 ? `
+          <text
+            x="${xKebutuhan + lebarBatang / 2}"
+            y="${labelKebutuhanY}"
+            text-anchor="middle"
+            font-size="10"
+            font-weight="600"
+            fill="#3B82F6"
+          >${formatAngka(item.kebutuhan)}</text>
+        ` : ""}
+
         <!-- Batang kapasitas petugas. -->
         <rect
           x="${xKapasitas}"
@@ -12786,6 +12978,18 @@ async function simbokDashboardRenderPetugasChart(tahun) {
             ${item.bulan} - Kapasitas: ${formatAngka(item.kapasitas)}
           </title>
         </rect>
+
+        <!-- Angka kapasitas di atas batang hijau. -->
+        ${item.kapasitas > 0 ? `
+          <text
+            x="${xKapasitas + lebarBatang / 2}"
+            y="${labelKapasitasY}"
+            text-anchor="middle"
+            font-size="10"
+            font-weight="600"
+            fill="#059669"
+          >${formatAngka(item.kapasitas)}</text>
+        ` : ""}
 
         <!-- Label bulan. -->
         <text
@@ -12923,6 +13127,10 @@ function simbokDashboardPopulateStaffYears(selectedYear) {
 
 // Membuka modal dan menampilkan data sesuai tahun Dashboard.
 async function simbokDashboardOpenStaffModal() {
+
+  // Pengamanan: hanya SUPERADMIN boleh membuka modal.
+  if (!simbokIsSuperAdmin()) return;
+
   const modal = document.getElementById("simbokStaffModal");
   if (!modal) return;
 
@@ -12967,6 +13175,13 @@ function simbokDashboardCloseStaffModal() {
 
 // Mengumpulkan dan menyimpan pengaturan 12 bulan.
 async function simbokDashboardSubmitStaffForm(event) {
+
+  // Pengamanan: hanya SUPERADMIN boleh menyimpan pengaturan.
+  if (!simbokIsSuperAdmin()) {
+    event.preventDefault();
+    return;
+  }
+
   event.preventDefault();
 
   const form = event.currentTarget;
@@ -13378,22 +13593,42 @@ function simbokDashboardRenderRPDStage(tahun, totalRPD, totalPagu) {
 
         <div style="
           margin-top:12px;
-          padding:11px;
-          border-radius:9px;
-          background:#ffffff;
-          border:1px solid #e5ebf3;
+          padding:12px;
+          border-radius:10px;
+          background:${bulanTargetTercapai ? "#ECFDF3" : "#FEF2F2"};
+          border:1px solid ${bulanTargetTercapai ? "#A7F3D0" : "#FECACA"};
+          border-left:4px solid ${bulanTargetTercapai ? "#059669" : "#DC2626"};
         ">
           <div style="
-            color:#718096;
-            font-size:10px;
-            margin-bottom:4px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+            margin-bottom:7px;
           ">
-            Hasil Analisis
+            <strong style="
+              font-size:11px;
+              color:${bulanTargetTercapai ? "#047857" : "#B91C1C"};
+            ">
+              Hasil Analisis
+            </strong>
+
+            <span style="
+              padding:4px 8px;
+              border-radius:20px;
+              background:${bulanTargetTercapai ? "#D1FAE5" : "#FEE2E2"};
+              color:${bulanTargetTercapai ? "#047857" : "#B91C1C"};
+              font-size:9px;
+              font-weight:800;
+              white-space:nowrap;
+            ">
+              ${bulanTargetTercapai ? "✓ TERCAPAI" : "⚠ BELUM TERCAPAI"}
+            </span>
           </div>
 
           <div style="
-            color:#233b5b;
-            font-size:12px;
+            color:${bulanTargetTercapai ? "#047857" : "#B91C1C"};
+            font-size:13px;
             font-weight:800;
           ">
             ${bulanTargetTercapai
@@ -13402,9 +13637,10 @@ function simbokDashboardRenderRPDStage(tahun, totalRPD, totalPagu) {
           </div>
 
           <div style="
-            color:#718096;
+            color:${bulanTargetTercapai ? "#166534" : "#991B1B"};
             font-size:11px;
             margin-top:5px;
+            line-height:1.5;
           ">
             ${bulanTargetTercapai
               ? `Target kumulatif telah tercapai pada ${bulanTargetTercapai}.`
@@ -14855,12 +15091,24 @@ function simbokInitPlanning() {
 
   /* Event modal Atur Petugas Efektif. */
 
-  // Membuka modal.
-  simbokAddHandler(
-    document.getElementById("simbokDashboardSetStaffButton"),
-    "click",
-    simbokDashboardOpenStaffModal
+  // Hanya SUPERADMIN yang dapat melihat dan membuka pengaturan.
+  const staffButton = document.getElementById(
+    "simbokDashboardSetStaffButton"
   );
+
+  if (staffButton) {
+    const bolehAturPetugas = simbokIsSuperAdmin();
+
+    staffButton.style.display = bolehAturPetugas ? "" : "none";
+
+    if (bolehAturPetugas) {
+      simbokAddHandler(
+        staffButton,
+        "click",
+        simbokDashboardOpenStaffModal
+      );
+    }
+  }
 
   // Menutup modal melalui tombol X.
   simbokAddHandler(
