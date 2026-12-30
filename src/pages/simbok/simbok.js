@@ -453,6 +453,28 @@ function simbokIsSuperAdmin() {
   return role === "SUPERADMIN" || role === "SUPER_ADMIN";
 }
 
+/* Memeriksa apakah pengguna memiliki role PENGELOLA. */
+function simbokIsPengelola() {
+  const session = smartofficeGetSession() || {};
+
+  const role = String(
+    session.role ||
+    session.ROLE ||
+    session.userRole ||
+    session.akses ||
+    session.level ||
+    session.hakAkses ||
+    ""
+  ).trim().toUpperCase().replace(/[\s-]+/g, "_");
+
+  return role === "PENGELOLA";
+}
+
+/* Hak akses penuh modul simBOK, selain penguncian bulan. */
+function simbokCanManageAll() {
+  return simbokIsSuperAdmin() || simbokIsPengelola();
+}
+
 // PEMERIKSAAN SEMENTARA
 console.log("[CEK ROLE SIMBOK]", {
   session: smartofficeGetSession(),
@@ -472,16 +494,22 @@ function simbokGetSessionNip() {
 function simbokCanManageRPD(master) {
   const session = simbokGetSessionUser();
 
-  // Super Admin dapat mengelola seluruh RPD.
-  if (simbokIsSuperAdmin()) {
+  // SUPERADMIN dan PENGELOLA dapat mengelola seluruh RPD.
+  if (simbokCanManageAll()) {
     return true;
   }
 
-  // Pemegang Program hanya dapat mengelola Detail Menu miliknya.
+  // PJ tetap hanya dapat mengelola Detail Menu miliknya.
   const sessionNip = String(session.nip || "").trim();
-  const pemegangNip = String(master?.nipPemegangProgram || "").trim();
+  const pemegangNip = String(
+    master?.nipPemegangProgram || ""
+  ).trim();
 
-  return Boolean(sessionNip && pemegangNip && sessionNip === pemegangNip);
+  return Boolean(
+    sessionNip &&
+    pemegangNip &&
+    sessionNip === pemegangNip
+  );
 }
 
 
@@ -3200,8 +3228,8 @@ async function simbokSaveRPD(event) {
   if (!targetUraian) {
     await simbokShowFeedbackModal({
       type: "error",
-      title: "Target Program Belum Lengkap",
-      message: "Uraian Target Program wajib diisi."
+      title: "Indikator Output Kegiatan Belum Lengkap",
+      message: "Uraian Indikator Output wajib diisi."
     });
     targetUraianInput?.focus();
     return;
@@ -4477,6 +4505,13 @@ async function simbokOpenRPDModal(master, forceReadOnly = false) {
     modal.hidden = false;
     document.body.classList.add("simbok-modal-open");
 
+    // Reset posisi scroll setiap kali modal dibuka.
+    const scrollArea = modal.querySelector(".simbok-rpd-scroll-area");
+
+    if (scrollArea) {
+      scrollArea.scrollTop = 0;
+    }
+
     document.getElementById("simbokCloseRpdModal").focus();
 
   } catch (error) {
@@ -4548,7 +4583,6 @@ function simbokGetActiveRPDRecord() {
    MENGUNCI / MEMBUKA KUNCI BULAN RPD
    KHUSUS SUPERADMIN
 ====================================================== */
-
 async function simbokSetRPDMonthLock(months, locked) {
 
   // 1. Pemeriksaan hak akses.
@@ -6509,7 +6543,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
             <td>:</td>
             <td>${escape(master.nipPemegangProgram)}</td>
           </tr>
-          <tr><td>Target Program</td><td>:</td><td>${escape(targetProgram.uraian)}</td></tr>
+          <tr><td>Indikator Output</td><td>:</td><td>${escape(targetProgram.uraian)}</td></tr>
           <tr><td>Jumlah Target</td><td>:</td><td>${escape(targetProgram.jumlah)} ${escape(targetProgram.satuan)}</td></tr>
         </table>
       </div>
@@ -7070,12 +7104,12 @@ async function simbokDeletePoaCard(firestoreId, button) {
     return;
   }
 
-  // Penghapusan seluruh POA tahunan khusus SUPERADMIN.
-  if (!simbokIsSuperAdmin()) {
+  // Penghapusan seluruh POA tahunan khusus SUPERADMIN & PENGELOLA.
+  if (!simbokCanManageAll()) {
     await simbokShowFeedbackModal({
       type: "warning",
       title: "Akses Ditolak",
-      message: "Hanya SUPERADMIN yang dapat menghapus POA kegiatan."
+      message: "Hanya SUPERADMIN & PENGELOLA yang dapat menghapus POA kegiatan."
     });
     return;
   }
@@ -13139,7 +13173,7 @@ function simbokDashboardPopulateStaffYears(selectedYear) {
 async function simbokDashboardOpenStaffModal() {
 
   // Pengamanan: hanya SUPERADMIN boleh membuka modal.
-  if (!simbokIsSuperAdmin()) return;
+  if (!simbokCanManageAll()) return;
 
   const modal = document.getElementById("simbokStaffModal");
   if (!modal) return;
@@ -13187,7 +13221,7 @@ function simbokDashboardCloseStaffModal() {
 async function simbokDashboardSubmitStaffForm(event) {
 
   // Pengamanan: hanya SUPERADMIN boleh menyimpan pengaturan.
-  if (!simbokIsSuperAdmin()) {
+  if (!simbokCanManageAll()) {
     event.preventDefault();
     return;
   }
@@ -13657,9 +13691,7 @@ function simbokDashboardRenderRPDStage(tahun, totalRPD, totalPagu) {
               : `Masih diperlukan ${formatPersentase(sisaTarget)}% lagi untuk mencapai target Salur 3.`}
           </div>
         </div>
-
       </div>
-
     </div>
   `;
 }
@@ -14003,7 +14035,6 @@ function simbokInitPlanning() {
     }
   );
   simbokAddHandler(form, "submit", simbokSaveMaster);
-
 
   // Event penyimpanan RPD ke Firestore.
   const rpdForm = document.getElementById("simbokRpdForm");
@@ -15104,13 +15135,13 @@ function simbokInitPlanning() {
 
   /* Event modal Atur Petugas Efektif. */
 
-  // Hanya SUPERADMIN yang dapat melihat dan membuka pengaturan.
+  // Hanya SUPERADMIN & PENGELOLA yang dapat melihat dan membuka pengaturan.
   const staffButton = document.getElementById(
     "simbokDashboardSetStaffButton"
   );
 
   if (staffButton) {
-    const bolehAturPetugas = simbokIsSuperAdmin();
+    const bolehAturPetugas = simbokCanManageAll();
 
     staffButton.style.display = bolehAturPetugas ? "" : "none";
 
