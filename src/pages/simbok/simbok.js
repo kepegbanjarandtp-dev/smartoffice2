@@ -13,6 +13,8 @@ import {
   doc,
   serverTimestamp
 } from "firebase/firestore";
+// Preview dokumen Google Drive
+import { smartofficeOpenPreviewDokumen } from "../../components/preview/preview.js";
 
 
 /* ======================================================
@@ -3104,7 +3106,17 @@ async function simbokLoadRPD(forceRefresh = false) {
 
   simbokRPDLoadPromise = (async () => {
     try {
+      // Log proses refresh RPD.
+      console.log(
+        "[simBOK] FIRESTORE FETCH: simbok_rpd",
+        { forceRefresh }
+      );
+
       const records = await simbokGetCollection("simbok_rpd");
+
+      console.log(
+        `[simBOK] FIRESTORE SUCCESS: simbok_rpd (${records.length} dokumen)`
+      );
 
       simbokRPDData = records.map(item => ({
         ...item,
@@ -5277,6 +5289,166 @@ function simbokUpdateRPDSummary() {
   if (saveButton) {
     saveButton.disabled = hasAnyOverage;
   }
+}
+
+
+/* ============================================================
+   SIMBOK — MATERI RPD
+============================================================ */
+
+/*
+ * Konfigurasi daftar materi.
+ * Isi fileId dengan ID Google Drive setelah dokumen diunggah.
+ * Jangan masukkan URL lengkap, cukup ID file Drive.
+ */
+const SIMBOK_RPD_MATERIALS = [
+  {
+    id: "tata-kelola-pkp",
+    title: "Menu Tata Kelola PKP (MP)",
+    description: "Materi dan referensi kegiatan Tata Kelola PKP.",
+    fileId: "1TSdHxEwKNXB5WTRBupqGwLJA0hSY_kjr",
+    fileName: "Materi Tata Kelola PKP.pdf"
+  },
+  {
+    id: "keswa-perkesmas-lansia",
+    title: "Menu Keswa, Perkesmas, Lansia",
+    description: "Materi Kesehatan Jiwa, Perkesmas, dan Lansia.",
+    fileId: "1YJXRDBzVXpGZ1-Mwpg5olvqT1AW5tCgQ",
+    fileName: "Materi Keswa Perkesmas Lansia.pdf"
+  },
+  {
+    id: "kesehatan-keluarga",
+    title: "Menu Kesehatan Keluarga",
+    description: "Materi Siklus Hidup dan Pemberian Makanan Tambahan (PMT).",
+    fileId: "1t8I2Kb5RZzqOMK_1A2qhyeQ4nQT0r9YW",
+    fileName: "Materi Kesehatan Keluarga.pdf"
+  },
+  {
+    id: "promkeskom",
+    title: "Menu Promkeskom",
+    description: "Materi dan referensi kegiatan Promkeskom.",
+    fileId: "1WQsR5lkIjg5UeWL-l9tHt6B1jIIwhZpR",
+    fileName: "Materi Promkeskom.pdf"
+  },
+  {
+    id: "surveilans",
+    title: "Menu Surveilans",
+    description: "Materi dan referensi kegiatan Surveilans.",
+    fileId: "1eSWmqQtdlLb-VfxkGvmE_Yv0txUJYTjW",
+    fileName: "Materi Surveilans.pdf"
+  },
+  {
+    id: "jukops-bok-2027",
+    title: "Petunjuk Operasional BOK Tahun Anggaran 2027",
+    description: "Pedoman pelaksanaan dan penggunaan Dana BOK TA 2027.",
+    fileId: "1JwQ1AQg76VOdDem2YtTnj0YZ6SxJBsdr",
+    fileName: "Petunjuk Operasional BOK TA 2027.pdf"
+  }
+];
+
+
+/* Membuat daftar materi pada modal. */
+function simbokRenderRPDMaterials() {
+  const container = document.getElementById(
+    "simbokRpdMaterialList"
+  );
+
+  if (!container) return;
+
+  container.innerHTML = SIMBOK_RPD_MATERIALS.map(material => `
+    <article class="simbok-rpd-material-item">
+
+      <div class="simbok-rpd-material-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 3.75h10l4 4V20.25H5z"/>
+          <path d="M14.5 3.75v4.5H19"/>
+          <path d="M8 12h8M8 15.5h8"/>
+        </svg>
+      </div>
+
+      <div class="simbok-rpd-material-info">
+        <h4>${material.title}</h4>
+        <p>${material.description}</p>
+      </div>
+
+      <button
+        type="button"
+        class="simbok-rpd-material-view"
+        data-rpd-material-view="${material.id}"
+        ${material.fileId ? "" : "disabled"}
+        title="${material.fileId ? "Lihat dokumen" : "Dokumen belum tersedia"}"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Lihat
+      </button>
+
+    </article>
+  `).join("");
+}
+
+
+/* Membuka modal daftar Materi RPD. */
+function simbokOpenRPDMaterials() {
+  const modal = document.getElementById(
+    "simbokRpdMaterialModal"
+  );
+
+  if (!modal) {
+    console.warn("[simBOK] Modal Materi RPD tidak ditemukan.");
+    return;
+  }
+
+  simbokRenderRPDMaterials();
+  modal.hidden = false;
+}
+
+/* Membuka dokumen Materi RPD melalui preview.js. */
+function simbokOpenRPDMaterial(materialId) {
+  const material = SIMBOK_RPD_MATERIALS.find(
+    item => item.id === materialId
+  );
+
+  if (!material || !material.fileId) return;
+
+  // Pastikan fungsi preview tersedia.
+  if (
+    typeof smartofficeOpenPreviewDokumen !== "function"
+  ) {
+    console.error(
+      "[simBOK] Fungsi smartofficeOpenPreviewDokumen tidak tersedia."
+    );
+
+    simbokShowFeedback(
+      "Fitur preview dokumen belum tersedia. Silakan muat ulang halaman.",
+      "error"
+    );
+
+    return;
+  }
+
+  // Tutup modal Materi RPD.
+  simbokCloseRPDMaterials();
+
+  // Buka dokumen melalui preview.js.
+  smartofficeOpenPreviewDokumen(
+    material.fileId,
+    material.fileName
+  );
+}
+
+
+/* Menutup modal daftar materi. */
+function simbokCloseRPDMaterials() {
+  const modal = document.getElementById(
+    "simbokRpdMaterialModal"
+  );
+
+  if (!modal) return;
+
+  modal.hidden = true;
 }
 
 
@@ -13964,6 +14136,8 @@ function simbokDashboardRenderRPDMenuChart(tahun, totalRPD) {
 
 
 
+
+
 /* ================================================================================================
    SIMBOK — INISIALISASI DAN PENGELOLAAN HALAMAN
 ================================================================================================ */
@@ -13974,6 +14148,24 @@ function simbokInitPlanning() {
   if (!form || form.dataset.initialized === "true") return;
 
   form.dataset.initialized = "true";
+
+  /* Refresh seluruh data simBOK melalui pemuatan ulang halaman. */
+  const refreshButton = document.getElementById(
+    "smartofficeRefreshButton"
+  );
+
+  simbokAddHandler(
+    refreshButton,
+    "click",
+    () => {
+      if (!refreshButton || refreshButton.disabled) return;
+
+      refreshButton.disabled = true;
+
+      // Muat ulang aplikasi agar cache dan data Firestore diperbarui.
+      window.location.reload();
+    }
+  );
 
   /* Tombol tambah hanya ditampilkan kepada SUPERADMIN. */
   const openButton = document.getElementById("simbokOpenMasterModal");
@@ -14183,6 +14375,71 @@ function simbokInitPlanning() {
     });
   });
 
+  /* ======================================================
+    EVENT LISTENER MODAL MATERI RPD
+  ====================================================== */
+
+  // Tombol Materi pada header RPD.
+  simbokAddHandler(
+    document.getElementById("simbokRpdMaterialButton"),
+    "click",
+    simbokOpenRPDMaterials
+  );
+
+  // Tombol X untuk menutup modal.
+  simbokAddHandler(
+    document.getElementById("simbokRpdMaterialClose"),
+    "click",
+    simbokCloseRPDMaterials
+  );
+
+  // Klik backdrop untuk menutup modal.
+  simbokAddHandler(
+    document.getElementById("simbokRpdMaterialModal"),
+    "click",
+    event => {
+      if (event.target.id === "simbokRpdMaterialModal") {
+        simbokCloseRPDMaterials();
+      }
+    }
+  );
+
+  // Tombol Lihat menggunakan event delegation.
+  simbokAddHandler(
+    document.getElementById("simbokRpdMaterialList"),
+    "click",
+    event => {
+      const button = event.target.closest(
+        "[data-rpd-material-view]"
+      );
+
+      if (!button || button.disabled) return;
+
+      simbokOpenRPDMaterial(
+        button.dataset.rpdMaterialView
+      );
+    }
+  );
+
+  // Tombol Escape untuk menutup modal Materi.
+  simbokAddHandler(
+    document,
+    "keydown",
+    event => {
+      const modal = document.getElementById(
+        "simbokRpdMaterialModal"
+      );
+
+      if (
+        event.key === "Escape" &&
+        modal &&
+        !modal.hidden
+      ) {
+        simbokCloseRPDMaterials();
+      }
+    }
+  );
+
   /* Pencarian dan filter daftar RPD. */
   simbokAddHandler(
     document.getElementById("simbokRpdSearch"),
@@ -14202,10 +14459,46 @@ function simbokInitPlanning() {
     simbokRenderRPD
   );
 
+  /* Refresh daftar RPD — ambil ulang data terbaru dari Firestore. */
   simbokAddHandler(
     document.getElementById("simbokRpdResetFilter"),
     "click",
-    simbokRenderRPD
+    async event => {
+      const button = event.currentTarget;
+
+      if (button.disabled) return;
+
+      // Simpan kondisi tombol selama proses refresh.
+      button.disabled = true;
+
+      try {
+        // Ambil ulang Master dan data RPD dari Firestore.
+        await Promise.all([
+          simbokLoadMasters(true),
+          simbokLoadRPD(true)
+        ]);
+
+        // Render ulang daftar menggunakan data terbaru.
+        await simbokRenderRPD();
+
+        // Perbarui ringkasan Dashboard.
+        simbokDashboardRenderRingkasanRPD();
+
+      } catch (error) {
+        console.error(
+          "[simBOK] Gagal refresh daftar RPD:",
+          error
+        );
+
+        simbokShowFeedback(
+          "Gagal memperbarui data RPD. Periksa koneksi dan izin Firestore.",
+          "error"
+        );
+
+      } finally {
+        button.disabled = false;
+      }
+    }
   );
   
   /* Event aksi kartu RPD menggunakan delegation. */
