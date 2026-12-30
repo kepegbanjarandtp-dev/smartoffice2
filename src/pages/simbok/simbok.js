@@ -3138,7 +3138,6 @@ async function simbokLoadRPD(forceRefresh = false) {
 /* ======================================================
    SIMBOK RPD — SIMPAN KE FIRESTORE
 ====================================================== */
-
 async function simbokSaveRPD(event) {
   event.preventDefault();
 
@@ -3207,7 +3206,6 @@ async function simbokSaveRPD(event) {
   /* ======================================================
      VALIDASI WAJIB TARGET PROGRAM RPD
   ====================================================== */
-
   const targetUraianInput = document.getElementById(
     "simbokRpdTargetUraian"
   );
@@ -3265,9 +3263,7 @@ async function simbokSaveRPD(event) {
   /* ======================================================
      LANJUTKAN PROSES PENYIMPANAN
   ====================================================== */
-
   const session = simbokGetSessionUser();
-
 
   const rpdId = simbokGetRPDDocumentId(master);
   const existingRPD = simbokRPDData.find(
@@ -3292,7 +3288,10 @@ async function simbokSaveRPD(event) {
         jumlahLokasi: Number(data.jumlahLokasi || 0),
         frekuensi: Number(data.frekuensi || 0),
         hargaSatuan: Number(data.hargaSatuan || 0),
-        jumlah: Number(data.jumlah || 0),
+        // Komponen yang tidak digunakan tidak boleh membawa nilai anggaran.
+        jumlah: data.digunakan === true
+          ? Number(data.jumlah || 0)
+          : 0,
 
         // Dipertahankan untuk kompatibilitas data lama.
         locked: data.locked === true
@@ -3423,18 +3422,19 @@ async function simbokSaveRPD(event) {
 /* ======================================================
    HITUNG TOTAL RPD PER DETAIL MENU
 ====================================================== */
-
+/* Menghitung total RPD berdasarkan komponen dan bulan yang digunakan. */
 function simbokCalculateTotalRPD(rpd) {
   if (!rpd || !Array.isArray(rpd.komponenRPD)) return 0;
 
   return rpd.komponenRPD.reduce((total, komponen) => {
-    if (komponen.digunakan === false) return total;
-
     const bulan = komponen.bulan || {};
 
     const totalKomponen = Object.values(bulan).reduce(
       (sum, dataBulan) => {
-        return sum + Number(dataBulan?.jumlah || 0);
+        // Abaikan nilai bulan yang sudah tidak dicentang.
+        if (dataBulan?.digunakan !== true) return sum;
+
+        return sum + Number(dataBulan.jumlah || 0);
       },
       0
     );
@@ -3971,21 +3971,24 @@ function simbokGetRingkasanRPD(year, month = 0) {
 
     if (!rpd) return total;
 
-    // Semua bulan: gunakan perhitungan total RPD yang sudah ada.
+    // Semua bulan: gunakan perhitungan total RPD.
     if (!month) {
       return total + simbokCalculateTotalRPD(rpd);
     }
 
-    // Bulan tertentu.
+    // Hitung bulan tertentu hanya jika masih digunakan.
     const namaBulan = SIMBOK_RPD_MONTHS[month - 1];
 
     const totalBulan = (rpd.komponenRPD || []).reduce(
       (subtotal, komponen) => {
-        if (komponen.digunakan === false) return subtotal;
-
         const dataBulan = komponen.bulan?.[namaBulan];
 
-        return subtotal + Number(dataBulan?.jumlah || 0);
+        // Abaikan bulan yang tidak dicentang.
+        if (dataBulan?.digunakan !== true) {
+          return subtotal;
+        }
+
+        return subtotal + Number(dataBulan.jumlah || 0);
       },
       0
     );
@@ -5321,7 +5324,11 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
   const stageDefinitions = [
     { name: "TAHAP 1", period: "Januari – April", months: ["Januari", "Februari", "Maret", "April"] },
     { name: "TAHAP 2", period: "Mei – Agustus", months: ["Mei", "Juni", "Juli", "Agustus"] },
-    { name: "TAHAP 3", period: "September – Oktober", months: ["September", "Oktober"] }
+    {
+      name: "TAHAP 3",
+      period: "September – Desember",
+      months: ["September", "Oktober", "November", "Desember"]
+    }
   ];
 
   
