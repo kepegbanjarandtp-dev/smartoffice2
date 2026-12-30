@@ -1034,8 +1034,22 @@
 
                     <p>
                       Kelola RPD berdasarkan Detail Menu dan Penanggungjawab Kegiatan.
-                    </p>
+                    </p> 
                   </div>
+
+                  <!-- Tombol Materi tersedia untuk seluruh pengguna tab RPD. -->
+                  <button
+                    type="button"
+                    class="simbok-rpd-material-button"
+                    id="simbokRpdMaterialButton"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/>
+                      <path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/>
+                      <path d="M8 7h8M8 10h8"/>
+                    </svg>
+                    <span>Materi</span>
+                  </button>
 
                 </div>
 
@@ -3165,6 +3179,65 @@
             </button>
           </footer>
         </form>
+      </section>
+    </div>
+
+    <!-- ==================================================
+        MODAL MATERI RPD
+    ================================================== -->
+    <div
+      class="simbok-modal-backdrop"
+      id="simbokRpdMaterialModal"
+      hidden
+    >
+      <section
+        class="simbok-rpd-material-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="simbokRpdMaterialTitle"
+      >
+        <header class="simbok-rpd-material-header">
+          <div class="simbok-rpd-material-heading">
+            <span class="simbok-rpd-material-eyebrow">
+              PUSAT REFERENSI RPD
+            </span>
+
+            <h3 id="simbokRpdMaterialTitle">Materi RPD</h3>
+
+            <p>
+              Panduan dan referensi untuk membantu pengisian
+              Rencana Penggunaan Dana.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="simbok-modal-close"
+            id="simbokRpdMaterialClose"
+            aria-label="Tutup materi"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7 7 10 10M17 7 7 17"/>
+            </svg>
+          </button>
+        </header>
+
+        <div
+          class="simbok-rpd-material-list"
+          id="simbokRpdMaterialList"
+        >
+          <!-- Daftar materi dirender melalui JavaScript. -->
+        </div>
+
+        <footer class="simbok-rpd-material-footer">
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 11v5M12 8h.01"/>
+            </svg>
+            Dokumen referensi pengisian RPD
+          </span>
+        </footer>
       </section>
     </div>
 
