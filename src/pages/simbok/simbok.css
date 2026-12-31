@@ -1625,6 +1625,647 @@
   color: #dceaff;
 }
 
+
+
+/* ============================================================
+   REKAP RENCANA — PREMIUM LAYOUT
+============================================================ */
+
+.simbok-recap-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   1. FILTER REKAP
+------------------------------------------------------------ */
+
+.simbok-recap-control-panel {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr 1.4fr;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e5edf8;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #ffffff, #f8fbff);
+  box-shadow: 0 3px 12px rgba(35, 76, 130, .035);
+}
+
+.simbok-recap-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.simbok-recap-filter-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.simbok-recap-filter-icon svg {
+  width: 25px;
+  height: 25px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.simbok-recap-icon-blue {
+  color: #1768df;
+  background: #e5f0ff;
+}
+
+.simbok-recap-icon-purple {
+  color: #8746df;
+  background: #f1e8ff;
+}
+
+.simbok-recap-filter-item label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: #172b4d;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.simbok-recap-filter-item select {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 30px 8px 11px;
+  border: 1px solid #d4dfed;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #14294b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.simbok-recap-filter-item select:focus {
+  border-color: #2878ed;
+  box-shadow: 0 0 0 3px rgba(37, 115, 230, .1);
+}
+
+.simbok-recap-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px 13px;
+  border: 1px solid #dce9fb;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #eff6ff, #f5f9ff);
+  color: #24466f;
+}
+
+.simbok-recap-info > span {
+  flex: 0 0 auto;
+  color: #1671df;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.simbok-recap-info p {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------
+   2. LIMA KARTU RINGKASAN
+------------------------------------------------------------ */
+
+.simbok-recap-summary-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.05fr 1.1fr .9fr 1.1fr;
+  gap: 10px;
+  min-width: 0;
+}
+
+.simbok-recap-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 13px 15px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(35, 76, 130, .035);
+}
+
+.simbok-recap-summary-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.simbok-recap-summary-card > div > span {
+  color: #1d3151;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.simbok-recap-summary-card strong {
+  overflow: hidden;
+  color: #10264a;
+  font-size: clamp(15px, 1.4vw, 22px);
+  font-weight: 850;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.simbok-recap-summary-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.simbok-recap-summary-card.recap-blue {
+  border-color: #dce9fa;
+  background: linear-gradient(125deg, #f0f6ff, #e8f1ff);
+}
+
+.recap-blue .simbok-recap-summary-icon {
+  color: #1768df;
+  background: #d9eaff;
+}
+
+.simbok-recap-summary-card.recap-purple {
+  border-color: #e9ddfa;
+  background: linear-gradient(125deg, #f7f1ff, #f0eaff);
+}
+
+.recap-purple .simbok-recap-summary-icon {
+  color: #8545dc;
+  background: #e9dcff;
+}
+
+.simbok-recap-summary-card.recap-green {
+  border-color: #d6f0e4;
+  background: linear-gradient(125deg, #edfcf5, #e2f8ee);
+}
+
+.recap-green .simbok-recap-summary-icon {
+  color: #15945e;
+  background: #d5f5e5;
+}
+
+.simbok-recap-summary-card.recap-cyan {
+  border-color: #d9edf8;
+  background: linear-gradient(125deg, #effaff, #e4f5fc);
+}
+
+.recap-cyan .simbok-recap-summary-icon {
+  color: #0785b5;
+  background: #d8f1fc;
+}
+
+.simbok-recap-summary-card.recap-red {
+  border-color: #f7dce5;
+  background: linear-gradient(125deg, #fff3f6, #ffebf0);
+}
+
+.recap-red .simbok-recap-summary-icon {
+  color: #dc416a;
+  background: #ffe0e9;
+}
+
+.recap-red strong {
+  color: #a51543;
+}
+
+/* ------------------------------------------------------------
+   3. KARTU HASIL REKAP
+------------------------------------------------------------ */
+
+.simbok-recap-result-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e4ebf5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(35, 76, 130, .04);
+}
+
+.simbok-recap-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 13px;
+}
+
+.simbok-recap-result-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.simbok-recap-title-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e8f2ff;
+  color: #1768df;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.simbok-recap-result-title h3 {
+  margin: 0;
+  color: #10264a;
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.simbok-recap-view-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.simbok-recap-view-switch > span {
+  margin-right: 3px;
+  color: #243956;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.simbok-recap-view-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #cbd6e5;
+  border-radius: 10px;
+  background: #fff;
+  color: #263b5b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.simbok-recap-view-switch button:hover {
+  border-color: #1768df;
+  background: #f2f7ff;
+}
+
+.simbok-recap-view-switch button.is-active {
+  border-color: #1768df;
+  background: linear-gradient(135deg, #1675f5, #1557d8);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(23, 104, 223, .2);
+}
+
+/* ------------------------------------------------------------
+   4. TABEL BULANAN
+------------------------------------------------------------ */
+
+.simbok-recap-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+  border-radius: 11px;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.simbok-recap-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+}
+
+.simbok-recap-table th,
+.simbok-recap-table td {
+  min-width: 76px;
+  padding: 10px 11px;
+  border-right: 1px solid #e2eaf5;
+  border-bottom: 1px solid #e2eaf5;
+  background: #fff;
+  color: #111827;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.simbok-recap-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #eaf2ff;
+  color: #17365e;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.simbok-recap-table thead tr:first-child th {
+  border-top: 1px solid #dce8f8;
+}
+
+.simbok-recap-table thead th:first-child,
+.simbok-recap-table tbody td:first-child,
+.simbok-recap-table tfoot th:first-child {
+  border-left: 1px solid #e2eaf5;
+}
+
+.simbok-recap-table .simbok-recap-sticky-no {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  width: 42px;
+  min-width: 42px;
+  text-align: center;
+}
+
+.simbok-recap-table .simbok-recap-sticky-menu {
+  position: sticky;
+  left: 42px;
+  z-index: 5;
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
+  background: #fff;
+  white-space: normal;
+  box-shadow: 3px 0 6px rgba(30, 64, 110, .05);
+}
+
+.simbok-recap-table thead .simbok-recap-sticky-menu {
+  background: #eaf2ff;
+}
+
+.simbok-recap-table .simbok-recap-sticky-pagu {
+  position: sticky;
+  left: 232px;
+  z-index: 5;
+  min-width: 125px;
+  background: #f8fbff;
+  color: #000 !important;
+  font-weight: 700;
+  box-shadow: 3px 0 6px rgba(30, 64, 110, .04);
+}
+
+.simbok-recap-table thead .simbok-recap-sticky-pagu {
+  background: #e5efff;
+}
+
+.simbok-recap-table tbody td {
+  color: #111827;
+  font-weight: 550;
+}
+
+.simbok-recap-table tbody tr:hover td {
+  background-color: #f8fbff;
+}
+
+.simbok-recap-table tbody tr:hover .simbok-recap-sticky-menu,
+.simbok-recap-table tbody tr:hover .simbok-recap-sticky-pagu {
+  background-color: #f2f7ff;
+}
+
+.simbok-recap-table .is-selected-month {
+  background: #e4efff !important;
+  color: #1456b8 !important;
+  font-weight: 850;
+}
+
+.simbok-recap-table thead .is-selected-month {
+  background: #1768df !important;
+  color: #fff !important;
+}
+
+.simbok-recap-table .simbok-recap-total {
+  background: #f0fdf6;
+  color: #087443;
+  font-weight: 800;
+}
+
+.simbok-recap-percent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #e7f9ef;
+  color: #087443;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.simbok-recap-table .simbok-recap-remaining {
+  color: #172b4d;
+  font-weight: 750;
+}
+
+.simbok-recap-table tfoot th,
+.simbok-recap-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: #e3efff;
+  color: #173f75;
+  font-weight: 850;
+  border-bottom: 1px solid #c8dcfa;
+}
+
+.simbok-recap-table tfoot th:first-child {
+  text-align: center;
+}
+
+/* ------------------------------------------------------------
+   5. CARD VIEW
+------------------------------------------------------------ */
+
+.simbok-recap-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.simbok-recap-card-grid[hidden] {
+  display: none !important;
+}
+
+.simbok-recap-card {
+  padding: 15px;
+  border: 1px solid #e0eaf7;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #fff, #f7faff);
+  box-shadow: 0 3px 12px rgba(35, 76, 130, .04);
+}
+
+.simbok-recap-card h4 {
+  margin: 0 0 12px;
+  color: #18365f;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.simbok-recap-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf1f7;
+  font-size: 11px;
+}
+
+.simbok-recap-card-row:last-child {
+  border-bottom: 0;
+}
+
+.simbok-recap-card-row span {
+  color: #60728b;
+}
+
+.simbok-recap-card-row strong {
+  color: #172b4d;
+  text-align: right;
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------
+   6. RESPONSIVE REKAP
+------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .simbok-recap-control-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .simbok-recap-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .simbok-recap-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .simbok-recap-control-panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .simbok-recap-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .simbok-recap-summary-card {
+    min-height: 72px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .simbok-recap-summary-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+
+  .simbok-recap-summary-card > div > span {
+    font-size: 9px;
+  }
+
+  .simbok-recap-summary-card strong {
+    font-size: 13px;
+  }
+
+  .simbok-recap-result-card {
+    padding: 10px;
+  }
+
+  .simbok-recap-result-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .simbok-recap-result-title h3 {
+    font-size: 14px;
+  }
+
+  .simbok-recap-view-switch {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .simbok-recap-view-switch button {
+    min-height: 34px;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .simbok-recap-table {
+    font-size: 10px;
+  }
+
+  .simbok-recap-table th,
+  .simbok-recap-table td {
+    padding: 9px 8px;
+  }
+
+  .simbok-recap-table .simbok-recap-sticky-menu {
+    left: 42px;
+    width: 155px;
+    min-width: 155px;
+    max-width: 155px;
+  }
+
+  .simbok-recap-table .simbok-recap-sticky-pagu {
+    left: 197px;
+  }
+
+  .simbok-recap-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
 /* ============================================================
    RESPONSIVE MOBILE — PLAN LIST & TABLE
    Khusus layar maksimal 768px

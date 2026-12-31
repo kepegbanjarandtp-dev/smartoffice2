@@ -59,6 +59,8 @@ let simbokRpdLastFocus = null;
 
 let simbokRpdDraftComponents = [];
 
+let simbokRecapCurrentView = "table";
+
 /* ======================================================
    SIMBOK — STATE RENCANA BULANAN (POA)
 ====================================================== */
@@ -2863,86 +2865,505 @@ async function simbokSaveMonthlyPlan() {
    SIMBOK — TAB 3: REKAP PAGU DAN RENCANA
 ====================================================== */
 
-/* ------------------------------------------------------
-   TAMPILAN REKAP ANGGARAN
------------------------------------------------------- */
+/* ============================================================
+   SIMBOK — RENDER REKAP RENCANA
+   Sumber data: Master + Cache POA Firestore
+============================================================ */
 
-/* Menampilkan rekap pagu, rencana, sisa, dan persentase. */
-function simbokRenderBudgetRecap() {
+async function simbokRenderBudgetRecap() {
   const wrap = document.getElementById("simbokBudgetRecap");
-  const year = Number(document.getElementById("simbokPlanYearRecap")?.value || 2027);
+  const cardWrap = document.getElementById("simbokBudgetRecapCards");
+
+  if (!wrap) return;
+
+  const year = Number(
+    document.getElementById("simbokPlanYearRecap")?.value || 2027
+  );
+
+  const selectedMonth = Number(
+    document.getElementById("simbokPlanMonthRecap")?.value || 1
+  );
+
+  const recapType =
+    document.getElementById("simbokPlanRecapType")?.value || "menu";
+
+  const monthNames = [
+    "Januari", "Februari", "Maret", "April",
+    "Mei", "Juni", "Juli", "Agustus",
+    "September", "Oktober", "November", "Desember"
+  ];
+
+  const recapTitles = {
+    menu: "Rekap Rencana Menu",
+    rincian: "Rekap Rencana Rincian Menu",
+    detail: "Rekap Rencana Detail Menu",
+    rekeningKegiatan: "Rekap Rencana Kode Rekening Kegiatan",
+    rekeningBelanja: "Rekap Rencana Kode Rekening Belanja",
+    jumlahKegiatan: "Rekap Jumlah Kegiatan"
+  };
+
+  const titleEl = document.getElementById("simbokRecapTableTitle");
+
+  if (titleEl) {
+    titleEl.textContent = recapTitles[recapType] || "Rekap Rencana";
+  }
+
+  // Pastikan cache POA tersedia.
+  if (!simbokPoaLoaded) {
+    await simbokLoadPoa();
+  }
+
   const masters = simbokMasters.filter(master =>
     Number(master.tahunAnggaran) === year
   );
 
-  if (!wrap) return;
-
   if (!masters.length) {
     wrap.innerHTML = `
       <div class="simbok-plan-empty">
-        Belum ada data untuk direkap pada Tahun Anggaran ${year}.
+        Belum ada data Master untuk Tahun Anggaran ${year}.
       </div>
     `;
-    simbokUpdateSummary();
+
+    if (cardWrap) cardWrap.innerHTML = "";
     return;
   }
 
-  const rows = [];
+  /*
+   * Membentuk kelompok rekap.
+   * Setiap kelompok memiliki pagu dan rencana 12 bulan.
+   */
+  const groups = new Map();
+
+  const addGroup = (key, code, name, pagu, monthIndex, amount) => {
+    if (!groups.has(key)) {
+      groups.set(key, {
+        kode: code || "",
+        nama: name || "Tanpa nama",
+        pagu: 0,
+        bulanan: Array(12).fill(0)
+      });
+    }
+
+    const group = groups.get(key);
+
+    group.pagu += Number(pagu || 0);
+
+    if (monthIndex !== null) {
+      group.bulanan[monthIndex] += Number(amount || 0);
+    }
+  };
 
   masters.forEach(master => {
-    master.komponenBelanja.forEach(component => {
-      let planned = 0;
+    const poa = simbokPoaData.find(item =>
+      String(item.masterId) === String(master.firestoreId) &&
+      Number(item.tahunAnggaran) === year
+    );
 
-      Object.entries(simbokMonthlyPlans).forEach(([key, allocation]) => {
-        const [masterId, storedYear] = key.split("-").map(Number);
+    const monthlyData = poa?.rencanaBulanan || {};
 
-        if (masterId === master.id && storedYear === year) {
-          planned += Number(allocation[component.key] || 0);
-        }
+    // --------------------------------------------------------
+    // REKAP KODE REKENING BELANJA
+    // --------------------------------------------------------
+    if (recapType === "rekeningBelanja") {
+      const masterComponents = Array.isArray(master.komponenBelanja)
+        ? master.komponenBelanja
+        : [];
+
+      masterComponents.forEach(masterComponent => {
+        const code = String(
+          masterComponent.kodeRekeningBelanja || ""
+        ).trim();
+
+        const name =
+          masterComponent.namaRekeningBelanja ||
+          masterComponent.jenisBelanja ||
+          "Komponen Belanja";
+
+        const key = code || name;
+
+        if (!key) return;
+
+        // Pagu komponen berasal dari Master Detail Menu.
+        addGroup(
+          key,
+          code,
+          name,
+          Number(masterComponent.totalPagu || 0),
+          null,
+          0
+        );
+
+        monthNames.forEach((monthName, monthIndex) => {
+          const monthData = monthlyData[monthName];
+
+          if (!monthData) return;
+
+          const components = Array.isArray(monthData.komponenRPD)
+            ? monthData.komponenRPD
+            : [];
+
+          const actuals = Array.isArray(monthData.rencanaAktual)
+            ? monthData.rencanaAktual
+            : [];
+
+          components.forEach(component => {
+            if (
+              String(component.kodeRekeningBelanja || "") !== code
+            ) return;
+
+            const actual = actuals.find(item =>
+              String(item.key) === String(component.key)
+            );
+
+            if (!actual || actual.digunakan !== true) return;
+
+            addGroup(
+              key,
+              code,
+              name,
+              0,
+              monthIndex,
+              Number(actual.jumlah || 0)
+            );
+          });
+        });
       });
 
-      const remaining = component.totalPagu - planned;
-      const percent = component.totalPagu > 0
-        ? Math.min(100, planned / component.totalPagu * 100)
-        : 0;
+      return;
+    }
 
-      rows.push(`
-        <tr>
-          <td>
-            <strong>${simbokEscape(master.kodeRincianMenu)}</strong>
-            <small class="simbok-table-subtext">${simbokEscape(master.namaRincianMenu)}</small>
-          </td>
-          <td>${simbokEscape(component.jenisBelanja)}</td>
-          <td class="simbok-plan-number">${simbokCurrency(component.totalPagu)}</td>
-          <td class="simbok-plan-number">${simbokCurrency(planned)}</td>
-          <td class="simbok-plan-number">${simbokCurrency(remaining)}</td>
-          <td>
-            <div class="simbok-plan-progress">
-              <span style="width:${percent}%"></span>
-            </div>
-            <small class="simbok-table-subtext">${percent.toFixed(1)}%</small>
-          </td>
-        </tr>
-      `);
+    // --------------------------------------------------------
+    // REKAP BERDASARKAN IDENTITAS MASTER
+    // --------------------------------------------------------
+    let code = "";
+    let name = "";
+
+    if (recapType === "menu") {
+      code = master.kodeMenu;
+      name = master.namaMenu;
+    } else if (recapType === "rincian") {
+      code = master.kodeRincianMenu;
+      name = master.namaRincianMenu;
+    } else if (recapType === "detail") {
+      code = master.kodeDetailMenu;
+      name = master.namaDetailMenu;
+    } else if (recapType === "rekeningKegiatan") {
+      code = master.kodeRekeningKegiatan;
+      name = master.namaRekeningKegiatan;
+    }
+
+    const key = String(code || name || "").trim();
+
+    if (!key) return;
+
+    // Pagu Master dijumlahkan ke kelompok yang sesuai.
+    addGroup(
+      key,
+      code,
+      name,
+      Number(master.totalPagu || 0),
+      null,
+      0
+    );
+
+    // Rencana bulanan diambil dari POA.
+    monthNames.forEach((monthName, monthIndex) => {
+      const amount = Number(
+        monthlyData[monthName]?.totalRencana || 0
+      );
+
+      addGroup(
+        key,
+        code,
+        name,
+        0,
+        monthIndex,
+        amount
+      );
     });
   });
 
+  // Jumlah Kegiatan belum dihitung sebelum aturan disepakati.
+  if (recapType === "jumlahKegiatan") {
+    wrap.innerHTML = `
+      <div class="simbok-plan-empty">
+        Aturan perhitungan Jumlah Kegiatan belum ditetapkan.
+        Rekap ini belum ditampilkan agar tidak menghasilkan angka
+        yang keliru.
+      </div>
+    `;
+
+    if (cardWrap) cardWrap.innerHTML = "";
+    return;
+  }
+
+  const rows = Array.from(groups.values());
+
+  let grandPagu = 0;
+  const grandMonthly = Array(12).fill(0);
+
+  rows.forEach(group => {
+    grandPagu += group.pagu;
+
+    group.bulanan.forEach((value, index) => {
+      grandMonthly[index] += value;
+    });
+  });
+
+  const grandCumulative = grandMonthly
+    .slice(0, selectedMonth)
+    .reduce((sum, value) => sum + value, 0);
+
+  const grandPercent = grandPagu > 0
+    ? grandCumulative / grandPagu * 100
+    : 0;
+
+  const grandRemaining = grandPagu - grandCumulative;
+
+  // ----------------------------------------------------------
+  // TABEL BULANAN
+  // ----------------------------------------------------------
+  const tableRows = rows.map((group, index) => {
+    const cumulative = group.bulanan
+      .slice(0, selectedMonth)
+      .reduce((sum, value) => sum + value, 0);
+
+    const percent = group.pagu > 0
+      ? cumulative / group.pagu * 100
+      : 0;
+
+    const remaining = group.pagu - cumulative;
+
+    const monthlyCells = group.bulanan.map((value, monthIndex) => `
+      <td class="
+        simbok-plan-number
+        ${monthIndex + 1 === selectedMonth ? "is-selected-month" : ""}
+      ">
+        ${value > 0 ? simbokCurrency(value) : "-"}
+      </td>
+    `).join("");
+
+    return `
+      <tr>
+        <td class="simbok-recap-sticky-no">${index + 1}</td>
+
+        <td class="simbok-recap-sticky-menu">
+          <strong>${simbokEscape(group.nama)}</strong>
+          ${group.kode
+            ? `<small>${simbokEscape(group.kode)}</small>`
+            : ""}
+        </td>
+
+        <td class="simbok-plan-number simbok-recap-sticky-pagu">
+          ${simbokCurrency(group.pagu)}
+        </td>
+
+        ${monthlyCells}
+
+        <td class="simbok-plan-number simbok-recap-total">
+          ${simbokCurrency(cumulative)}
+        </td>
+
+        <td class="simbok-plan-number">
+          <span class="simbok-recap-percent">
+            ${percent.toFixed(2).replace(".", ",")}%
+          </span>
+        </td>
+
+        <td class="simbok-plan-number simbok-recap-remaining">
+          ${simbokCurrency(remaining)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const totalMonthlyCells = grandMonthly.map((value, index) => `
+    <td class="
+      simbok-plan-number
+      ${index + 1 === selectedMonth ? "is-selected-month" : ""}
+    ">
+      ${value > 0 ? simbokCurrency(value) : "-"}
+    </td>
+  `).join("");
+
   wrap.innerHTML = `
-    <table class="simbok-plan-table">
+    <table class="simbok-plan-table simbok-recap-table">
       <thead>
         <tr>
-          <th>Detail Menu</th>
-          <th>Jenis Belanja</th>
-          <th class="simbok-plan-number">Pagu</th>
-          <th class="simbok-plan-number">Rencana</th>
-          <th class="simbok-plan-number">Sisa</th>
-          <th>Progres</th>
+          <th rowspan="2" class="simbok-recap-sticky-no">No</th>
+          <th rowspan="2" class="simbok-recap-sticky-menu">
+            ${recapType === "menu" ? "Menu" :
+              recapType === "rincian" ? "Rincian Menu" :
+              recapType === "detail" ? "Detail Menu" :
+              recapType === "rekeningKegiatan" ? "Kode Rekening Kegiatan" :
+              "Kode Rekening Belanja"}
+          </th>
+          <th rowspan="2" class="simbok-recap-sticky-pagu">
+            Total Pagu
+          </th>
+          <th colspan="12">Rencana per Bulan (Rp)</th>
+          <th rowspan="2">
+            Total Rencana<br>
+            (Jan–${monthNames[selectedMonth - 1]})
+          </th>
+          <th rowspan="2">Capaian</th>
+          <th rowspan="2">Sisa Pagu</th>
+        </tr>
+        <tr>
+          ${monthNames.map((month, index) => `
+            <th class="${index + 1 === selectedMonth ? "is-selected-month" : ""}">
+              ${month.slice(0, 3)}
+            </th>
+          `).join("")}
         </tr>
       </thead>
-      <tbody>${rows.join("")}</tbody>
+
+      <tbody>
+        ${tableRows || `
+          <tr>
+            <td colspan="18">Belum ada data untuk direkap.</td>
+          </tr>
+        `}
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <th colspan="2">TOTAL KESELURUHAN</th>
+          <th class="simbok-plan-number">
+            ${simbokCurrency(grandPagu)}
+          </th>
+          ${totalMonthlyCells}
+          <th class="simbok-plan-number">
+            ${simbokCurrency(grandCumulative)}
+          </th>
+          <th class="simbok-plan-number">
+            ${grandPercent.toFixed(2).replace(".", ",")}%
+          </th>
+          <th class="simbok-plan-number">
+            ${simbokCurrency(grandRemaining)}
+          </th>
+        </tr>
+      </tfoot>
     </table>
   `;
+
+  // ----------------------------------------------------------
+  // CARD VIEW
+  // ----------------------------------------------------------
+  if (cardWrap) {
+    cardWrap.innerHTML = rows.map(group => {
+      const cumulative = group.bulanan
+        .slice(0, selectedMonth)
+        .reduce((sum, value) => sum + value, 0);
+
+      const percent = group.pagu > 0
+        ? cumulative / group.pagu * 100
+        : 0;
+
+      return `
+        <article class="simbok-recap-card">
+          <h4>${simbokEscape(group.nama)}</h4>
+
+          <div class="simbok-recap-card-row">
+            <span>Total Pagu</span>
+            <strong>${simbokCurrency(group.pagu)}</strong>
+          </div>
+
+          <div class="simbok-recap-card-row">
+            <span>Total Rencana</span>
+            <strong>${simbokCurrency(cumulative)}</strong>
+          </div>
+
+          <div class="simbok-recap-card-row">
+            <span>Capaian</span>
+            <strong>${percent.toFixed(2).replace(".", ",")}%</strong>
+          </div>
+
+          <div class="simbok-recap-card-row">
+            <span>Sisa Pagu</span>
+            <strong>${simbokCurrency(group.pagu - cumulative)}</strong>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  // ----------------------------------------------------------
+  // LIMA KARTU RINGKASAN
+  // ----------------------------------------------------------
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+
+  setText("simbokRecapSummaryPagu", simbokCurrency(grandPagu));
+
+  setText(
+    "simbokRecapSummaryMonthPlan",
+    simbokCurrency(grandMonthly[selectedMonth - 1])
+  );
+
+  setText(
+    "simbokRecapSummaryPlanned",
+    simbokCurrency(grandCumulative)
+  );
+
+  setText(
+    "simbokRecapSummaryPercent",
+    `${grandPercent.toFixed(2).replace(".", ",")}%`
+  );
+
+  setText(
+    "simbokRecapSummaryRemaining",
+    simbokCurrency(grandRemaining)
+  );
+
+  setText(
+    "simbokRecapMonthPlanLabel",
+    `Rencana ${monthNames[selectedMonth - 1]}`
+  );
+
+  setText(
+    "simbokRecapSummaryPeriod",
+    `Total Rencana (Jan–${monthNames[selectedMonth - 1]})`
+  );
+
+  // Kembalikan pilihan tampilan setelah isi tabel diperbarui.
+  simbokSetRecapView(
+    typeof simbokRecapCurrentView !== "undefined"
+      ? simbokRecapCurrentView
+      : "table"
+  );
 }
+
+
+
+/* ============================================================
+   SIMBOK — PENGATUR TAMPILAN REKAP RENCANA
+============================================================ */
+function simbokSetRecapView(view) {
+  const tableWrap = document.getElementById("simbokBudgetRecap");
+  const cardWrap = document.getElementById("simbokBudgetRecapCards");
+  const tableButton = document.getElementById("simbokRecapTableView");
+  const cardButton = document.getElementById("simbokRecapCardView");
+
+  if (!tableWrap || !cardWrap) return;
+
+  const showTable = view !== "card";
+
+  tableWrap.hidden = !showTable;
+  cardWrap.hidden = showTable;
+
+  tableButton?.classList.toggle("is-active", showTable);
+  cardButton?.classList.toggle("is-active", !showTable);
+
+  tableButton?.setAttribute("aria-pressed", String(showTable));
+  cardButton?.setAttribute("aria-pressed", String(!showTable));
+
+  // Simpan pilihan tampilan selama halaman aktif.
+  simbokRecapCurrentView = showTable ? "table" : "card";
+}
+
 
 
 /* ======================================================
@@ -3021,21 +3442,38 @@ function simbokUpdateSummary() {
       }
     }
   });
+  
+  // Ringkasan Rekap Rencana mengikuti bulan yang dipilih.
+  const recapMonth = Number(
+    document.getElementById("simbokPlanMonthRecap")?.value || 1
+  );
 
   let recapPlan = 0;
-  Object.entries(simbokMonthlyPlans).forEach(([key, allocation]) => {
-    const [, year] = key.split("-").map(Number);
+  let recapMonthPlan = 0;
 
-    if (year === recapYear) {
-      recapPlan += Object.values(allocation).reduce(
-        (sum, value) => sum + Number(value || 0),
-        0
-      );
+  Object.entries(simbokMonthlyPlans).forEach(([key, allocation]) => {
+    const [, storedYear, storedMonth] = key.split("-").map(Number);
+
+    if (storedYear !== recapYear) return;
+
+    const total = Object.values(allocation || {}).reduce(
+      (sum, value) => sum + Number(value || 0),
+      0
+    );
+
+    if (storedMonth <= recapMonth) {
+      recapPlan += total;
+    }
+
+    if (storedMonth === recapMonth) {
+      recapMonthPlan += total;
     }
   });
 
   const recapRemaining = recapPagu - recapPlan;
-  const recapPercent = recapPagu > 0 ? recapPlan / recapPagu * 100 : 0;
+  const recapPercent = recapPagu > 0
+    ? recapPlan / recapPagu * 100
+    : 0;
 
   document.getElementById("simbokMasterSummaryPagu").textContent =
     simbokCurrency(masterPagu);
@@ -3069,16 +3507,59 @@ function simbokUpdateSummary() {
   document.getElementById("simbokMonthlySummaryRemaining").textContent =
     simbokCurrency(monthlyPagu - totalYearPlan);
 
-  document.getElementById("simbokRecapSummaryPagu").textContent =
-    simbokCurrency(recapPagu);
-  document.getElementById("simbokRecapSummaryPlanned").textContent =
-    simbokCurrency(recapPlan);
-  document.getElementById("simbokRecapSummaryRemaining").textContent =
-    simbokCurrency(recapRemaining);
-  document.getElementById("simbokRecapSummaryPercent").textContent =
-    `${recapPercent.toFixed(1)}%`;
-  document.getElementById("simbokRecapYearLabel").textContent =
-    `Tahun Anggaran ${recapYear}`;
+  // Ringkasan Rekap Rencana.
+  // Elemen diperiksa terlebih dahulu karena bisa tidak tersedia
+  // pada halaman atau tampilan yang sedang aktif.
+  const recapSummaryPagu = document.getElementById("simbokRecapSummaryPagu");
+  const recapSummaryMonthPlan = document.getElementById("simbokRecapSummaryMonthPlan");
+  const recapSummaryPlanned = document.getElementById("simbokRecapSummaryPlanned");
+  const recapSummaryRemaining = document.getElementById("simbokRecapSummaryRemaining");
+  const recapSummaryPercent = document.getElementById("simbokRecapSummaryPercent");
+
+  if (recapSummaryPagu) {
+    recapSummaryPagu.textContent = simbokCurrency(recapPagu);
+  }
+
+  if (recapSummaryMonthPlan) {
+    recapSummaryMonthPlan.textContent = simbokCurrency(recapMonthPlan);
+  }
+
+  if (recapSummaryPlanned) {
+    recapSummaryPlanned.textContent = simbokCurrency(recapPlan);
+  }
+
+  if (recapSummaryRemaining) {
+    recapSummaryRemaining.textContent = simbokCurrency(recapRemaining);
+  }
+
+  if (recapSummaryPercent) {
+    recapSummaryPercent.textContent =
+      `${recapPercent.toFixed(2).replace(".", ",")}%`;
+  }
+
+  const recapMonthNames = [
+    "Januari", "Februari", "Maret", "April",
+    "Mei", "Juni", "Juli", "Agustus",
+    "September", "Oktober", "November", "Desember"
+  ];
+
+  const monthLabel = recapMonthNames[recapMonth - 1];
+
+  const recapPeriod = document.getElementById(
+    "simbokRecapSummaryPeriod"
+  );
+
+  if (recapPeriod) {
+    recapPeriod.textContent = `Akumulasi Januari–${monthLabel}`;
+  }
+
+  const recapMonthLabel = document.getElementById(
+    "simbokRecapMonthPlanLabel"
+  );
+
+  if (recapMonthLabel) {
+    recapMonthLabel.textContent = `Rencana ${monthLabel}`;
+  }
 }
 
 
@@ -4832,8 +5313,8 @@ function simbokRenderRPDMonthlyList() {
     <div class="simbok-rpd-view-notice">
       <strong>Mode Lihat</strong>
       <span>
-        Anda dapat melihat RPD ini, tetapi hanya SUPERADMIN
-        atau Penanggungjawab Kegiatan dengan NIP/NRP yang sesuai
+        Anda dapat melihat RPD ini, tetapi hanya SUPERADMIN/PENGELOLA
+        dan Penanggungjawab Kegiatan dengan NIP/NRP yang sesuai
         yang dapat mengisi dan mengubah anggaran.
       </span>
     </div>
@@ -14142,14 +14623,23 @@ function simbokDashboardRenderRPDMenuChart(tahun, totalRPD) {
    SIMBOK — INISIALISASI DAN PENGELOLAAN HALAMAN
 ================================================================================================ */
 
-/* Menginisialisasi modul perencanaan dan event halaman. */
+
+/* ============================================================
+   SIMBOK — INISIALISASI MODUL PERENCANAAN
+   Mengatur seluruh event listener Master, RPD, POA,
+   Rekap Rencana, dan pengaturan Petugas Efektif.
+============================================================ */
 function simbokInitPlanning() {
   const form = document.getElementById("simbokMasterForm");
   if (!form || form.dataset.initialized === "true") return;
 
   form.dataset.initialized = "true";
 
-  /* Refresh seluruh data simBOK melalui pemuatan ulang halaman. */
+
+  /* ============================================================
+     1. REFRESH APLIKASI
+  ============================================================ */
+
   const refreshButton = document.getElementById(
     "smartofficeRefreshButton"
   );
@@ -14161,46 +14651,69 @@ function simbokInitPlanning() {
       if (!refreshButton || refreshButton.disabled) return;
 
       refreshButton.disabled = true;
-
-      // Muat ulang aplikasi agar cache dan data Firestore diperbarui.
       window.location.reload();
     }
   );
 
-  /* Tombol tambah hanya ditampilkan kepada SUPERADMIN. */
+
+  /* ============================================================
+     2. MODAL MASTER BOK
+     - Buka modal
+     - Tutup modal
+     - Tambah komponen
+     - Simpan Master
+  ============================================================ */
+
   const openButton = document.getElementById("simbokOpenMasterModal");
+
   if (openButton) {
     openButton.hidden = !simbokIsSuperAdmin();
-    simbokAddHandler(openButton, "click", () => simbokOpenMasterModal());
+    simbokAddHandler(
+      openButton,
+      "click",
+      () => simbokOpenMasterModal()
+    );
   }
 
-  /* Kontrol buka/tutup modal. */
+  // Tutup modal melalui tombol X.
   simbokAddHandler(
     document.getElementById("simbokCloseMasterModal"),
     "click",
     simbokCloseMasterModal
   );
+
+  // Tutup modal melalui tombol Batal.
   simbokAddHandler(
     document.getElementById("simbokCancelMasterModal"),
     "click",
     simbokCloseMasterModal
   );
-  simbokAddHandler(document.getElementById("simbokMasterModal"), "click", event => {
-    if (event.target.id === "simbokMasterModal") {
-      simbokCloseMasterModal();
+
+  // Tutup modal ketika backdrop diklik.
+  simbokAddHandler(
+    document.getElementById("simbokMasterModal"),
+    "click",
+    event => {
+      if (event.target.id === "simbokMasterModal") {
+        simbokCloseMasterModal();
+      }
     }
-  });
+  );
+
+  // Tutup modal menggunakan tombol Escape.
   simbokAddHandler(document, "keydown", event => {
     const modal = document.getElementById("simbokMasterModal");
+
     if (event.key === "Escape" && modal && !modal.hidden) {
       simbokCloseMasterModal();
     }
   });
 
-  /* Siapkan pilihan tahun dinamis sebelum data master dirender. */
+  // Siapkan filter tahun dan referensi Master.
   simbokPopulateMasterYearFilter();
+  simbokPopulateReferences();
 
-  // Samakan pilihan tahun Dashboard dengan pilihan tahun Master.
+  // Sinkronkan tahun Dashboard dengan tahun Master saat awal.
   const dashboardYear = document.getElementById("simbokDashboardYear");
   const masterYear = document.getElementById("simbokPlanYearMaster");
 
@@ -14209,23 +14722,21 @@ function simbokInitPlanning() {
     dashboardYear.value = masterYear.value;
   }
 
-  /* Isi master referensi dan ikat dropdown Menu/Rincian Menu. */
-  simbokPopulateReferences();
-
-  /* Event perubahan pilihan Pemegang Program. */
+  // Perubahan Pemegang Program.
   simbokAddHandler(
     document.getElementById("simbokMasterPemegang"),
     "change",
     simbokUpdatePegawaiTerpilih
   );
 
-  /* Event perubahan pilihan Nama Detail Menu. */
+  // Perubahan Detail Menu.
   simbokAddHandler(
     document.getElementById("simbokMasterDetailMenu"),
     "change",
     simbokUpdateDetailMenuSnapshot
   );
 
+  // Tambah komponen belanja.
   simbokAddHandler(
     document.getElementById("simbokAddKomponen"),
     "click",
@@ -14233,44 +14744,25 @@ function simbokInitPlanning() {
       if (simbokIsSuperAdmin()) simbokAddKomponenRow();
     }
   );
+
+  // Simpan Master.
   simbokAddHandler(form, "submit", simbokSaveMaster);
 
-  // Event penyimpanan RPD ke Firestore.
-  const rpdForm = document.getElementById("simbokRpdForm");
 
-  simbokAddHandler(
-    rpdForm,
-    "submit",
-    simbokSaveRPD
-  );
+  /* ============================================================
+     3. DAFTAR MASTER BOK
+     - Detail
+     - Edit
+     - Hapus
+     - Pencarian dan filter
+  ============================================================ */
 
-  // Event cetak RPD.
-  simbokAddHandler(
-    document.getElementById("simbokPrintRpd"),
-    "click",
-    simbokPrintRPD
-  );
-
-  // Event tombol modal notifikasi.
-  simbokAddHandler(
-    document.getElementById("simbokFeedbackButton"),
-    "click",
-    simbokCloseFeedback
-  );
-
-  /* Event aksi kartu dikelola dengan delegation agar listener tidak menumpuk. */
   simbokAddHandler(
     document.getElementById("simbokMasterTableWrap"),
     "click",
     event => {
-
-      // Tombol Detail
       const view = event.target.closest("[data-master-view]");
-
-      // Tombol Edit
       const edit = event.target.closest("[data-master-edit]");
-
-      // Tombol Hapus
       const remove = event.target.closest("[data-master-delete]");
 
       if (view) {
@@ -14290,58 +14782,131 @@ function simbokInitPlanning() {
     }
   );
 
-  /* Pencarian dan filter daftar Dokumen Master BOK. */
+  // Pencarian Master.
   simbokAddHandler(
     document.getElementById("simbokMasterSearch"),
     "input",
     simbokRenderMasters
   );
+
+  // Filter Menu Master.
   simbokAddHandler(
     document.getElementById("simbokMasterMenuFilter"),
     "change",
     simbokRenderMasters
   );
-  // Refresh hanya menggambar ulang daftar sesuai filter yang sedang dipilih.
+
+  // Reset filter Master.
   simbokAddHandler(
     document.getElementById("simbokMasterResetFilter"),
     "click",
     simbokRenderMasters
   );
 
-  /* Sinkronisasi tahun untuk ketiga subtab; data tetap terpisah per tahun. */
+
+  /* ============================================================
+     4. FILTER TAHUN DAN BULAN REKAP RENCANA
+     - Sinkronisasi tahun ketiga subtab
+     - Filter bulan Rekap Rencana
+  ============================================================ */
+
+  // Sinkronisasi tahun Master, Rencana Bulanan, dan Rekap Rencana.
   [
     "simbokPlanYearMaster",
     "simbokPlanYearMonthly",
     "simbokPlanYearRecap"
   ].forEach(id => {
-    simbokAddHandler(document.getElementById(id), "change", event => {
-      let year = Number(event.target.value);
-      if (!Number.isInteger(year) || year < 2027) year = 2027;
-      if (year > 2100) year = 2100;
+    simbokAddHandler(
+      document.getElementById(id),
+      "change",
+      event => {
+        let year = Number(event.target.value);
 
-      [
-        "simbokPlanYearMaster",
-        "simbokPlanYearMonthly",
-        "simbokPlanYearRecap"       
-      ].forEach(otherId => {
-        document.getElementById(otherId).value = year;
-      });
+        if (!Number.isInteger(year) || year < 2027) year = 2027;
+        if (year > 2100) year = 2100;
 
-      simbokRenderMasters();
+        [
+          "simbokPlanYearMaster",
+          "simbokPlanYearMonthly",
+          "simbokPlanYearRecap"
+        ].forEach(otherId => {
+          const select = document.getElementById(otherId);
+          if (select) select.value = String(year);
+        });
 
-      // Perbarui seluruh ringkasan dan komposisi Dashboard sesuai tahun terpilih.
-      simbokDashboardRenderRingkasanUmum();
-    });
+        simbokRenderMasters();
+        simbokDashboardRenderRingkasanUmum();
+
+        // Perbarui Rekap Rencana sesuai tahun yang dipilih.
+        simbokRenderBudgetRecap();
+      }
+    );
   });
 
-  // Event khusus untuk mengganti tahun anggaran Dashboard.
+  // Perubahan bulan pada Rekap Rencana.
+  simbokAddHandler(
+    document.getElementById("simbokPlanMonthRecap"),
+    "change",
+    () => {
+      simbokRenderBudgetRecap();
+    }
+  );
+
+  // Perubahan jenis rekap.
+  simbokAddHandler(
+    document.getElementById("simbokPlanRecapType"),
+    "change",
+    event => {
+      const select = event.target;
+      const title = document.getElementById("simbokRecapTableTitle");
+
+      const titles = {
+        menu: "Rekap Rencana Menu",
+        rincian: "Rekap Rencana Rincian Menu",
+        detail: "Rekap Rencana Detail Menu",
+        rekeningKegiatan: "Rekap Rencana Kode Rekening Kegiatan",
+        rekeningBelanja: "Rekap Rencana Kode Rekening Belanja",
+        jumlahKegiatan: "Rekap Jumlah Kegiatan"
+      };
+
+      if (title) {
+        title.textContent =
+          titles[select.value] || "Rekap Rencana";
+      }
+
+      // Render ulang berdasarkan jenis rekap terpilih.
+      simbokRenderBudgetRecap();
+    }
+  );
+
+  // Tampilan tabel bulanan.
+  simbokAddHandler(
+    document.getElementById("simbokRecapTableView"),
+    "click",
+    () => simbokSetRecapView("table")
+  );
+
+  // Tampilan Card.
+  simbokAddHandler(
+    document.getElementById("simbokRecapCardView"),
+    "click",
+    () => simbokSetRecapView("card")
+  );
+
+  // Pastikan tampilan awal menggunakan tabel bulanan.
+  simbokSetRecapView("table");
+
+  /* ============================================================
+     5. FILTER TAHUN DASHBOARD
+     Sinkronkan tahun Dashboard dengan seluruh tab perencanaan.
+  ============================================================ */
+
   simbokAddHandler(
     document.getElementById("simbokDashboardYear"),
     "change",
     event => {
       const tahun = Number(event.target.value);
 
-      // Sinkronkan tahun dengan seluruh tab perencanaan.
       [
         "simbokPlanYearMaster",
         "simbokPlanYearMonthly",
@@ -14351,49 +14916,62 @@ function simbokInitPlanning() {
         if (select) select.value = String(tahun);
       });
 
-      // Perbarui daftar Master dan ringkasan umum Dashboard.
       simbokRenderMasters();
       simbokDashboardRenderRingkasanUmum();
-
-      // Perbarui ringkasan RPD sesuai tahun Dashboard.
       simbokDashboardRenderRingkasanRPD();
+
+      // Perbarui Rekap Rencana sesuai tahun Dashboard.
+      simbokRenderBudgetRecap();
     }
   );
 
-  /* Navigasi internal Master, RPD, Rencana Bulanan, dan Rekap Pagu. */
-  const planTabs = Array.from(document.querySelectorAll("[data-plan-tab]"));
-  const planViews = Array.from(document.querySelectorAll("[data-plan-view]"));
+
+  /* ============================================================
+     6. NAVIGASI SUBTAB PERENCANAAN
+     - Master
+     - RPD
+     - Rencana Bulanan
+     - Rekap Rencana
+  ============================================================ */
+
+  const planTabs = Array.from(
+    document.querySelectorAll("[data-plan-tab]")
+  );
+
+  const planViews = Array.from(
+    document.querySelectorAll("[data-plan-view]")
+  );
 
   planTabs.forEach(tab => {
     simbokAddHandler(tab, "click", () => {
       simbokActivatePlanTab(tab, planTabs, planViews);
 
-      // Muat daftar RPD saat tab RPD dibuka.
       if (tab.dataset.planTab === "rpd") {
         simbokRenderRPD();
       }
     });
   });
 
-  /* ======================================================
-    EVENT LISTENER MODAL MATERI RPD
-  ====================================================== */
 
-  // Tombol Materi pada header RPD.
+  /* ============================================================
+     7. MODAL MATERI RPD
+  ============================================================ */
+
+  // Buka Materi RPD.
   simbokAddHandler(
     document.getElementById("simbokRpdMaterialButton"),
     "click",
     simbokOpenRPDMaterials
   );
 
-  // Tombol X untuk menutup modal.
+  // Tutup melalui tombol X.
   simbokAddHandler(
     document.getElementById("simbokRpdMaterialClose"),
     "click",
     simbokCloseRPDMaterials
   );
 
-  // Klik backdrop untuk menutup modal.
+  // Tutup melalui backdrop.
   simbokAddHandler(
     document.getElementById("simbokRpdMaterialModal"),
     "click",
@@ -14404,43 +14982,37 @@ function simbokInitPlanning() {
     }
   );
 
-  // Tombol Lihat menggunakan event delegation.
+  // Buka materi melalui tombol Lihat.
   simbokAddHandler(
     document.getElementById("simbokRpdMaterialList"),
     "click",
     event => {
-      const button = event.target.closest(
-        "[data-rpd-material-view]"
-      );
+      const button = event.target.closest("[data-rpd-material-view]");
 
       if (!button || button.disabled) return;
 
-      simbokOpenRPDMaterial(
-        button.dataset.rpdMaterialView
-      );
+      simbokOpenRPDMaterial(button.dataset.rpdMaterialView);
     }
   );
 
-  // Tombol Escape untuk menutup modal Materi.
-  simbokAddHandler(
-    document,
-    "keydown",
-    event => {
-      const modal = document.getElementById(
-        "simbokRpdMaterialModal"
-      );
+  // Tutup modal Materi menggunakan Escape.
+  simbokAddHandler(document, "keydown", event => {
+    const modal = document.getElementById("simbokRpdMaterialModal");
 
-      if (
-        event.key === "Escape" &&
-        modal &&
-        !modal.hidden
-      ) {
-        simbokCloseRPDMaterials();
-      }
+    if (event.key === "Escape" && modal && !modal.hidden) {
+      simbokCloseRPDMaterials();
     }
-  );
+  });
 
-  /* Pencarian dan filter daftar RPD. */
+
+  /* ============================================================
+     8. DAFTAR RPD
+     - Pencarian
+     - Filter
+     - Refresh
+     - Detail dan Edit
+  ============================================================ */
+
   simbokAddHandler(
     document.getElementById("simbokRpdSearch"),
     "input",
@@ -14459,7 +15031,7 @@ function simbokInitPlanning() {
     simbokRenderRPD
   );
 
-  /* Refresh daftar RPD — ambil ulang data terbaru dari Firestore. */
+  // Refresh daftar RPD dari Firestore.
   simbokAddHandler(
     document.getElementById("simbokRpdResetFilter"),
     "click",
@@ -14468,20 +15040,15 @@ function simbokInitPlanning() {
 
       if (button.disabled) return;
 
-      // Simpan kondisi tombol selama proses refresh.
       button.disabled = true;
 
       try {
-        // Ambil ulang Master dan data RPD dari Firestore.
         await Promise.all([
           simbokLoadMasters(true),
           simbokLoadRPD(true)
         ]);
 
-        // Render ulang daftar menggunakan data terbaru.
         await simbokRenderRPD();
-
-        // Perbarui ringkasan Dashboard.
         simbokDashboardRenderRingkasanRPD();
 
       } catch (error) {
@@ -14500,8 +15067,8 @@ function simbokInitPlanning() {
       }
     }
   );
-  
-  /* Event aksi kartu RPD menggunakan delegation. */
+
+  // Aksi Edit dan Lihat Detail RPD.
   simbokAddHandler(
     document.getElementById("simbokRpdCardList"),
     "click",
@@ -14522,7 +15089,6 @@ function simbokInitPlanning() {
         return;
       }
 
-      // Tombol Buat/Edit hanya untuk pengguna yang berhak.
       if (edit) {
         if (!simbokCanManageRPD(master)) return;
 
@@ -14530,14 +15096,20 @@ function simbokInitPlanning() {
         return;
       }
 
-      // Tombol Lihat Detail tersedia untuk semua pengguna.
       if (view) {
         simbokOpenRPDModal(master, true);
       }
     }
   );
 
-  /* Kontrol buka/tutup modal RPD. */
+
+  /* ============================================================
+     9. MODAL RPD
+     - Buka dan tutup modal
+     - Simpan RPD
+     - Cetak RPD
+  ============================================================ */
+
   simbokAddHandler(
     document.getElementById("simbokCloseRpdModal"),
     "click",
@@ -14560,15 +15132,32 @@ function simbokInitPlanning() {
     }
   );
 
-  
-  /* ======================================================
-    EVENT LISTENER RPD — PANEL BULANAN
-  ====================================================== */
-  /* ======================================================
-    0. MODAL KUNCI / BUKA KUNCI BULAN — SUPERADMIN
-  ====================================================== */
+  simbokAddHandler(
+    document.getElementById("simbokRpdForm"),
+    "submit",
+    simbokSaveRPD
+  );
 
-  // Membuka modal pengaturan.
+  simbokAddHandler(
+    document.getElementById("simbokPrintRpd"),
+    "click",
+    simbokPrintRPD
+  );
+
+  // Tombol notifikasi.
+  simbokAddHandler(
+    document.getElementById("simbokFeedbackButton"),
+    "click",
+    simbokCloseFeedback
+  );
+
+
+  /* ============================================================
+     10. KUNCI / BUKA KUNCI BULAN RPD
+     Khusus SUPERADMIN.
+  ============================================================ */
+
+  // Buka modal pengaturan kunci bulan.
   simbokAddHandler(
     document.getElementById("simbokOpenRpdLockModal"),
     "click",
@@ -14598,12 +15187,11 @@ function simbokInitPlanning() {
 
       action.value = "lock";
       simbokRenderRPDLockChoices();
-
       modal.hidden = false;
     }
   );
 
-  // Menutup modal.
+  // Tutup modal kunci RPD.
   function simbokCloseRPDLockModal() {
     const modal = document.getElementById("simbokRpdLockModal");
     if (modal) modal.hidden = true;
@@ -14631,7 +15219,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Render checklist berdasarkan tindakan.
+  // Render pilihan bulan sesuai tindakan Kunci/Buka Kunci.
   function simbokRenderRPDLockChoices() {
     const list = document.getElementById("simbokRpdLockMonthList");
     const action = document.getElementById("simbokRpdLockAction");
@@ -14646,9 +15234,6 @@ function simbokInitPlanning() {
 
     list.innerHTML = SIMBOK_RPD_MONTHS.map((month, index) => {
       const locked = rpd.statusBulan?.[month]?.locked === true;
-
-      // Kunci hanya bulan terbuka.
-      // Buka kunci hanya bulan yang sedang terkunci.
       const available = isLocking ? !locked : locked;
 
       return `
@@ -14717,14 +15302,14 @@ function simbokInitPlanning() {
     }
   }
 
-  // Perubahan checklist.
+  // Perubahan checklist bulan.
   simbokAddHandler(
     document.getElementById("simbokRpdLockMonthList"),
     "change",
     simbokUpdateRPDLockCount
   );
 
-  // Toggle pilih semua / batalkan semua bulan yang tersedia.
+  // Pilih semua atau batalkan semua bulan yang tersedia.
   simbokAddHandler(
     document.getElementById("simbokRpdLockSelectAll"),
     "click",
@@ -14738,11 +15323,8 @@ function simbokInitPlanning() {
 
       if (!availableMonths.length) return;
 
-      // Periksa apakah seluruh bulan yang tersedia sudah dicentang.
       const allSelected = availableMonths.every(input => input.checked);
 
-      // Jika semua sudah dicentang, hapus semua centang.
-      // Jika belum, centang seluruh bulan yang tersedia.
       availableMonths.forEach(input => {
         input.checked = !allSelected;
       });
@@ -14751,7 +15333,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Konfirmasi dan simpan status kunci ke Firestore.
+  // Simpan perubahan status kunci bulan ke Firestore.
   simbokAddHandler(
     document.getElementById("simbokConfirmRpdLock"),
     "click",
@@ -14766,28 +15348,19 @@ function simbokInitPlanning() {
         return;
       }
 
-      const list = document.getElementById(
-        "simbokRpdLockMonthList"
-      );
+      const list = document.getElementById("simbokRpdLockMonthList");
 
       const months = Array.from(
-        list?.querySelectorAll(
-          "[data-rpd-lock-month]:checked"
-        ) || []
+        list?.querySelectorAll("[data-rpd-lock-month]:checked") || []
       ).map(input => input.value);
 
       if (!months.length) {
-        simbokShowFeedback(
-          "Pilih minimal satu bulan.",
-          "warning"
-        );
+        simbokShowFeedback("Pilih minimal satu bulan.", "warning");
         return;
       }
 
       const isLocking =
-        document.getElementById(
-          "simbokRpdLockAction"
-        ).value === "lock";
+        document.getElementById("simbokRpdLockAction").value === "lock";
 
       button.disabled = true;
       button.textContent = "Memproses...";
@@ -14799,10 +15372,8 @@ function simbokInitPlanning() {
         );
 
         if (success === true) {
-          // Tutup modal checklist terlebih dahulu.
           simbokCloseRPDLockModal();
 
-          // Tampilkan notifikasi setelah modal checklist ditutup.
           simbokShowFeedback(
             isLocking
               ? `${months.length} bulan berhasil dikunci. Seluruh data anggaran tetap tersimpan.`
@@ -14823,7 +15394,15 @@ function simbokInitPlanning() {
     }
   );
 
-  // 1. Buka / tutup panel bulan dan arahkan tampilan ke bulan tersebut.
+
+  /* ============================================================
+     11. PANEL RPD BULANAN
+     - Buka/tutup panel bulan
+     - Pilih komponen
+     - Ubah jumlah lokasi, frekuensi, dan harga
+  ============================================================ */
+
+  // Buka atau tutup panel bulan.
   simbokAddHandler(
     document.getElementById("simbokRpdMonthlyList"),
     "click",
@@ -14838,7 +15417,6 @@ function simbokInitPlanning() {
 
       simbokRenderRPDMonthlyList();
 
-      // Arahkan tampilan ke bulan yang baru dibuka.
       if (simbokRpdOpenMonth === month) {
         requestAnimationFrame(() => {
           const target = document.querySelector(
@@ -14854,15 +15432,12 @@ function simbokInitPlanning() {
     }
   );
 
-  // 2. Pilih / batalkan komponen untuk bulan tertentu.
+  // Pilih atau batalkan komponen pada bulan tertentu.
   simbokAddHandler(
     document.getElementById("simbokRpdMonthlyList"),
     "change",
     event => {
-      const checkbox = event.target.closest(
-        "[data-rpd-month-component]"
-      );
-
+      const checkbox = event.target.closest("[data-rpd-month-component]");
       if (!checkbox) return;
 
       const key = checkbox.dataset.rpdMonthComponent;
@@ -14888,7 +15463,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // 3. Perubahan jumlah lokasi, frekuensi, dan harga satuan.
+  // Perubahan jumlah lokasi, frekuensi, dan harga satuan.
   simbokAddHandler(
     document.getElementById("simbokRpdMonthlyList"),
     "input",
@@ -14916,7 +15491,6 @@ function simbokInitPlanning() {
 
       simbokUpdateRPDSummary();
 
-      // Perbarui total komponen tanpa menutup panel bulan.
       const total = simbokCalculateRPDMonthComponent(
         component,
         month
@@ -14934,91 +15508,87 @@ function simbokInitPlanning() {
     }
   );
 
-  /* ======================================================
-    EVENT LISTENER POA
-  ====================================================== */
-  
-  /* ======================================================
-    EVENT LISTENER MODAL KUNCI BULAN POA
-    Seluruh event hanya dipasang saat modul Planning diinisialisasi.
-    Fitur ini khusus SUPERADMIN dan terpisah dari kunci RPD.
-  ====================================================== */
 
-  // Tombol untuk membuka modal pengaturan kunci bulan POA.
+  /* ============================================================
+     12. KUNCI / BUKA KUNCI BULAN POA
+     Khusus SUPERADMIN dan terpisah dari kunci RPD.
+  ============================================================ */
+
+  // Buka modal pengaturan kunci bulan POA.
   simbokAddHandler(
     document.getElementById("simbokPoaOpenLockModal"),
     "click",
     async () => {
-    if (!simbokIsSuperAdmin()) {
-      simbokShowFeedback(
-        "Hanya SUPERADMIN yang dapat mengelola kunci bulan POA.",
-        "warning"
-      );
-      return;
+      if (!simbokIsSuperAdmin()) {
+        simbokShowFeedback(
+          "Hanya SUPERADMIN yang dapat mengelola kunci bulan POA.",
+          "warning"
+        );
+        return;
+      }
+
+      const modal = document.getElementById("simbokPoaLockModal");
+      const yearSelect = document.getElementById("simbokPlanYearMonthly");
+      const year = Number(yearSelect?.value || new Date().getFullYear());
+
+      if (!modal) return;
+
+      modal.dataset.year = String(year);
+      modal.hidden = false;
+
+      try {
+        await simbokLoadPoaLock(true);
+        simbokRenderPoaLockChoices();
+
+      } catch (error) {
+        console.error("Gagal memuat status kunci POA:", error);
+
+        simbokShowFeedback(
+          "Gagal memuat status kunci bulan POA.",
+          "error"
+        );
+      }
     }
+  );
 
-    const modal = document.getElementById("simbokPoaLockModal");
-    // Mengambil tahun dari filter Tahun Anggaran Rencana Bulanan.
-    const yearSelect = document.getElementById("simbokPlanYearMonthly");
-    const year = Number(yearSelect?.value || new Date().getFullYear());
-
-    if (!modal) return;
-
-    modal.dataset.year = String(year);
-    modal.hidden = false;
-
-    try {
-      await simbokLoadPoaLock(true);
-      simbokRenderPoaLockChoices();
-    } catch (error) {
-      console.error("Gagal memuat status kunci POA:", error);
-      simbokShowFeedback(
-        "Gagal memuat status kunci bulan POA.",
-        "error"
-      );
-    }
-  });
-
-  // Tombol tutup modal.
+  // Tutup modal kunci POA.
   simbokAddHandler(
     document.getElementById("simbokClosePoaLockModal"),
     "click",
     () => simbokClosePoaLockModal()
   );
 
-  // Tombol batal.
   simbokAddHandler(
     document.getElementById("simbokCancelPoaLock"),
     "click",
     () => simbokClosePoaLockModal()
   );
 
-  // Menutup modal ketika backdrop diklik.
   simbokAddHandler(
     document.getElementById("simbokPoaLockModal"),
     "click",
-    (event) => {
+    event => {
       if (event.target?.id === "simbokPoaLockModal") {
         simbokClosePoaLockModal();
       }
     }
   );
 
-  // Memperbarui daftar bulan ketika tindakan diubah.
+  // Perubahan tindakan Kunci/Buka Kunci.
   simbokAddHandler(
     document.getElementById("simbokPoaLockAction"),
     "change",
     () => simbokRenderPoaLockChoices()
   );
 
-  // Memperbarui jumlah bulan yang dipilih.
+  // Perubahan checklist bulan POA.
   simbokAddHandler(
     document.getElementById("simbokPoaLockMonthList"),
     "change",
     () => simbokUpdatePoaLockCount()
   );
 
-  // Memilih atau membatalkan semua bulan.
+  // Pilih atau batalkan semua bulan POA.
   simbokAddHandler(
     document.getElementById("simbokPoaLockSelectAll"),
     "click",
@@ -15032,9 +15602,9 @@ function simbokInitPlanning() {
 
       const allChecked =
         checkboxes.length > 0 &&
-        checkboxes.every((checkbox) => checkbox.checked);
+        checkboxes.every(checkbox => checkbox.checked);
 
-      checkboxes.forEach((checkbox) => {
+      checkboxes.forEach(checkbox => {
         checkbox.checked = !allChecked;
       });
 
@@ -15042,7 +15612,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Menyimpan perubahan status kunci bulan POA.
+  // Simpan status kunci bulan POA.
   simbokAddHandler(
     document.getElementById("simbokConfirmPoaLock"),
     "click",
@@ -15059,7 +15629,7 @@ function simbokInitPlanning() {
 
       const selectedMonths = [
         ...list.querySelectorAll("[data-poa-lock-month]:checked")
-      ].map((checkbox) => checkbox.value);
+      ].map(checkbox => checkbox.value);
 
       if (!selectedMonths.length) {
         simbokShowFeedback("Pilih minimal satu bulan.", "warning");
@@ -15086,15 +15656,17 @@ function simbokInitPlanning() {
           await simbokLoadPoaLock(true);
           simbokRenderPoaLockChoices();
         }
+
       } catch (error) {
         console.error("Gagal memperbarui kunci POA:", error);
+
       } finally {
         simbokUpdatePoaLockCount();
       }
     }
   );
 
-  // Tombol pengaturan kunci POA hanya terlihat oleh SUPERADMIN.
+  // Tombol pengaturan kunci POA hanya untuk SUPERADMIN.
   const poaLockButton = document.getElementById("simbokPoaOpenLockModal");
 
   if (poaLockButton) {
@@ -15102,20 +15674,29 @@ function simbokInitPlanning() {
   }
 
 
+  /* ============================================================
+     13. DAFTAR RENCANA BULANAN / POA
+     - Filter
+     - Pencarian
+     - Dropdown Detail Menu
+     - Refresh
+     - Cetak POA
+  ============================================================ */
+
   // Isi filter Menu dan Rincian Menu.
   simbokPopulatePoaMenuFilter();
 
   // Isi pilihan Detail Menu.
   simbokRenderPoaDetailOptions();
 
-  // Pencarian utama.
+  // Pencarian POA.
   simbokAddHandler(
     document.getElementById("simbokPoaSearch"),
     "input",
     simbokRenderPoaCards
   );
 
-  // Filter bulan memperbarui daftar Detail Menu dan kartu POA.
+  // Filter bulan POA.
   simbokAddHandler(
     document.getElementById("simbokPoaMonthFilter"),
     "change",
@@ -15126,7 +15707,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Filter tahun.
+  // Filter tahun POA.
   simbokAddHandler(
     document.getElementById("simbokPlanYearMonthly"),
     "change",
@@ -15137,7 +15718,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Filter Menu.
+  // Filter Menu POA.
   simbokAddHandler(
     document.getElementById("simbokPoaMenuFilter"),
     "change",
@@ -15149,7 +15730,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Filter Rincian Menu.
+  // Filter Rincian Menu POA.
   simbokAddHandler(
     document.getElementById("simbokPoaRincianFilter"),
     "change",
@@ -15160,10 +15741,8 @@ function simbokInitPlanning() {
     }
   );
 
-  // Mengaktifkan interaksi custom dropdown Rincian Menu.
+  // Aktifkan interaksi dropdown Rincian Menu.
   simbokBindPoaRincianCustomEvents();
-
-  // Menampilkan pilihan awal.
   simbokRenderPoaRincianCustomOptions();
 
   // Buka dropdown Detail Menu.
@@ -15181,7 +15760,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Tutup dropdown Detail Menu ketika klik di luar.
+  // Tutup dropdown ketika klik di luar.
   simbokAddHandler(document, "click", event => {
     const trigger = document.getElementById("simbokPoaDetailTrigger");
     const dropdown = document.getElementById("simbokPoaDetailDropdown");
@@ -15196,14 +15775,14 @@ function simbokInitPlanning() {
     }
   });
 
-  // Cari Detail Menu di dropdown.
+  // Pencarian Detail Menu.
   simbokAddHandler(
     document.getElementById("simbokPoaDetailSearch"),
     "input",
     simbokRenderPoaDetailOptions
   );
 
-  // Pilih/batalkan Detail Menu.
+  // Pilih atau batalkan Detail Menu.
   simbokAddHandler(
     document.getElementById("simbokPoaDetailOptions"),
     "change",
@@ -15254,8 +15833,8 @@ function simbokInitPlanning() {
       simbokRenderPoaCards();
     }
   );
-  
-  // Refresh hanya memuat ulang data POA.
+
+  // Refresh data POA.
   simbokAddHandler(
     document.getElementById("simbokPoaRefresh"),
     "click",
@@ -15268,7 +15847,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Cetak hanya aktif ketika bulan tertentu dipilih.
+  // Aktifkan tombol cetak jika bulan sudah dipilih.
   simbokAddHandler(
     document.getElementById("simbokPoaMonthFilter"),
     "change",
@@ -15283,7 +15862,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Menjalankan cetak POA sesuai bulan dan tahun yang dipilih.
+  // Cetak POA.
   simbokAddHandler(
     document.getElementById("simbokPoaPrintButton"),
     "click",
@@ -15291,11 +15870,16 @@ function simbokInitPlanning() {
   );
 
 
-  /* ======================================================
-    EVENT LISTENER MODAL POA
-  ====================================================== */
+  /* ============================================================
+     14. MODAL POA
+     - Tambah
+     - Edit
+     - Lihat Detail
+     - Hapus
+     - Simpan
+  ============================================================ */
 
-  // Buka modal Add POA.
+  // Buka modal tambah POA.
   simbokAddHandler(
     document.getElementById("simbokPoaAddButton"),
     "click",
@@ -15305,20 +15889,17 @@ function simbokInitPlanning() {
     }
   );
 
+  // Pasang event pemilih Detail Menu satu kali.
   simbokBindPoaDetailPickerEvents();
 
-  // TAMBAHKAN BARIS INI
-  simbokBindPoaDetailPickerEvents();
-
-  // Event tombol Edit, Lihat Detail, dan Hapus pada card POA.
+  // Aksi Edit, Lihat Detail, dan Hapus pada kartu POA.
   simbokAddHandler(
     document.getElementById("simbokPoaCardList"),
     "click",
     event => {
-
-      // Tombol Hapus POA.
       const deleteButton = event.target.closest("[data-poa-delete]");
 
+      // Hapus POA.
       if (deleteButton) {
         const firestoreId = deleteButton.dataset.poaDelete;
 
@@ -15328,7 +15909,7 @@ function simbokInitPlanning() {
         return;
       }
 
-      // Tombol Edit atau Lihat Detail.
+      // Edit atau lihat detail POA.
       const button = event.target.closest("[data-poa-open]");
       if (!button) return;
 
@@ -15345,7 +15926,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Tutup modal.
+  // Tutup modal POA.
   simbokAddHandler(
     document.getElementById("simbokClosePoaModal"),
     "click",
@@ -15358,7 +15939,6 @@ function simbokInitPlanning() {
     simbokClosePoaModal
   );
 
-  // Klik backdrop untuk menutup modal.
   simbokAddHandler(
     document.getElementById("simbokPoaModal"),
     "click",
@@ -15369,20 +15949,16 @@ function simbokInitPlanning() {
     }
   );
 
-  // Tombol Escape.
-  simbokAddHandler(
-    document,
-    "keydown",
-    event => {
-      const modal = document.getElementById("simbokPoaModal");
+  // Tutup modal POA menggunakan Escape.
+  simbokAddHandler(document, "keydown", event => {
+    const modal = document.getElementById("simbokPoaModal");
 
-      if (event.key === "Escape" && modal && !modal.hidden) {
-        simbokClosePoaModal();
-      }
+    if (event.key === "Escape" && modal && !modal.hidden) {
+      simbokClosePoaModal();
     }
-  );
+  });
 
-  // Pergantian bulan pada modal.
+  // Perubahan bulan pada modal POA.
   simbokAddHandler(
     document.getElementById("simbokPoaModalMonth"),
     "change",
@@ -15395,7 +15971,7 @@ function simbokInitPlanning() {
     }
   );
 
-  // Perubahan input komponen.
+  // Perubahan input komponen POA.
   simbokAddHandler(
     document.getElementById("simbokPoaComponentList"),
     "input",
@@ -15409,6 +15985,7 @@ function simbokInitPlanning() {
     simbokAddManualPoaComponent
   );
 
+  // Perubahan pilihan komponen POA.
   simbokAddHandler(
     document.getElementById("simbokPoaComponentList"),
     "change",
@@ -15422,20 +15999,35 @@ function simbokInitPlanning() {
     simbokSavePoa
   );
 
+
+  /* ============================================================
+     15. RENDER AWAL DATA PERENCANAAN DAN DASHBOARD
+  ============================================================ */
+
   simbokRenderMasters();
 
-  // Render ringkasan umum Dashboard.
+  // Tampilkan Rekap Rencana sesuai tahun dan bulan terpilih.
+  simbokRenderBudgetRecap();
+
+  // Ringkasan umum Dashboard.
   simbokDashboardRenderRingkasanUmum();
 
-  // Render Ringkasan RPD menggunakan cache RPD yang sama.
+  // Ringkasan RPD Dashboard.
   simbokDashboardRenderRingkasanRPD();
 
-  // Render awal Rencana Bulanan, termasuk ringkasan RPD.
+  // Kartu Rencana Bulanan.
   simbokRenderPoaCards();
 
-  /* Event modal Atur Petugas Efektif. */
 
-  // Hanya SUPERADMIN & PENGELOLA yang dapat melihat dan membuka pengaturan.
+  /* ============================================================
+     16. PENGATURAN PETUGAS EFEKTIF
+     - Hak akses
+     - Buka/tutup modal
+     - Simpan pengaturan
+     - Ganti tahun
+  ============================================================ */
+
+  // Tombol hanya terlihat oleh SUPERADMIN dan PENGELOLA.
   const staffButton = document.getElementById(
     "simbokDashboardSetStaffButton"
   );
@@ -15454,21 +16046,21 @@ function simbokInitPlanning() {
     }
   }
 
-  // Menutup modal melalui tombol X.
+  // Tutup modal melalui tombol X.
   simbokAddHandler(
     document.getElementById("simbokStaffModalClose"),
     "click",
     simbokDashboardCloseStaffModal
   );
 
-  // Menutup modal melalui tombol Batal.
+  // Tutup modal melalui tombol Batal.
   simbokAddHandler(
     document.getElementById("simbokStaffModalCancel"),
     "click",
     simbokDashboardCloseStaffModal
   );
 
-  // Menutup modal jika area luar diklik.
+  // Tutup modal melalui backdrop.
   simbokAddHandler(
     document.getElementById("simbokStaffModal"),
     "click",
@@ -15479,14 +16071,14 @@ function simbokInitPlanning() {
     }
   );
 
-  // Menyimpan pengaturan Petugas Efektif.
+  // Simpan pengaturan Petugas Efektif.
   simbokAddHandler(
     document.getElementById("simbokStaffForm"),
     "submit",
     simbokDashboardSubmitStaffForm
   );
 
-  // Memuat ulang input bulan ketika tahun anggaran diganti.
+  // Perubahan tahun pengaturan Petugas Efektif.
   simbokAddHandler(
     document.getElementById("simbokStaffYearSelect"),
     "change",
@@ -15494,8 +16086,8 @@ function simbokInitPlanning() {
       simbokDashboardRenderStaffInputs(Number(event.target.value));
     }
   );
-
 }
+
 
 /* Memuat halaman utama modul simBOK. */
 export async function smartofficeLoadPage() {
