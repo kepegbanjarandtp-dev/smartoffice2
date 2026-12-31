@@ -17,21 +17,154 @@ html{
     scroll-behavior:smooth;
 }
 
-/* BODY */
-body{
-    font-family:'Plus Jakarta Sans',sans-serif;
+
+
+
+/* ==========================================
+   SIMNAMBO — PREMIUM BACKGROUND FINAL
+========================================== */
+body {
+    position: relative;
+    isolation: isolate;
+
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1e293b;
+    background: #F4FAFF;
+    overflow-x: hidden;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* ==========================================
+   SIMNAMBO — PREMIUM GLASS ORNAMENT
+   WARNA BACKGROUND TETAP
+========================================== */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
     background:
-        linear-gradient(
-            180deg,
-            #F7FAFF 0%,
-            #F3F7FD 50%,
-            #EEF4FF 100%
+        /* Ornamen kaca kiri atas */
+        radial-gradient(
+            ellipse 190px 155px at 5% 27%,
+            transparent 66%,
+            rgba(255,255,255,.55) 67%,
+            rgba(255,255,255,.18) 68%,
+            transparent 69.5%
+        ),
+
+        /* Lapisan lengkungan kiri */
+        radial-gradient(
+            ellipse 225px 190px at 3% 27%,
+            transparent 72%,
+            rgba(255,255,255,.25) 73%,
+            transparent 74%
+        ),
+
+        /* Ornamen kaca kanan */
+        radial-gradient(
+            ellipse 235px 270px at 105% 43%,
+            transparent 67%,
+            rgba(255,255,255,.60) 68%,
+            rgba(255,255,255,.15) 69%,
+            transparent 70.5%
+        ),
+
+        /* Lengkungan kanan tambahan */
+        radial-gradient(
+            ellipse 270px 310px at 108% 43%,
+            transparent 74%,
+            rgba(255,255,255,.25) 75%,
+            transparent 76%
+        ),
+
+        /* Ornamen kiri bawah */
+        radial-gradient(
+            ellipse 260px 290px at -3% 91%,
+            transparent 68%,
+            rgba(255,255,255,.48) 69%,
+            rgba(255,255,255,.12) 70%,
+            transparent 71.5%
+        ),
+
+        /* Cahaya kilau */
+        radial-gradient(
+            circle at 5% 19%,
+            rgba(255,255,255,.9),
+            rgba(255,255,255,.25) 5px,
+            transparent 15px
+        ),
+
+        radial-gradient(
+            circle at 95% 34%,
+            rgba(255,255,255,.85),
+            rgba(255,255,255,.20) 6px,
+            transparent 17px
+        ),
+
+        /* WARNA ASLI — JANGAN DIUBAH */
+        radial-gradient(ellipse at 0% 45%,
+            rgba(45,165,255,.48),
+            transparent 55%
+        ),
+
+        radial-gradient(ellipse at 100% 45%,
+            rgba(40,225,155,.42),
+            transparent 55%
+        ),
+
+        linear-gradient(115deg,
+            #A9DCFF 0%,
+            #D9F4FA 48%,
+            #B6F4DC 100%
         );
-    color:#1e293b;
-    overflow-x:hidden;
-    -webkit-font-smoothing:antialiased;
-    -moz-osx-font-smoothing:grayscale;
-    text-rendering:optimizeLegibility;
+
+    background-repeat: no-repeat;
+}
+
+/* ==========================================
+   BOTTOM GLOSSY WAVES
+========================================== */
+body::after {
+    content: "";
+    position: fixed;
+    left: -10%;
+    bottom: -115px;
+    width: 120%;
+    height: 300px;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse 75% 65% at 35% 110%,
+            rgba(35,155,255,.85) 0%,
+            rgba(80,190,255,.65) 45%,
+            transparent 75%
+        ),
+
+        radial-gradient(
+            ellipse 75% 65% at 85% 110%,
+            rgba(40,220,135,.75) 0%,
+            rgba(120,240,195,.55) 45%,
+            transparent 75%
+        ),
+
+        linear-gradient(
+            170deg,
+            transparent 35%,
+            rgba(255,255,255,.75) 36%,
+            rgba(255,255,255,.20) 38%,
+            transparent 42%
+        );
+
+    border-radius: 50% 50% 0 0;
+    filter: blur(1px);
 }
 
 /* FORM */
