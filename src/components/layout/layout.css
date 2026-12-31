@@ -1,21 +1,19 @@
+
 /* ======================================================
    SMARTOFFICE WRAPPER
 ====================================================== */
-.smartoffice-wrapper{
-  width:100%;
-  max-width:1400px;
-  margin:auto;
-  padding:24px;
-  padding-bottom:100px;
-  min-height:100vh;
-  background:
-        linear-gradient(
-            180deg,
-            #F7FAFF 0%,
-            #F3F7FD 50%,
-            #EEF4FF 100%
-        );
+.smartoffice-wrapper {
+    width: 100%;
+    max-width: 1400px;
+    margin: auto;
+    padding: 24px;
+    padding-bottom: 100px;
+    min-height: 100vh;
+
+    /* Transparan agar gelombang background terlihat */
+    background: transparent;
 }
+
 
 /* =========================
    HEADER
@@ -124,6 +122,16 @@
     height:28px;
 }
 
+/* ======================================================
+   SMARTOFFICE — DESKTOP SCALE
+   Menyamakan proporsi dengan zoom Chrome 67%
+====================================================== */
+@media screen and (min-width: 769px) {
+    .smartoffice-wrapper {
+        zoom: 0.75;
+        max-width: 1400px;
+    }
+}
 
 /* ======================================================
    MOBILE
