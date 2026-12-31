@@ -1590,59 +1590,191 @@
                   Belum ada data rencana bulanan.
                 </div>
               </div>
-
             </section>
-
-          </section>
-
-
+          </section>          
+          
           <!-- ==================================================
-               TAB 4 — REKAP PAGU
+              TAB 4 — REKAP RENCANA
           =================================================== -->
           <section class="simbok-plan-view" data-plan-view="rekap" hidden>
 
-            <!-- Ringkasan khusus rekap pagu. -->
-            <div class="simbok-plan-summary simbok-plan-summary-recap" aria-live="polite">
-              <article class="simbok-plan-stat simbok-stat-blue"><span class="simbok-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 8 4-8 4-8-4 8-4Z"/><path d="m4 12 8 4 8-4"/><path d="m4 17 8 4 8-4"/></svg></span>
-                <span>Total Pagu Anggaran</span>
-                <strong id="simbokRecapSummaryPagu">Rp0</strong>
-                <small>Akumulasi seluruh komponen</small>
-              </article>
-              <article class="simbok-plan-stat simbok-stat-purple"><span class="simbok-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg></span>
-                <span>Sudah Direncanakan</span>
-                <strong id="simbokRecapSummaryPlanned">Rp0</strong>
-                <small>Akumulasi seluruh bulan</small>
-              </article>
-              <article class="simbok-plan-stat simbok-stat-green"><span class="simbok-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 1 1-2-5"/><path d="M17 3v5h5"/></svg></span>
-                <span>Belum Direncanakan</span>
-                <strong id="simbokRecapSummaryRemaining">Rp0</strong>
-                <small>Sisa pagu yang belum dialokasikan</small>
-              </article>
-              <article class="simbok-plan-stat simbok-stat-year"><span class="simbok-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h3M8 17h6"/></svg></span>
-                <span>Persentase Perencanaan</span>
-                <strong id="simbokRecapSummaryPercent">0%</strong>
-                <small id="simbokRecapYearLabel">Tahun Anggaran 2027</small>
-              </article>
-            </div>
+            <div class="simbok-recap-workspace">
 
-            <section class="simbok-plan-content-card">
-              <div class="simbok-plan-section-head">
-                <div>
-                  <span class="simbok-plan-eyebrow">MONITORING PAGU</span>
-                  <h3>Rekap Pagu per Jenis Belanja</h3>
-                  <p>Perbandingan pagu setiap komponen dengan rencana yang telah dialokasikan.</p>
+              <!-- FILTER REKAP -->
+              <section class="simbok-recap-control-panel">
+
+                <div class="simbok-recap-filter-item">
+                  <span class="simbok-recap-filter-icon simbok-recap-icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                      <path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+                    </svg>
+                  </span>
+                  <label>
+                    <span>Jenis Rekap</span>
+                    <select id="simbokPlanRecapType">
+                      <option value="menu">Rekap Rencana Menu</option>
+                      <option value="rincian">Rekap Rencana Rincian Menu</option>
+                      <option value="detail">Rekap Rencana Detail Menu</option>
+                      <option value="rekeningKegiatan">Rekap Rencana Kode Rekening Kegiatan</option>
+                      <option value="rekeningBelanja">Rekap Rencana Kode Rekening Belanja</option>
+                      <option value="jumlahKegiatan">Rekap Jumlah Kegiatan</option>
+                    </select>
+                  </label>
                 </div>
-                <label class="simbok-recap-year-control">
-                  Tahun Anggaran
-                  <input id="simbokPlanYearRecap" type="number" min="2027" max="2100" value="2027" aria-label="Tahun Anggaran Rekap Pagu">
-                </label>
+
+                <div class="simbok-recap-filter-item">
+                  <span class="simbok-recap-filter-icon simbok-recap-icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="17" rx="3"/>
+                      <path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/>
+                    </svg>
+                  </span>
+                  <label>
+                    <span>Tahun Anggaran</span>
+                    <select id="simbokPlanYearRecap" aria-label="Tahun Anggaran Rekap">
+                      <option value="2027">2027</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="simbok-recap-filter-item">
+                  <span class="simbok-recap-filter-icon simbok-recap-icon-purple">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="17" rx="3"/>
+                      <path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/>
+                    </svg>
+                  </span>
+                  <label>
+                    <span>Bulan (Sampai)</span>
+                    <select id="simbokPlanMonthRecap">
+                      <option value="1">Januari</option>
+                      <option value="2" selected>Februari</option>
+                      <option value="3">Maret</option>
+                      <option value="4">April</option>
+                      <option value="5">Mei</option>
+                      <option value="6">Juni</option>
+                      <option value="7">Juli</option>
+                      <option value="8">Agustus</option>
+                      <option value="9">September</option>
+                      <option value="10">Oktober</option>
+                      <option value="11">November</option>
+                      <option value="12">Desember</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="simbok-recap-info">
+                  <span aria-hidden="true">ⓘ</span>
+                  <p>
+                    Tabel menampilkan rencana per bulan (Jan–Des).
+                    <br>
+                    Total Rencana, Capaian, dan Sisa Pagu dihitung sampai bulan yang dipilih.
+                  </p>
+                </div>
+
+              </section>
+
+              <!-- LIMA KARTU RINGKASAN -->
+              <div class="simbok-recap-summary-grid" aria-live="polite">
+
+                <article class="simbok-recap-summary-card recap-blue">
+                  <span class="simbok-recap-summary-icon">▱</span>
+                  <div>
+                    <span>Total Pagu</span>
+                    <strong id="simbokRecapSummaryPagu">Rp0</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-recap-summary-card recap-purple">
+                  <span class="simbok-recap-summary-icon">▣</span>
+                  <div>
+                    <span id="simbokRecapMonthPlanLabel">Rencana Februari</span>
+                    <strong id="simbokRecapSummaryMonthPlan">Rp0</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-recap-summary-card recap-green">
+                  <span class="simbok-recap-summary-icon">♧</span>
+                  <div>
+                    <span id="simbokRecapSummaryPeriod">Total Rencana (Jan–Feb)</span>
+                    <strong id="simbokRecapSummaryPlanned">Rp0</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-recap-summary-card recap-cyan">
+                  <span class="simbok-recap-summary-icon">%</span>
+                  <div>
+                    <span>Capaian Rencana</span>
+                    <strong id="simbokRecapSummaryPercent">0,00%</strong>
+                  </div>
+                </article>
+
+                <article class="simbok-recap-summary-card recap-red">
+                  <span class="simbok-recap-summary-icon">◷</span>
+                  <div>
+                    <span>Sisa Pagu</span>
+                    <strong id="simbokRecapSummaryRemaining">Rp0</strong>
+                  </div>
+                </article>
+
               </div>
 
-              <div id="simbokBudgetRecap" class="simbok-plan-table-wrap">
-                <div class="simbok-plan-empty">Belum ada data untuk direkap.</div>
-              </div>
-            </section>
+              <!-- AREA TABEL REKAP -->
+              <section class="simbok-recap-result-card">
+
+                <header class="simbok-recap-result-header">
+
+                  <div class="simbok-recap-result-title">
+                    <span class="simbok-recap-title-icon">▱</span>
+                    <h3 id="simbokRecapTableTitle">Rekap Rencana Menu</h3>
+                  </div>
+
+                  <div class="simbok-recap-view-switch">
+                    <span>Tampilan:</span>
+
+                    <button
+                      type="button"
+                      id="simbokRecapTableView"
+                      class="is-active"
+                      data-recap-view="table"
+                      aria-pressed="true"
+                    >
+                      ▦ Tabel Bulanan
+                    </button>
+
+                    <button
+                      type="button"
+                      id="simbokRecapCardView"
+                      data-recap-view="card"
+                      aria-pressed="false"
+                    >
+                      ▦ Card
+                    </button>
+                  </div>
+
+                </header>
+
+                <div
+                  id="simbokBudgetRecap"
+                  class="simbok-recap-table-wrap"
+                >
+                  <div class="simbok-plan-empty">
+                    Memuat data Rekap Rencana...
+                  </div>
+                </div>
+
+                <div
+                  id="simbokBudgetRecapCards"
+                  class="simbok-recap-card-grid"
+                  hidden
+                ></div>
+
+              </section>
+
+            </div>
           </section>
+
         </div>
 
         <!-- Modal tambah/edit Dokumen Master BOK. -->
