@@ -1,0 +1,69 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 700 220"
+     preserveAspectRatio="none">
+
+  <defs>
+    <!-- Warna dasar pita kaca -->
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".08"/>
+      <stop offset="45%" stop-color="#7dd3fc" stop-opacity=".58"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".16"/>
+    </linearGradient>
+
+    <!-- Highlight cyan -->
+    <linearGradient id="highlight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#67e8f9" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".7"/>
+    </linearGradient>
+
+    <!-- Efek cahaya -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Bidang kaca utama -->
+  <path
+    d="M0 220
+       C160 215 250 105 390 100
+       C520 95 580 175 700 0
+       L700 220Z"
+    fill="url(#glass)"
+  />
+
+  <!-- Cahaya cyan di bawah pita -->
+  <path
+    d="M120 220
+       C270 190 350 65 490 75
+       C590 80 640 135 700 30"
+    fill="none"
+    stroke="#67e8f9"
+    stroke-opacity=".5"
+    stroke-width="20"
+    filter="url(#glow)"
+  />
+
+  <!-- Pita kaca utama -->
+  <path
+    d="M120 220
+       C270 190 350 65 490 75
+       C590 80 640 135 700 30"
+    fill="none"
+    stroke="url(#highlight)"
+    stroke-width="5"
+  />
+
+  <!-- Lapisan pita kedua -->
+  <path
+    d="M260 220
+       C390 175 470 110 570 120
+       C630 125 670 105 700 75"
+    fill="none"
+    stroke="#ffffff"
+    stroke-opacity=".55"
+    stroke-width="2"
+  />
+
+</svg>

@@ -2460,29 +2460,33 @@
 
               <div class="simbok-rpd-lock-content">
 
-                <label class="simbok-rpd-lock-label" for="simbokRpdLockAction">
-                  Tindakan
-                </label>
+                <!-- TINDAKAN DAN PILIH BULAN -->
+                <div class="simbok-rpd-lock-controls-row">
 
-                <select id="simbokRpdLockAction">
-                  <option value="lock">Kunci Bulan</option>
-                  <option value="unlock">Buka Kunci Bulan</option>
-                </select>
-
-                <div class="simbok-rpd-lock-selection-header">
-                  <div>
-                    <strong>Pilih Bulan</strong>
-                    <small id="simbokRpdLockCount">0 bulan dipilih</small>
+                  <div class="simbok-rpd-lock-action-group">
+                    <select id="simbokRpdLockAction">
+                      <option value="lock">Kunci Bulan</option>
+                      <option value="unlock">Buka Kunci Bulan</option>
+                    </select>
                   </div>
 
-                  <button
-                    type="button"
-                    id="simbokRpdLockSelectAll"
-                  >
-                    Pilih Semua
-                  </button>
+                  <div class="simbok-rpd-lock-selection-header">
+                    <div>
+                      <strong>Pilih Bulan</strong>
+                      <small id="simbokRpdLockCount">0 bulan dipilih</small>
+                    </div>
+
+                    <button
+                      type="button"
+                      id="simbokRpdLockSelectAll"
+                    >
+                      Pilih Semua
+                    </button>
+                  </div>
+
                 </div>
 
+                <!-- CHECKLIST 12 BULAN -->
                 <div
                   class="simbok-rpd-lock-month-grid"
                   id="simbokRpdLockMonthList"
@@ -2514,8 +2518,7 @@
 
             </section>
           </div>
-
-        </div>
+        </div> <!-- Penutup #simbokRpdModal -->
 
         <!-- ======================================================
             MODAL PENGATURAN KUNCI BULAN POA
@@ -2533,7 +2536,6 @@
             aria-labelledby="simbokPoaLockTitle"
           >
 
-            <!-- Header modal kunci POA -->
             <header class="simbok-rpd-lock-header">
               <div class="simbok-rpd-lock-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2561,45 +2563,40 @@
               </button>
             </header>
 
-            <!-- Konten pengaturan kunci -->
             <div class="simbok-rpd-lock-content">
 
-              <label
-                class="simbok-rpd-lock-label"
-                for="simbokPoaLockAction"
-              >
-                Tindakan
-              </label>
+              <!-- TINDAKAN DAN PILIH BULAN -->
+              <div class="simbok-rpd-lock-controls-row">
 
-              <select id="simbokPoaLockAction">
-                <option value="lock">Kunci Bulan</option>
-                <option value="unlock">Buka Kunci Bulan</option>
-              </select>
-
-              <!-- Pilihan bulan -->
-              <div class="simbok-rpd-lock-selection-header">
-                <div>
-                  <strong>Pilih Bulan</strong>
-                  <small id="simbokPoaLockCount">
-                    0 bulan dipilih
-                  </small>
+                <div class="simbok-rpd-lock-action-group">                  
+                  <select id="simbokPoaLockAction">
+                    <option value="lock">Kunci Bulan</option>
+                    <option value="unlock">Buka Kunci Bulan</option>
+                  </select>
                 </div>
 
-                <button
-                  type="button"
-                  id="simbokPoaLockSelectAll"
-                >
-                  Pilih Semua
-                </button>
+                <div class="simbok-rpd-lock-selection-header">
+                  <div>
+                    <strong>Pilih Bulan</strong>
+                    <small id="simbokPoaLockCount">0 bulan dipilih</small>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="simbokPoaLockSelectAll"
+                  >
+                    Pilih Semua
+                  </button>
+                </div>
+
               </div>
 
-              <!-- Checklist 12 bulan -->
+              <!-- CHECKLIST 12 BULAN -->
               <div
                 class="simbok-rpd-lock-month-grid"
                 id="simbokPoaLockMonthList"
               ></div>
 
-              <!-- Informasi tindakan -->
               <div
                 class="simbok-rpd-lock-info"
                 id="simbokPoaLockInfo"
@@ -2609,7 +2606,6 @@
 
             </div>
 
-            <!-- Tombol tindakan -->
             <footer class="simbok-rpd-lock-footer">
 
               <button
