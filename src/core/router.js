@@ -8,9 +8,9 @@ import {
 } from "./api.js";
 
 import {
-    smartofficeShowGlobalLoading,
-    smartofficeHideGlobalLoading
-} from "../components/loading/loading.js";
+    smartofficeRenderAppShell,
+    smartofficeSetAppShellContent
+} from "../components/layout/layout.js";
 
 
 /* ======================================================
@@ -236,8 +236,6 @@ export async function smartofficeNavigate(
         pushState = true
     } = options;
 
-    let globalLoadingHandled = false;
-
     /* ==================================================
        CEGAH NAVIGASI BERTUMPUK
        Navigasi baru tidak dijalankan jika router
@@ -253,20 +251,7 @@ export async function smartofficeNavigate(
     }
 
     smartofficeIsNavigating = true;
-
-    /* ==================================================
-       GLOBAL PAGE LOADING
-       Login tidak memakai global loading saat
-       pertama kali dibuka.
-    ================================================== */
-    const useGlobalLoading =
-        pageName !== "login";
-
-    if(useGlobalLoading){
-        smartofficeShowGlobalLoading(
-            "Memuat halaman..."
-        );
-    }
+    
     try{
 
         /* ==================================================
@@ -307,6 +292,7 @@ export async function smartofficeNavigate(
                     pageName
                 );
         }
+        
         catch(error){
             console.error(
                 "SMARTOFFICE GAGAL MEMUAT HALAMAN:",
@@ -314,19 +300,62 @@ export async function smartofficeNavigate(
                 error
             );
 
-            app.innerHTML =
-                smartofficeGetErrorHtml(
-                    pageName
+            const errorHtml =
+                smartofficeGetErrorHtml(pageName);
+
+            if(
+                document.getElementById(
+                    "smartofficePageContent"
+                )
+            ){
+                smartofficeSetAppShellContent(
+                    errorHtml
                 );
+            }
+            else{
+                app.innerHTML = errorHtml;
+            }
 
             return;
         }
 
         /* ==================================================
            RENDER HTML
+           Halaman login dan verify tetap tanpa sidebar.
+           Halaman lain menggunakan persistent app shell.
         ================================================== */
-        app.innerHTML =
-            html;
+        const sessionData =
+            smartofficeStorageGet(
+                "smartoffice_session"
+            );
+
+        const useAppShell =
+            pageName !== "login" &&
+            pageName !== "verify-cuti" &&
+            !!sessionData;
+
+        if(useAppShell){
+
+            /* Pastikan sidebar tersedia */
+            smartofficeRenderAppShell(
+                sessionData,
+                pageName,
+                smartofficeNavigate
+            );
+
+            /* Masukkan halaman ke area konten */
+            smartofficeSetAppShellContent(
+                html
+            );
+
+        }
+        else{
+
+            /* Login / Verify tetap menggunakan layout lama */
+            app.innerHTML =
+                html;
+
+        }
 
         /* ==================================================
            LOAD MODULE
@@ -359,23 +388,7 @@ export async function smartofficeNavigate(
         if(
             typeof loadFunction ===
             "function"
-        ){
-            /*
-            * Halaman sudah berhasil dimuat.
-            * Global loading tidak menunggu proses
-            * pengambilan data internal halaman.
-            *
-            * Spinner mini stat / card akan menangani
-            * loading data masing-masing.
-            */
-            smartofficeHideGlobalLoading();
-
-            /*
-            * Lepaskan tanggung jawab global loading
-            * dari finally.
-            */
-            globalLoadingHandled = true;
-
+        ){            
             /*
             * Jalankan lifecycle halaman.
             *
@@ -452,26 +465,25 @@ export async function smartofficeNavigate(
             );
 
         if(app){
-            app.innerHTML =
-                smartofficeGetErrorHtml(
-                    pageName
+            const errorHtml =
+                smartofficeGetErrorHtml(pageName);
+
+            if(
+                document.getElementById(
+                    "smartofficePageContent"
+                )
+            ){
+                smartofficeSetAppShellContent(
+                    errorHtml
                 );
+            }
+            else{
+                app.innerHTML = errorHtml;
+            }
         }
     }
     finally{
-
-        /* ==================================================
-           GLOBAL PAGE LOADING OFF
-           Login tidak memiliki global loading router.
-        ================================================== */
-        if(
-            useGlobalLoading &&
-            !globalLoadingHandled
-        ){
-
-            smartofficeHideGlobalLoading();
-        }
-
+        
         /* ==================================================
            ROUTER SIAP UNTUK NAVIGASI BERIKUTNYA
         ================================================== */

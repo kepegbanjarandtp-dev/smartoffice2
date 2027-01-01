@@ -179,3 +179,31 @@ button{
     cursor:pointer;
     -webkit-tap-highlight-color:transparent;
 }
+
+
+
+/* ======================================================
+   SMART OFFICE — DESKTOP SESUAI MOCKUP
+   Mobile tetap menggunakan background original
+====================================================== */
+@media screen and (min-width:769px){
+
+    body{
+        background:#E9EDF3;
+    }
+
+    body::before{
+        background:
+            linear-gradient(
+                135deg,
+                #E9EDF3 0%,
+                #F3F5F8 50%,
+                #E9EDF3 100%
+            );
+    }
+
+    body::after{
+        display:none;
+    }
+
+}

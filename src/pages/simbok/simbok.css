@@ -790,7 +790,7 @@
 
 .simbok-plan-eyebrow {
   color: #2563eb;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
@@ -805,7 +805,7 @@
 .simbok-plan-heading p,.simbok-plan-section-head p,.simbok-plan-component-head p {
   margin: 0;
   color: #64748b;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -819,7 +819,7 @@
   display: grid;
   gap: 7px;
   color: #475569;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -867,14 +867,14 @@
   background: transparent;
   color: #64748b;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
   cursor: pointer;
 }
 
 .simbok-plan-tab span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .simbok-plan-view {
@@ -979,7 +979,7 @@
 
 .simbok-plan-live-total span,.simbok-plan-month-footer span {
   color: #64748b;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .simbok-plan-live-total strong,.simbok-plan-month-footer strong {
@@ -3751,7 +3751,7 @@ body.simbok-modal-open {
 .simbok-plan-title-copy p {
   max-width: 690px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
   color: #526b93;
 }
@@ -3827,6 +3827,30 @@ body.simbok-modal-open {
 /* ============================================================
    04A. HEADER MASTER DETAIL MENU
 ============================================================ */
+.simbok-master-hero {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 82px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid #cfe0ff;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #ffffff 0%, #edf5ff 100%);
+}
+
+.simbok-master-hero-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 1px solid #c5dcff;
+  border-radius: 14px;
+  background: #dceaff;
+  color: #0866f5;
+}
+
 .simbok-master-hero-icon svg {
   width: 24px;
   height: 24px;
@@ -3841,10 +3865,17 @@ body.simbok-modal-open {
   min-width: 0;
 }
 
+.simbok-master-hero-copy h3 {
+  margin: 4px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0b1b4c;
+}
+
 .simbok-master-hero-copy p {
   margin: 0;
   color: #718096;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -3855,39 +3886,6 @@ body.simbok-modal-open {
 
 .simbok-master-add-button[hidden] {
   display: none !important;
-}
-
-.simbok-master-hero {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  min-height: 82px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
-  border: 1px solid #dce8fb;
-  border-radius: 14px;
-  border-color: #cfe0ff;
-  background: linear-gradient(105deg, #ffffff 0%, #edf5ff 100%);
-}
-
-.simbok-master-hero-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
-  border: 1px solid #cfe0ff;
-  border-radius: 14px;
-  border-color: #c5dcff;
-  background: #dceaff;
-  color: #0866f5;
-}
-
-.simbok-master-hero-copy h3 {
-  margin: 4px 0;
-  font-size: 16px;
-  font-weight: 800;
-  color: #0b1b4c;
 }
 
 .simbok-master-add-button {
@@ -3941,7 +3939,7 @@ body.simbok-modal-open {
 
   color: #ffffff;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
 
@@ -3953,8 +3951,8 @@ body.simbok-modal-open {
 }
 
 .simbok-rpd-material-button svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -4072,14 +4070,14 @@ body.simbok-modal-open {
 .simbok-rpd-overview-copy h3 {
   margin: 0 0 4px;
   color: #172b4d;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .simbok-rpd-overview-copy p {
   margin: 0;
   color: #64748b;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -4090,7 +4088,7 @@ body.simbok-modal-open {
   border-radius: 30px;
   background: #f3f7ff;
   color: #2456a6;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -4130,14 +4128,14 @@ body.simbok-modal-open {
 .simbok-rpd-overview-stat span {
   display: block;
   margin-bottom: 5px;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 650;
 }
 
 .simbok-rpd-overview-stat strong {
   display: block;
   overflow-wrap: anywhere;
-  font-size: clamp(14px, 1.5vw, 19px);
+  font-size: clamp(15px, 1.5vw, 19px);
   font-weight: 850;
   line-height: 1.25;
 }
@@ -4266,14 +4264,14 @@ body.simbok-modal-open {
 .simbok-master-list-title h3 {
   margin: 0 0 4px;
   color: #172b4d;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .simbok-master-list-title p {
   margin: 0;
   color: #8795a8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .simbok-master-count {
@@ -4285,7 +4283,7 @@ body.simbok-modal-open {
   border-radius: 999px;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -4309,7 +4307,7 @@ body.simbok-modal-open {
   background: #ffffff;
   color: #334761;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   box-sizing: border-box;
 }
 
@@ -4365,7 +4363,7 @@ body.simbok-modal-open {
   min-width: 0;
   width: 100%;
   color: #334761;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -4380,7 +4378,7 @@ body.simbok-modal-open {
   display: block;
   min-height: 13px;
   color: #405674;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -4416,7 +4414,7 @@ body.simbok-modal-open {
   background-color: #ffffff;
   color: #29415f;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -4440,7 +4438,7 @@ body.simbok-modal-open {
   background: #ffffff;
   color: #334761;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   box-sizing: border-box;
   cursor: pointer;
   min-width: 0;
@@ -6096,7 +6094,7 @@ body.simbok-modal-open {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr) 245px;
   align-items: stretch;
-  gap: 16px;
+  gap: 10px;
   width: 100%;
   min-width: 0;
   padding: 17px;
@@ -6120,8 +6118,8 @@ body.simbok-modal-open {
 .simbok-rpd-card-icon {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #cfe1ff;
   border-radius: 15px;
   background: linear-gradient(145deg, #e8f2ff, #d8e9ff);
@@ -6140,7 +6138,6 @@ body.simbok-modal-open {
 }
 
 /* KONTEN UTAMA */
-
 .simbok-rpd-card-content {
   min-width: 0;
 }
@@ -6172,7 +6169,7 @@ body.simbok-modal-open {
   border-radius: 999px;
   background: #e6fff2;
   color: #07864d;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -6257,7 +6254,7 @@ body.simbok-modal-open {
   border-radius: 10px;
   background: #f2f6fd;
   color: #172b4d;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
   box-sizing: border-box;
 }
@@ -6267,15 +6264,15 @@ body.simbok-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 21px;
+  height: 21px;
   color: #0875ff;
 }
 
 .simbok-rpd-info-icon svg {
   display: block;
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -6286,7 +6283,7 @@ body.simbok-modal-open {
 /* Label informasi */
 .simbok-rpd-info-label {
   color: #405674;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -6296,7 +6293,7 @@ body.simbok-modal-open {
 .simbok-rpd-holder > strong {
   min-width: 0;
   color: #102654;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   overflow-wrap: anywhere;
 }
@@ -6317,7 +6314,7 @@ body.simbok-modal-open {
   padding-left: 14px;
   border-left: 2px solid #b9c9e2;
   color: #334b70;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
@@ -6423,7 +6420,7 @@ body.simbok-modal-open {
   align-items: center;
   gap: 6px;
   color: #405674;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -6431,9 +6428,9 @@ body.simbok-modal-open {
 /* Ikon label kode */
 .simbok-rpd-code-label svg {
   display: block;
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 1.8;
@@ -6451,7 +6448,7 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #eaf1ff;
   color: #102b65;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -6488,7 +6485,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-components-heading strong {
   color: #102654;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -6511,7 +6508,7 @@ body.simbok-modal-open {
   border-radius: 999px;
   background: #e5efff;
   color: #123b91;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   line-height: 1.2;
 }
@@ -6519,7 +6516,7 @@ body.simbok-modal-open {
 /* Keterangan jika belum ada komponen */
 .simbok-rpd-component-empty {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* Informasi bulan terkunci */
@@ -6529,15 +6526,15 @@ body.simbok-modal-open {
   gap: 6px;
   margin-top: 7px;
   color: #405674;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .simbok-rpd-locked-info svg {
   display: block;
-  width: 13px;
-  height: 13px;
-  flex: 0 0 13px;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
   fill: none;
   stroke: #0875ff;
   stroke-width: 1.9;
@@ -6547,7 +6544,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-locked-info strong {
   color: #102654;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 850;
 }
 
@@ -6587,9 +6584,9 @@ body.simbok-modal-open {
 
 .simbok-rpd-budget-heading svg {
   display: block;
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
   fill: none;
   stroke: #079653;
   stroke-width: 1.8;
@@ -6599,7 +6596,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-budget-heading span {
   color: #648a77;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -6616,13 +6613,13 @@ body.simbok-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 27px;
+  min-height: 34px;
   padding: 5px 10px;
   border: 1px solid #b8f0d4;
   border-radius: 999px;
   background: #e6fff2;
   color: #07864d;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -6795,12 +6792,12 @@ body.simbok-modal-open {
 
 .simbok-rpd-usage-heading span {
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .simbok-rpd-usage-heading strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
 }
@@ -6808,7 +6805,7 @@ body.simbok-modal-open {
 /* Progress bar */
 .simbok-rpd-progress {
   width: 100%;
-  height: 6px;
+  height: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: #e2e8f0;
@@ -6940,18 +6937,18 @@ body.simbok-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
 
   flex: 1 1 0;
   min-width: 0;
-  min-height: 47px;
+  min-height: 44px;
   padding: 0 10px;
   overflow: hidden;
 
   border-radius: 10px;
 
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.3;
   white-space: nowrap;
@@ -7031,16 +7028,13 @@ body.simbok-modal-open {
 ============================================================ */
 .simbok-rpd-edit-button {
   border: 1px solid #1765e9;
-
   background: linear-gradient(
     110deg,
     #2678f5 0%,
     #1558df 55%,
     #1748bd 100%
   );
-
   color: #ffffff;
-
   box-shadow: 0 4px 11px rgba(37, 99, 235, .18);
 }
 
@@ -7049,37 +7043,30 @@ body.simbok-modal-open {
   content: "";
   position: absolute;
   z-index: 0;
-
   top: 0;
   left: -120%;
-
   width: 75%;
   height: 100%;
-
   background: linear-gradient(
     110deg,
     transparent,
     rgba(255, 255, 255, .28),
     transparent
   );
-
   transform: skewX(-20deg);
   transition: left 550ms ease;
 }
 
 .simbok-rpd-edit-button:hover:not(:disabled) {
   border-color: #1765e9;
-
   background: linear-gradient(
     110deg,
     #3989ff 0%,
     #2167ed 55%,
     #1b50cc 100%
   );
-
   color: #ffffff;
   transform: translateY(-2px);
-
   box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
 }
 
@@ -7101,7 +7088,6 @@ body.simbok-modal-open {
     #94a3b8
   );
   color: #ffffff;
-
   opacity: .55;
   cursor: not-allowed;
   box-shadow: none;
@@ -7158,15 +7144,12 @@ body.simbok-modal-open {
 ============================================================ */
 .simbok-rpd-view-button {
   border: 1px solid #1765d8;
-
   background: linear-gradient(
     145deg,
     #ffffff 0%,
     #f0f6ff 100%
   );
-
   color: #1765d8;
-
   box-shadow: 0 3px 9px rgba(37, 99, 235, .09);
 }
 
@@ -7175,36 +7158,29 @@ body.simbok-modal-open {
   content: "";
   position: absolute;
   z-index: 0;
-
   top: 0;
   left: -120%;
-
   width: 75%;
   height: 100%;
-
   background: linear-gradient(
     110deg,
     transparent,
     rgba(37, 99, 235, .10),
     transparent
   );
-
   transform: skewX(-20deg);
   transition: left 550ms ease;
 }
 
 .simbok-rpd-view-button:hover {
   border-color: #1765d8;
-
   background: linear-gradient(
     145deg,
     #edf5ff 0%,
     #dceaff 100%
   );
-
   color: #1558c9;
   transform: translateY(-2px);
-
   box-shadow: 0 7px 15px rgba(37, 99, 235, .15);
 }
 
@@ -7332,8 +7308,8 @@ body.simbok-modal-open {
   display: flex;
   flex-direction: column;
   width: min(1280px, calc(100vw - 40px));
-  height: min(920px, 94vh);
-  max-height: 94vh;
+  height: 130vh;
+  max-height: 130vh;
   min-height: 0;
   overflow: hidden;
   border: 1px solid #e3eaf4;
@@ -7369,7 +7345,7 @@ body.simbok-modal-open {
   justify-content: space-between;
   gap: 16px;
   flex: 0 0 auto;
-  padding: 16px 28px;
+  padding: 11px 28px;
   border-bottom: 1px solid #e8edf4;
   background: #fff;
 }
@@ -7378,7 +7354,7 @@ body.simbok-modal-open {
   display: block;
   margin-bottom: 4px;
   color: #2563eb;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .8px;
 }
@@ -7403,10 +7379,10 @@ body.simbok-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  flex: 0 0 36px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  flex: 0 0 38px;
   padding: 0;
   border: 1px solid #e2e8f0;
   border-radius: 50%;
@@ -7423,8 +7399,8 @@ body.simbok-modal-open {
 
 .simbok-rpd-modal-close svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   margin: 0;
   fill: none;
   stroke: currentColor;
@@ -7531,9 +7507,9 @@ body.simbok-modal-open {
   display: grid;
   grid-template-columns: minmax(210px, .95fr) minmax(0, 2.5fr);
   align-items: center;
-  gap: 20px;
+  gap: 10px;
   flex: 0 0 auto;
-  padding: 16px 28px;
+  padding: 7px 28px;
   border-bottom: 1px solid #e8edf4;
   background: #f8faff;
 }
@@ -7571,14 +7547,14 @@ body.simbok-modal-open {
 .simbok-rpd-summary-intro h4 {
   margin: 0 0 5px;
   color: #172b4d;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .simbok-rpd-summary-intro p {
   margin: 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -7634,13 +7610,13 @@ body.simbok-modal-open {
 }
 
 .simbok-rpd-summary-fixed .simbok-rpd-budget-content span {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 .simbok-rpd-summary-fixed .simbok-rpd-budget-content strong {
-  font-size: clamp(14px, 1.3vw, 19px);
+  font-size: clamp(16px, 1.3vw, 19px);
   font-weight: 800;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -7651,7 +7627,7 @@ body.simbok-modal-open {
   display: block;
   margin-top: 3px;
   color: #7c3aed;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -7677,22 +7653,20 @@ body.simbok-modal-open {
   display: flex;
   align-items: center;
   gap: 10px;
-
-  /* Paksa mengambil satu baris penuh */
   width: 100%;
   max-width: none;
   grid-column: 1 / -1;
   flex: 1 0 100%;
   box-sizing: border-box;
 
-  margin: 12px 0;
-  padding: 12px 15px;
+  margin: 5px 0;
+  padding: 8px 13px;
   border: 1px solid #fecaca;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.35;
 }
 
 #simbokRpdBudgetWarning[hidden] {
@@ -7700,8 +7674,8 @@ body.simbok-modal-open {
 }
 
 #simbokRpdBudgetWarning svg {
-  width: 19px;
-  height: 19px;
+  width: 21px;
+  height: 21px;
   flex-shrink: 0;
   fill: none;
   stroke: currentColor;
@@ -7902,9 +7876,12 @@ body.simbok-modal-open {
 /* ============================================================
    SIMBOK RPD — JUDUL BAGIAN
 ============================================================ */
-.simbok-rpd-section-heading {
+
+.simbok-rpd-section-heading,
+.simbok-rpd-monthly-heading {
   display: flex;
   align-items: center;
+  width: 100%;
   gap: 14px;
   margin-bottom: 18px;
 }
@@ -7922,16 +7899,23 @@ body.simbok-modal-open {
   font-weight: 800;
 }
 
+.simbok-rpd-monthly-heading .simbok-rpd-section-number {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
 .simbok-rpd-section-heading-copy {
   min-width: 0;
   flex: 1;
 }
 
 .simbok-rpd-section-heading-copy h4 {
-  margin: 0 0 4px;
+  margin: 0 0 0px;
   color: #172b4d;
   font-size: 18px;
   font-weight: 800;
+  line-height: 1.4;
 }
 
 .simbok-rpd-section-heading-copy p {
@@ -7939,6 +7923,24 @@ body.simbok-modal-open {
   color: #64748b;
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* Judul Rencana Penggunaan Dana Bulanan */
+.simbok-rpd-monthly-heading {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.simbok-rpd-monthly-heading .simbok-rpd-section-heading-copy h4 {
+  margin: 0;
+  color: #24364f;
+  font-size: 15px;
+}
+
+.simbok-rpd-monthly-heading .simbok-rpd-section-heading-copy p {
+  margin: 3px 0 0;
+  color: #8490a1;
+  font-size: 11px;
 }
 
 /* Tahun anggaran di kanan judul identitas */
@@ -7953,13 +7955,13 @@ body.simbok-modal-open {
 
 .simbok-rpd-year-control label {
   color: #334155;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 750;
   white-space: nowrap;
 }
 
 .simbok-rpd-year-control input {
-   width: 80px;
+  width: 80px;
   height: 42px;
   padding: 0 12px;
   border: 1px solid #dbe3ef;
@@ -7976,8 +7978,8 @@ body.simbok-modal-open {
 ============================================================ */
 @media (max-width: 768px) {
 
-  /* HEADER BAGIAN */
-  .simbok-rpd-section-heading {
+  .simbok-rpd-section-heading,
+  .simbok-rpd-monthly-heading {
     gap: 8px;
     margin-bottom: 11px;
   }
@@ -7990,6 +7992,13 @@ body.simbok-modal-open {
     font-size: 12px;
   }
 
+  .simbok-rpd-monthly-heading .simbok-rpd-section-number {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    font-size: 11px;
+  }
+
   .simbok-rpd-section-heading-copy h4 {
     margin-bottom: 3px;
     font-size: 13px;
@@ -7997,6 +8006,17 @@ body.simbok-modal-open {
   }
 
   .simbok-rpd-section-heading-copy p {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .simbok-rpd-monthly-heading .simbok-rpd-section-heading-copy h4 {
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .simbok-rpd-monthly-heading .simbok-rpd-section-heading-copy p {
+    margin-top: 2px;
     font-size: 9px;
     line-height: 1.4;
   }
@@ -8041,7 +8061,7 @@ body.simbok-modal-open {
   gap: 7px;
   min-width: 0;
   color: #334155;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -8079,7 +8099,7 @@ body.simbok-modal-open {
   background: #f6f8fc;
   color: #334155;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.55;
   box-sizing: border-box;
@@ -8166,9 +8186,9 @@ body.simbok-modal-open {
 
 .simbok-rpd-target-heading strong {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 0px;
   color: #172b4d;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -8299,72 +8319,6 @@ body.simbok-modal-open {
 
 
 /* ======================================================
-   RPD — HEADING RENCANA PENGGUNAAN DANA BULANAN
-====================================================== */
-.simbok-rpd-monthly-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 16px;
-}
-
-.simbok-rpd-monthly-heading .simbok-rpd-section-number {
-  flex: 0 0 36px;
-}
-
-.simbok-rpd-section-heading-copy {
-  flex: 1;
-  min-width: 0;
-}
-
-.simbok-rpd-section-heading-copy h4 {
-  margin: 0;
-  color: #24364f;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.simbok-rpd-section-heading-copy p {
-  margin: 3px 0 0;
-  color: #8490a1;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-/* ======================================================
-   RESPONSIVE MOBILE — HEADING RENCANA DANA BULANAN
-====================================================== */
-@media (max-width: 768px) {
-
-  .simbok-rpd-monthly-heading {
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .simbok-rpd-monthly-heading .simbok-rpd-section-number {
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
-    border-radius: 8px;
-    font-size: 11px;
-  }
-
-  .simbok-rpd-section-heading-copy h4 {
-    font-size: 12px;
-    line-height: 1.35;
-  }
-
-  .simbok-rpd-section-heading-copy p {
-    margin-top: 2px;
-    font-size: 9px;
-    line-height: 1.4;
-  }
-}
-
-
-/* ======================================================
    RPD — TOMBOL KUNCI BULAN
 ====================================================== */
 .simbok-rpd-lock-open-button {
@@ -8384,7 +8338,7 @@ body.simbok-modal-open {
   color: #2563eb;
 
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 
   cursor: pointer;
@@ -8393,8 +8347,8 @@ body.simbok-modal-open {
 
 .simbok-rpd-lock-open-button svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 19px;
+  height: 19px;
 
   flex: 0 0 16px;
 
@@ -8511,7 +8465,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-modal-footer .simbok-plan-live-total span {
   color: #64748b;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .simbok-rpd-modal-footer .simbok-plan-live-total strong {
@@ -8680,20 +8634,20 @@ body.simbok-modal-open {
 
 .simbok-rpd-month-heading strong {
   color: #1e293b;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 750;
 }
 
 .simbok-rpd-month-heading small {
   color: #64748b;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .simbok-rpd-month-total {
   flex: 0 0 auto;
   margin-left: auto;
   color: #2563eb;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -8746,8 +8700,8 @@ body.simbok-modal-open {
 
 .simbok-rpd-locked-label svg {
   flex-shrink: 0;
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
 }
 
 /* ======================================================
@@ -8900,14 +8854,14 @@ body.simbok-modal-open {
 
 .simbok-rpd-month-component-option strong {
   color: #334155;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
 }
 
 .simbok-rpd-month-component-option small {
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -9027,7 +8981,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-detail-title small {
   color: #64748b;
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -9037,7 +8991,7 @@ body.simbok-modal-open {
   border-radius: 20px;
   background: #fff7ed;
   color: #c2410c;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
 }
 
@@ -9094,8 +9048,9 @@ body.simbok-modal-open {
   flex-direction: column;
   gap: 6px;
   color: #334155;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
+  margin-top: 12px;
 }
 
 /* Baris pertama: 3 kolom */
@@ -9121,7 +9076,7 @@ body.simbok-modal-open {
   background: #fff;
   color: #334155;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   box-sizing: border-box;
 }
@@ -9211,7 +9166,7 @@ body.simbok-modal-open {
   flex: 0 0 auto;
   margin: 0;
   color: #34445c;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.4;
 }
@@ -9227,7 +9182,7 @@ body.simbok-modal-open {
   border-radius: 20px;
   background: #ecfdf3;
   color: #16834b;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.4;
   white-space: nowrap;
@@ -9259,7 +9214,7 @@ body.simbok-modal-open {
   background: #ffffff;
   color: #7b8798;
   font-family: inherit;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.2;
   box-sizing: border-box;
@@ -9289,7 +9244,7 @@ body.simbok-modal-open {
   padding: 0;
   border-radius: 50%;
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1;
 }
@@ -9342,14 +9297,14 @@ body.simbok-modal-open {
   gap: 5px;
   margin: 0;
   color: #8491a3;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 /* Simbol legenda centang dan plus */
 .simbok-rpd-month-section .simbok-rpd-month-legend b {
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
 }
@@ -9481,13 +9436,13 @@ body.simbok-modal-open {
 
 .simbok-rpd-summary-item span {
   color: #334155;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .simbok-rpd-summary-item strong {
   color: #172554;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -9583,7 +9538,7 @@ body.simbok-modal-open {
   border-radius: 9px;
   background: #fff;
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -9636,7 +9591,7 @@ body.simbok-modal-open {
 .simbok-rpd-summary-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* Header kolom */
@@ -9644,7 +9599,7 @@ body.simbok-modal-open {
   padding: 10px;
   background: #edf4ff;
   color: #243b60;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   text-align: left;
   white-space: nowrap;
@@ -9674,7 +9629,7 @@ body.simbok-modal-open {
 .simbok-rpd-summary-name strong {
   display: block;
   color: #263548;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -9683,7 +9638,7 @@ body.simbok-modal-open {
   display: block;
   margin-top: 4px;
   color: #475569;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -9705,7 +9660,7 @@ body.simbok-modal-open {
   display: block;
   margin-top: 4px;
   color: #475569;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -9724,7 +9679,7 @@ body.simbok-modal-open {
   display: block;
   margin-top: 4px;
   color: #475569;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -9732,7 +9687,7 @@ body.simbok-modal-open {
 .simbok-rpd-summary-budget {
   min-width: 130px;
   color: #145caa !important;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   text-align: right;
   white-space: nowrap;
@@ -9754,7 +9709,7 @@ body.simbok-modal-open {
   border-radius: 20px;
   background: #ffffff;
   color: #2458ad;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -9762,7 +9717,7 @@ body.simbok-modal-open {
 .simbok-rpd-summary-table tfoot td:last-child {
   background: #dceaff;
   color: #124ca7;
-  font-size: 13px;
+  font-size: 14px;
   text-align: right;
   white-space: nowrap;
 }
@@ -9779,7 +9734,7 @@ body.simbok-modal-open {
   border-radius: 9px;
   background: #f8fafc;
   color: #64748b;
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -9898,31 +9853,36 @@ body.simbok-modal-open {
    Fungsi JavaScript dan ID masing-masing tetap terpisah.
 ====================================================== */
 
-/* BACKDROP / LAPISAN MODAL */
-:is(#simbokRpdLockModal, #simbokPoaLockModal) {
+/* ======================================================
+   BACKDROP MODAL KUNCI RPD & POA
+====================================================== */
+
+/* Modal hanya tampil jika atribut hidden sudah dilepas. */
+:is(#simbokRpdLockModal, #simbokPoaLockModal):not([hidden]) {
   position: fixed !important;
   inset: 0 !important;
   z-index: 20000 !important;
 
   display: flex !important;
-  align-items: center;
-  justify-content: center;
+  align-items: center !important;
+  justify-content: center !important;
 
-  width: 100vw !important;
-  height: 100dvh !important;
-  max-width: none !important;
+  width: 100% !important;
+  height: 142.86vh !important;
+  height: 142.86dvh !important;
 
-  padding: 20px !important;
   margin: 0 !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
 
   background: rgba(15, 23, 42, .58) !important;
   backdrop-filter: blur(5px);
 
-  overflow-y: auto;
-  box-sizing: border-box;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
-/* Pastikan modal yang hidden benar-benar tidak tampil. */
+/* Modal tersembunyi tidak boleh tampil. */
 :is(#simbokRpdLockModal, #simbokPoaLockModal)[hidden] {
   display: none !important;
 }
@@ -9952,7 +9912,7 @@ body.simbok-modal-open {
 
   width: 100% !important;
   max-width: 570px !important;
-  max-height: 88dvh !important;
+  max-height: 120dvh !important;
 
   display: flex !important;
   flex-direction: column !important;
@@ -10039,16 +9999,16 @@ body.simbok-modal-open {
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-header p {
   margin: 4px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #8490a1;
 }
 
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-close {
   margin-left: auto;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
 
   display: grid;
   place-items: center;
@@ -10111,7 +10071,7 @@ body.simbok-modal-open {
   :is(#simbokRpdLockModal, #simbokPoaLockModal)
   .simbok-rpd-lock-header p {
     margin-top: 3px;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.4;
   }
 
@@ -10144,7 +10104,7 @@ body.simbok-modal-open {
 .simbok-rpd-lock-label {
   display: block;
   margin-bottom: 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 750;
   color: #334155;
 }
@@ -10163,7 +10123,7 @@ body.simbok-modal-open {
   background: #f8fafc;
   color: #334155;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ======================================================
@@ -10197,15 +10157,36 @@ body.simbok-modal-open {
 
 
 /* ======================================================
-   HEADER PILIHAN BULAN
+   TINDAKAN & HEADER PILIHAN BULAN — SEJAJAR
 ====================================================== */
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-controls-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-action-group {
+  min-width: 0;
+}
+
+:is(#simbokRpdLockModal, #simbokPoaLockModal)
+.simbok-rpd-lock-action-group .simbok-rpd-lock-label {
+  margin-bottom: 7px;
+}
+
+/* HEADER PILIHAN BULAN */
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-selection-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin: 22px 0 12px;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
 }
 
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
@@ -10223,7 +10204,7 @@ body.simbok-modal-open {
   font-size: 10px;
 }
 
-/* Tombol Pilih Semua untuk RPD dan POA. */
+/* TOMBOL PILIH SEMUA */
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 :is(#simbokRpdLockSelectAll, #simbokPoaLockSelectAll) {
   padding: 8px 12px;
@@ -10231,21 +10212,23 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-/* ======================================================
-   RESPONSIVE MOBILE — HEADER PILIHAN BULAN RPD & POA
-====================================================== */
+/* RESPONSIVE MOBILE */
 @media (max-width: 768px) {
+  :is(#simbokRpdLockModal, #simbokPoaLockModal)
+  .simbok-rpd-lock-controls-row {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
 
-  /* HEADER PILIHAN BULAN */
   :is(#simbokRpdLockModal, #simbokPoaLockModal)
   .simbok-rpd-lock-selection-header {
-    gap: 7px;
-    margin: 15px 0 8px;
+    gap: 5px;
   }
 
   :is(#simbokRpdLockModal, #simbokPoaLockModal)
@@ -10260,13 +10243,11 @@ body.simbok-modal-open {
     line-height: 1.4;
   }
 
-  /* TOMBOL PILIH SEMUA */
   :is(#simbokRpdLockModal, #simbokPoaLockModal)
   :is(#simbokRpdLockSelectAll, #simbokPoaLockSelectAll) {
     padding: 6px 8px;
     border-radius: 7px;
     font-size: 9px;
-    white-space: nowrap;
   }
 }
 
@@ -10323,7 +10304,7 @@ body.simbok-modal-open {
   border-radius: 7px;
   background: #f1f5f9;
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -10338,19 +10319,19 @@ body.simbok-modal-open {
 
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-month-name strong {
-  font-size: 11px;
+  font-size: 13px;
   color: #334155;
 }
 
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-month-name small {
-  font-size: 9px;
+  font-size: 12px;
   color: #8490a1;
 }
 
 :is(#simbokRpdLockModal, #simbokPoaLockModal)
 .simbok-rpd-lock-status {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -10447,7 +10428,7 @@ body.simbok-modal-open {
   background: #eff6ff;
   color: #1d4ed8;
 
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -10488,7 +10469,7 @@ body.simbok-modal-open {
   border-radius: 9px;
 
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 
   cursor: pointer;
@@ -16389,7 +16370,7 @@ body.simbok-modal-open {
   display: block;
   margin-bottom: 5px;
   color: #1768df;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 1.2px;
 }
@@ -16407,7 +16388,7 @@ body.simbok-modal-open {
   max-width: 560px;
   margin: 6px 0 0;
   color: #526780;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -16518,7 +16499,7 @@ body.simbok-modal-open {
 .simbok-dashboard-section-title h3 {
   margin: 0;
   color: #172b4d;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.3;
@@ -16527,7 +16508,7 @@ body.simbok-modal-open {
 .simbok-dashboard-section-title p {
   margin: 3px 0 0;
   color: #75849a;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -16563,14 +16544,14 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #edf5ff;
   color: #1557bd;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 850;
 }
 
 /* Informasi pembaruan lebih halus. */
 #simbokDashboardLastUpdate {
   color: #718198;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -16584,7 +16565,7 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #edf5ff;
   color: #1557bd;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -16712,7 +16693,7 @@ body.simbok-modal-open {
 /* Label kartu statistik. */
 .simbok-dashboard-stat > div > span {
   color: rgba(255, 255, 255, .96);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0;
@@ -16723,7 +16704,7 @@ body.simbok-modal-open {
 .simbok-dashboard-stat strong {
   display: block;
   color: #ffffff;
-  font-size: clamp(18px, 1.5vw, 21px);
+  font-size: clamp(20px, 1.5vw, 21px);
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.2;
@@ -16942,7 +16923,7 @@ body.simbok-modal-open {
 .simbok-dashboard-card-title h4 {
   margin: 0;
   color: #203b60;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 850;
   line-height: 1.4;
 }
@@ -16952,8 +16933,8 @@ body.simbok-modal-open {
   display: grid;
   place-items: center;
   flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
   background: #edf5ff;
   color: #1768df;
@@ -16961,8 +16942,8 @@ body.simbok-modal-open {
 }
 
 .simbok-dashboard-small-icon svg {
-  width: 19px;
-  height: 19px;
+  width: 23px;
+  height: 23px;
   stroke-width: 2;
 }
 
@@ -17089,21 +17070,21 @@ body.simbok-modal-open {
 .simbok-dashboard-donut-chart svg {
   display: block;
   width: 100%;
-  max-width: 205px;
+  max-width: 235px;
   height: auto;
   overflow: visible;
 }
 
 .simbok-dashboard-donut-label {
   fill: #8291a7;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 1px;
 }
 
 .simbok-dashboard-donut-total {
   fill: #203b60;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 850;
 }
 
@@ -17139,7 +17120,7 @@ body.simbok-modal-open {
   display: block;
   overflow-wrap: anywhere;
   color: #344963;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.4;
 }
@@ -17155,7 +17136,7 @@ body.simbok-modal-open {
 
 .simbok-dashboard-donut-info span {
   color: #1768df;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -17166,7 +17147,7 @@ body.simbok-modal-open {
   border-radius: 6px;
   background: #eaf2ff;
   color: #1557bd;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 850;
   letter-spacing: .2px;
 }
@@ -17185,12 +17166,12 @@ body.simbok-modal-open {
 
 .simbok-dashboard-donut-footer span {
   color: #718198;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .simbok-dashboard-donut-footer strong {
   color: #1768df;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 850;
   text-align: right;
 }
@@ -17274,7 +17255,7 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #f2f7ff;
   color: #3975cf;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -17289,7 +17270,7 @@ body.simbok-modal-open {
 
 .simbok-dashboard-rincian-name strong {
   color: #29466b;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.4;
   letter-spacing: .15px;
@@ -17297,7 +17278,7 @@ body.simbok-modal-open {
 
 .simbok-dashboard-rincian-name span {
   color: #64748b;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -17313,7 +17294,7 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #f0f6ff;
   color: #1768df;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 850;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -17321,14 +17302,14 @@ body.simbok-modal-open {
 
 .simbok-dashboard-rincian-count small {
   color: #6e86a7;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 /* Jalur indikator mengikuti lebar area nama Menu. */
 .simbok-dashboard-rincian-track {
   width: auto;
-  height: 5px;
+  height: 8px;
   overflow: hidden;
   margin-left: 36px;
   margin-right: 2px;
@@ -17358,13 +17339,13 @@ body.simbok-modal-open {
   border-radius: 10px;
   background: linear-gradient(110deg, #f5f9ff, #ffffff);
   color: #64748b;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .simbok-dashboard-rincian-footer strong {
   color: #1768df;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 850;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -17461,7 +17442,7 @@ body.simbok-modal-open {
 .simbok-dashboard-component-donut svg {
   display: block;
   width: 100%;
-  max-width: 190px;
+  max-width: 210px;
   height: auto;
   overflow: visible;
 }
@@ -17504,7 +17485,7 @@ body.simbok-modal-open {
 #simbokDashboardKomponenBelanjaComposition
 .simbok-dashboard-component-legend-item strong {
   color: #344b68;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -17517,7 +17498,7 @@ body.simbok-modal-open {
   align-items: center;
   gap: 5px;
   color: #1768df;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
@@ -17528,7 +17509,7 @@ body.simbok-modal-open {
   border-radius: 5px;
   background: #eff5ff;
   color: #326bb6;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -17563,7 +17544,7 @@ body.simbok-modal-open {
 #simbokDashboardKomponenBelanjaComposition
 .simbok-dashboard-component-group-title strong {
   color: #29466b;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -17575,7 +17556,7 @@ body.simbok-modal-open {
   border-radius: 6px;
   background: #f0f5fc;
   color: #64748b;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -17607,7 +17588,7 @@ body.simbok-modal-open {
 .simbok-dashboard-component-detail-row span {
   min-width: 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 550;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -17617,7 +17598,7 @@ body.simbok-modal-open {
 .simbok-dashboard-component-detail-row strong {
   flex-shrink: 0;
   color: #1768df;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -17638,14 +17619,14 @@ body.simbok-modal-open {
 #simbokDashboardKomponenBelanjaComposition
 .simbok-dashboard-component-subtotal span {
   color: #718096;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 #simbokDashboardKomponenBelanjaComposition
 .simbok-dashboard-component-subtotal strong {
   color: #29466b;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
 }
@@ -17667,14 +17648,14 @@ body.simbok-modal-open {
 #simbokDashboardKomponenBelanjaComposition
 .simbok-dashboard-donut-footer span {
   color: #64748b;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 #simbokDashboardKomponenBelanjaComposition
 .simbok-dashboard-donut-footer strong {
   color: #1768df;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 850;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -17730,13 +17711,13 @@ body.simbok-modal-open {
 
 .simbok-dashboard-component-detail-trigger strong {
   color: #29466b;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
 }
 
 .simbok-dashboard-component-detail-trigger small {
   color: #718096;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -17748,7 +17729,7 @@ body.simbok-modal-open {
   border-radius: 7px;
   background: #e5f0ff;
   color: #1768df;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -17822,7 +17803,7 @@ body.simbok-modal-open {
 
 .simbok-dashboard-component-modal-header > div > span {
   color: #3478d1;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 1px;
 }
@@ -17837,7 +17818,7 @@ body.simbok-modal-open {
 .simbok-dashboard-component-modal-header p {
   margin: 0;
   color: #718096;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* Tombol tutup modal dengan ikon SVG presisi. */
@@ -17845,9 +17826,9 @@ body.simbok-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid #e1e8f1;
   border-radius: 9px;
@@ -17893,13 +17874,13 @@ body.simbok-modal-open {
 
 .simbok-dashboard-component-modal-footer span {
   color: #64748b;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 .simbok-dashboard-component-modal-footer strong {
   color: #1768df;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 850;
   white-space: nowrap;
 }
@@ -17987,7 +17968,7 @@ body.simbok-modal-open {
   background: linear-gradient(110deg, #1680ff, #1459df);
   color: #fff;
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 11px rgba(23, 104, 223, .17);
@@ -18029,13 +18010,8 @@ body.simbok-modal-open {
   min-width: 0;
 }
 
-@media (max-width: 1000px) {
-  .simbok-dashboard-staff-bottom {
-    grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
+/* RESPONSIVE — ANALISIS PETUGAS */
+@media (max-width: 768px) {
   .simbok-dashboard-staff-bottom {
     grid-template-columns: 1fr;
   }
@@ -18044,7 +18020,8 @@ body.simbok-modal-open {
     min-height: 230px;
   }
 
-  .simbok-dashboard-staff-chart-card #simbokDashboardStaffComparisonChart {
+  .simbok-dashboard-staff-chart-card
+  #simbokDashboardStaffComparisonChart {
     min-height: 190px;
   }
 
@@ -18087,7 +18064,7 @@ body.simbok-modal-open {
   border-collapse: separate;
   border-spacing: 0;
   color: #33465f;
-  font-size: 10px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -18097,7 +18074,7 @@ body.simbok-modal-open {
   border-right: 1px solid #e5ebf3;
   background: #edf4fd;
   color: #344b6b;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -18111,7 +18088,7 @@ body.simbok-modal-open {
   border-bottom: 1px solid #edf1f6;
   border-right: 1px solid #edf1f6;
   color: #53647c;
-  font-size: 10px;
+  font-size: 14px;
   white-space: nowrap;
   transition: background .15s ease;
 }
@@ -18143,7 +18120,7 @@ body.simbok-modal-open {
   min-width: 65px;
   padding: 4px 8px;
   border-radius: 20px;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.3;
 }
@@ -18210,13 +18187,13 @@ body.simbok-modal-open {
 
 .simbok-staff-summary-item > div strong {
   color: #30445f;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
 }
 
 .simbok-staff-summary-item small {
   color: #8492a6;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -18243,14 +18220,14 @@ body.simbok-modal-open {
   display: block;
   margin-bottom: 6px;
   color: #24528d;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 850;
 }
 
 .simbok-staff-analysis-note p {
   margin: 0;
   color: #506783;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -18270,15 +18247,15 @@ body.simbok-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
 }
 
 .simbok-staff-evaluation-icon svg {
-  width: 19px;
-  height: 19px;
+  width: 21px;
+  height: 21px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -18293,13 +18270,13 @@ body.simbok-modal-open {
 .simbok-staff-evaluation-content strong {
   display: block;
   margin-bottom: 4px;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 850;
 }
 
 .simbok-staff-evaluation-content p {
   margin: 0;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -18383,16 +18360,6 @@ body.simbok-modal-open {
 #simbokDashboardPoaChart {
   flex: 1;
   min-width: 0;
-}
-
-@media (max-width: 1000px) {
-  .simbok-dashboard-monthly-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-dashboard-monthly-chart-card {
-    min-height: 150px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -18492,13 +18459,13 @@ body.simbok-modal-open {
   border: 1px solid #dceaff;
   border-radius: 10px;
   color: #53657d;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* Tampilan dropdown Tahun Anggaran. */
 .simbok-staff-year-info label {
   color: #53657d;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -18534,7 +18501,7 @@ body.simbok-modal-open {
 .simbok-staff-month-item h4 {
   margin: 0 0 10px;
   color: #29415f;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -18542,7 +18509,7 @@ body.simbok-modal-open {
   display: block;
   margin-top: 8px;
   color: #68778b;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -18555,7 +18522,7 @@ body.simbok-modal-open {
   border-radius: 7px;
   color: #203650;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   outline: none;
   box-sizing: border-box;
 }
@@ -18571,7 +18538,7 @@ body.simbok-modal-open {
   border-radius: 8px;
   background: #f1f7ff;
   color: #58708e;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -18625,10 +18592,9 @@ body.simbok-modal-open {
 /* ============================================================
    MODAL MATERI RPD
 ============================================================ */
-
 .simbok-rpd-material-modal {
   width: min(560px, 100%);
-  max-height: 85vh;
+  max-height: 115vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -18660,7 +18626,7 @@ body.simbok-modal-open {
 
 .simbok-rpd-material-eyebrow {
   color: #1768df;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 850;
   letter-spacing: 1.1px;
 }
@@ -18675,7 +18641,7 @@ body.simbok-modal-open {
 .simbok-rpd-material-heading p {
   margin: 0;
   color: #718096;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -18710,9 +18676,9 @@ body.simbok-modal-open {
   display: grid;
   place-items: center;
 
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
 
   border-radius: 11px;
   background: #eaf2ff;
@@ -18720,8 +18686,8 @@ body.simbok-modal-open {
 }
 
 .simbok-rpd-material-icon svg {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -18737,14 +18703,14 @@ body.simbok-modal-open {
 .simbok-rpd-material-info h4 {
   margin: 0 0 4px;
   color: #1b3153;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
 .simbok-rpd-material-info p {
   margin: 0;
   color: #718096;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -18765,7 +18731,7 @@ body.simbok-modal-open {
   color: #ffffff;
 
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
 
@@ -18781,8 +18747,8 @@ body.simbok-modal-open {
 }
 
 .simbok-rpd-material-view svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -18801,12 +18767,12 @@ body.simbok-modal-open {
   align-items: center;
   gap: 7px;
   color: #8492a6;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .simbok-rpd-material-footer svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -18871,267 +18837,10 @@ body.simbok-modal-open {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* RESPONSIVE TABLET */
-@media (max-width: 1000px) {
-  .simbok-dashboard-staff-bottom {
-    grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);
-  }
-}
-
-/* RESPONSIVE HP */
-@media (max-width: 760px) {
-  .simbok-dashboard-staff-bottom {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-dashboard-staff-chart-card {
-    min-height: 230px;
-  }
-
-  .simbok-dashboard-staff-chart-card #simbokDashboardStaffComparisonChart {
-    min-height: 190px;
-  }
-
-  .simbok-dashboard-staff-summary {
-    gap: 7px;
-  }
-}
-
-
-/* ============================================================
-   11. RESPONSIVE TABLET
-============================================================ */
-
-@media (max-width: 1000px) {
-  .simbok-dashboard-monthly-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-dashboard-monthly-chart-card {
-    min-height: 150px;
-  }
-}
-
-@media (max-width: 760px) {
-  .simbok-dashboard-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .simbok-dashboard-rpd-bottom {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-dashboard-overview-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .simbok-dashboard-monthly-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ============================================================
-   12. RESPONSIVE HP
-============================================================ */
-
-@media (max-width: 560px) {
-  .simbok-dashboard {
-    gap: 12px;
-  }
-
-  .simbok-dashboard-hero {
-    min-height: 125px;
-    padding: 17px 14px 17px 25px;
-    border-radius: 13px;
-  }
-
-  .simbok-dashboard-hero-accent {
-    left: 11px;
-    width: 5px;
-  }
-
-  .simbok-dashboard-hero-copy {
-    max-width: 100%;
-    padding-left: 5px;
-    padding-right: 65px;
-  }
-
-  .simbok-dashboard-hero-copy h2 {
-    font-size: 18px;
-  }
-
-  .simbok-dashboard-hero-copy p {
-    font-size: 9px;
-  }
-
-  .simbok-dashboard-eyebrow {
-    font-size: 8px;
-  }
-
-  .simbok-dashboard-hero-art {
-    right: -37px;
-    width: 150px;
-    opacity: .65;
-  }
-
-  .simbok-dashboard-section {
-    gap: 9px;
-    padding: 10px;
-    border-radius: 13px;
-  }
-
-  .simbok-dashboard-title-icon {
-    flex-basis: 30px;
-    width: 30px;
-    height: 30px;
-  }
-
-  .simbok-dashboard-section-title h3 {
-    font-size: 14px;
-  }
-
-  .simbok-dashboard-section-title p {
-    font-size: 9px;
-  }
-
-  .simbok-dashboard-section-title > span {
-    font-size: 8px;
-  }
-
-  .simbok-dashboard-stat-grid {
-    gap: 7px;
-  }
-
-  .simbok-dashboard-stat {
-    gap: 8px;
-    min-height: 65px;
-    padding: 9px;
-    border-radius: 10px;
-  }
-
-  .simbok-dashboard-stat-icon {
-    flex-basis: 29px;
-    width: 29px;
-    height: 29px;
-    font-size: 19px;
-  }
-
-  .simbok-dashboard-stat > div > span {
-    font-size: 9px;
-  }
-
-  .simbok-dashboard-stat strong {
-    font-size: clamp(13px, 4vw, 17px);
-  }
-
-  .simbok-dashboard-card {
-    gap: 9px;
-    padding: 10px;
-    border-radius: 11px;
-  }
-
-  .simbok-dashboard-card-title h4 {
-    font-size: 11px;
-  }
-
-  .simbok-dashboard-rpd-bottom {
-    gap: 9px;
-  }
-
-  .simbok-dashboard-monthly-stats {
-    gap: 7px;
-  }
-
-  .simbok-dashboard-monthly-stats .simbok-dashboard-stat {
-    min-height: 80px;
-  }
-
-  .simbok-dashboard-action-button {
-    min-height: 33px;
-    padding: 0 9px;
-    font-size: 9px;
-  }
-
-  .simbok-dashboard-section-title:has(.simbok-dashboard-action-button) {
-    flex-wrap: wrap;
-  }
-
-  .simbok-dashboard-section-title .simbok-dashboard-action-button {
-    width: 100%;
-    margin-left: 40px;
-  }
-}
-
-/* ============================================================
-   13. HP SANGAT KECIL
-============================================================ */
-
-@media (max-width: 360px) {
-  .simbok-dashboard-hero-copy {
-    padding-right: 45px;
-  }
-
-  .simbok-dashboard-hero-art {
-    right: -55px;
-    opacity: .5;
-  }
-
-  .simbok-dashboard-stat {
-    padding: 7px;
-  }
-
-  .simbok-dashboard-stat strong {
-    font-size: 12px;
-  }
-
-  .simbok-dashboard-monthly-stats .simbok-dashboard-stat strong {
-    font-size: 12px;
-  }
-}
-
-
-
-/* ============================================================
+/* ==================================================================================================
    SIMBOK DASHBOARD — SVG ICON UPDATE
    Menggantikan karakter Unicode dengan ikon SVG asli.
-============================================================ */
+================================================================================================== */
 
 /* Library SVG hanya menjadi sumber ikon, tidak tampil di halaman. */
 .simbok-dashboard-svg-library {

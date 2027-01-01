@@ -123,15 +123,545 @@
 }
 
 /* ======================================================
-   SMARTOFFICE — DESKTOP SCALE
-   Menyamakan proporsi dengan zoom Chrome 67%
+   SMARTOFFICE — DESKTOP RESPONSIVE WIDTH
+   Mengikuti lebar area setelah sidebar
 ====================================================== */
-@media screen and (min-width: 769px) {
-    .smartoffice-wrapper {
-        zoom: 0.75;
-        max-width: 1400px;
+/* ======================================================
+   SMART OFFICE — DESKTOP RESPONSIVE SCALE
+====================================================== */
+@media screen and (min-width:769px){
+
+    .smartoffice-wrapper{
+        zoom:.70;
+
+        width:100%;
+        max-width:none;
+
+        margin:0;
     }
+
 }
+
+
+/* ======================================================
+   SMART OFFICE APP SHELL
+====================================================== */
+.smartoffice-app-shell{
+    display:grid;
+    grid-template-columns:245px minmax(0, 1fr);
+    width:100%;
+    min-width:0;
+    min-height:100vh;
+
+    /* Ikuti background asli dari body */
+    background:transparent;
+}
+
+
+/* ======================================================
+   SMART OFFICE — PREMIUM BLUE SIDEBAR
+   DESKTOP — SESUAI MOCKUP FINAL
+====================================================== */
+.smartoffice-sidebar{
+    position:sticky;
+    top:0;
+    isolation:isolate;
+
+    display:flex;
+    flex-direction:column;
+
+    width:245px;
+    height:100vh;
+    padding:24px 15px 18px;
+
+    overflow:hidden;
+
+    color:#FFFFFF;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 0%,
+            rgba(42,119,211,.22),
+            transparent 38%
+        ),
+        linear-gradient(
+            165deg,
+            #103B70 0%,
+            #0B3568 52%,
+            #092F60 100%
+        );
+
+    box-shadow:
+        5px 0 24px rgba(12,45,85,.14);
+
+    z-index:100;
+}
+
+/* Cahaya lembut bagian atas */
+.smartoffice-sidebar::before{
+    content:"";
+    position:absolute;
+    top:-100px;
+    left:-100px;
+
+    width:300px;
+    height:260px;
+
+    border-radius:50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(59,130,246,.20),
+            transparent 70%
+        );
+
+    pointer-events:none;
+    z-index:0;
+}
+
+/* Ornamen gelombang biru bagian bawah */
+.smartoffice-sidebar::after{
+    content:"";
+    position:absolute;
+
+    left:-20%;
+    bottom:-8px;
+
+    width:140%;
+    height:155px;
+
+    background:
+        radial-gradient(
+            ellipse 75% 65% at 20% 100%,
+            rgba(15,91,170,.95) 0%,
+            rgba(15,91,170,.70) 45%,
+            transparent 75%
+        ),
+        radial-gradient(
+            ellipse 75% 65% at 85% 105%,
+            rgba(13,75,145,.95) 0%,
+            rgba(13,75,145,.65) 48%,
+            transparent 76%
+        ),
+        linear-gradient(
+            170deg,
+            transparent 40%,
+            rgba(42,130,220,.65) 41%,
+            rgba(18,91,171,.85) 65%,
+            #0B3568 100%
+        );
+
+    border-radius:50% 50% 0 0;
+
+    pointer-events:none;
+    z-index:0;
+}
+
+
+/* USER PROFILE */
+.smartoffice-sidebar-user{
+    position:relative;
+    z-index:1;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    width:100%;
+    box-sizing:border-box;
+
+    padding:12px 10px;
+    margin-bottom:20px;
+
+    border:1px solid rgba(148,190,238,.22);
+    border-radius:16px;
+
+    background:
+        linear-gradient(
+            125deg,
+            rgba(255,255,255,.15),
+            rgba(255,255,255,.07)
+        );
+
+    box-shadow:
+        0 5px 15px rgba(0,20,55,.10),
+        inset 0 1px 0 rgba(255,255,255,.10);
+}
+
+/* Avatar inisial */
+.smartoffice-sidebar-avatar{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    width:38px;
+    height:38px;
+    flex:0 0 38px;
+
+    border:1px solid rgba(255,255,255,.28);
+    border-radius:12px;
+
+    color:#FFFFFF;
+    font-size:15px;
+    font-weight:850;
+
+    background:
+        linear-gradient(
+            145deg,
+            #36B7FF,
+            #0875ED 65%,
+            #0759D7
+        );
+
+    box-shadow:
+        0 4px 12px rgba(0,75,190,.22),
+        inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+/* Informasi petugas */
+.smartoffice-sidebar-user-info{
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    align-items:flex-start;
+
+    min-width:0;
+    gap:6px;
+}
+
+/* Nama petugas — otomatis wrap */
+.smartoffice-sidebar-user-info strong{
+    display:block;
+    width:100%;
+
+    color:#FFFFFF;
+    font-size:12px;
+    font-weight:800;
+    line-height:1.4;
+
+    white-space:normal;
+    overflow:visible;
+    overflow-wrap:anywhere;
+    word-break:normal;
+}
+
+/* Role */
+.smartoffice-sidebar-user-info span{
+    display:inline-flex;
+    align-items:center;
+
+    padding:3px 8px;
+
+    border-radius:6px;
+
+    color:#DCEBFF;
+    background:rgba(37,119,235,.55);
+
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.7px;
+}
+
+
+
+
+/* ======================================================
+   SIDEBAR NAVIGATION — PREMIUM COMPACT
+====================================================== */
+.smartoffice-sidebar-nav{
+    position:relative;
+    z-index:1;
+
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    gap:14px;
+
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+}
+
+.smartoffice-sidebar-nav::-webkit-scrollbar{
+    display:none;
+    width:0;
+}
+
+.smartoffice-sidebar-group{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+}
+
+.smartoffice-sidebar-section{
+    padding:0 11px 6px;
+
+    color:#9BB9DE;
+    font-size:10px;
+    font-weight:850;
+    letter-spacing:1.2px;
+}
+
+/* MENU NORMAL */
+.smartoffice-sidebar-item{
+    position:relative;
+    isolation:isolate;
+
+    display:flex;
+    align-items:center;
+    gap:9px;
+
+    width:100%;
+    min-height:41px;
+
+    padding:0 9px;
+
+    border:1px solid transparent;
+    border-radius:11px;
+
+    color:#E2EDFC;
+    text-align:left;
+    background:transparent;
+
+    cursor:pointer;
+    overflow:hidden;
+
+    transition:
+        transform .24s cubic-bezier(.2,.8,.2,1),
+        color .24s ease,
+        background .24s ease,
+        border-color .24s ease,
+        box-shadow .24s ease;
+}
+
+/* KILAU SAAT HOVER */
+.smartoffice-sidebar-item::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-110%;
+
+    width:65%;
+    height:100%;
+
+    background:linear-gradient(
+        105deg,
+        transparent,
+        rgba(255,255,255,.16),
+        transparent
+    );
+
+    transform:skewX(-18deg);
+    transition:left .48s ease;
+
+    pointer-events:none;
+    z-index:0;
+}
+
+.smartoffice-sidebar-item:hover{
+    color:#FFFFFF;
+    background:rgba(255,255,255,.09);
+    border-color:rgba(255,255,255,.12);
+    transform:translateY(-1px);
+
+    box-shadow:
+        0 4px 12px rgba(0,20,55,.10),
+        inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.smartoffice-sidebar-item:hover::before{
+    left:150%;
+}
+
+
+/* MENU AKTIF — SOFT GLOSSY BLUE */
+.smartoffice-sidebar-item.active{
+    color:#FFFFFF;
+
+    border:1px solid rgba(147,197,253,.42);
+
+    background:
+        linear-gradient(
+            110deg,
+            #287FE5 0%,
+            #176FD9 52%,
+            #1264CE 100%
+        );
+
+    box-shadow:
+        0 5px 15px rgba(0,66,155,.22),
+        inset 0 1px 0 rgba(255,255,255,.30),
+        inset 0 -1px 0 rgba(0,45,120,.12);
+
+    /* Tidak bergeser agar sisi kanan tidak terpotong */
+    transform:none;
+}
+
+.smartoffice-sidebar-item.active:hover{
+    transform:none;
+
+    background:
+        linear-gradient(
+            110deg,
+            #3489EB 0%,
+            #1B73DC 52%,
+            #176BD4 100%
+        );
+}
+
+/* POSISI KONTEN DI ATAS EFEK KILAU */
+.smartoffice-sidebar-item-icon,
+.smartoffice-sidebar-item-label,
+.smartoffice-sidebar-coming-soon{
+    position:relative;
+    z-index:1;
+}
+
+/* SIDEBAR SVG ICON */
+.smartoffice-sidebar-item-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    width:27px;
+    height:27px;
+    flex:0 0 27px;
+
+    border-radius:8px;
+
+    color:var(--sidebar-icon-color, #60A5FA);
+    background:rgba(255,255,255,.09);
+
+    transition:
+        transform .2s ease,
+        background .2s ease;
+}
+
+.smartoffice-sidebar-item-icon svg{
+    display:block;
+    width:17px;
+    height:17px;
+    flex-shrink:0;
+}
+
+.smartoffice-sidebar-item:hover .smartoffice-sidebar-item-icon{
+    transform:scale(1.06);
+    background:rgba(255,255,255,.16);
+}
+
+.smartoffice-sidebar-item.active .smartoffice-sidebar-item-icon{
+    color:#FFFFFF;
+    background:rgba(255,255,255,.16);
+}
+
+.smartoffice-sidebar-item-label{
+    overflow:hidden;
+
+    color:inherit;
+    font-size:11px;
+    font-weight:750;
+
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+
+/* MENU PENGEMBANGAN */
+.smartoffice-sidebar-item:disabled{
+    opacity:.55;
+    cursor:not-allowed;
+}
+
+.smartoffice-sidebar-coming-soon{
+    margin-left:auto;
+    padding:3px 6px;
+
+    border-radius:5px;
+
+    color:#DCEBFF;
+    background:rgba(255,255,255,.12);
+
+    font-size:8px;
+    font-weight:700;
+}
+
+
+/* FOOTER */
+.smartoffice-sidebar-footer{
+    position:relative;
+    z-index:1;
+
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+
+    margin-top:auto;
+    padding:19px 10px 5px;
+
+    border-top:1px solid rgba(255,255,255,.13);
+}
+
+.smartoffice-sidebar-footer span{
+    color:#E2EDFC;
+    font-size:12px;
+    font-weight:850;
+    letter-spacing:1px;
+}
+
+.smartoffice-sidebar-footer small{
+    color:#A5BFDF;
+    font-size:10px;
+    font-weight:500;
+}
+
+
+/* MAIN CONTENT */
+.smartoffice-shell-main{
+    min-width:0;
+    width:100%;
+    min-height:100vh;
+    overflow-x:hidden;
+    background:transparent;
+}
+
+.smartoffice-page-content{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    overflow-x:hidden;
+    background:transparent;
+}
+
+/* ======================================================
+   MOBILE APP SHELL
+   Sidebar desktop tidak mengubah navbar mobile
+====================================================== */
+@media(max-width:768px){
+
+    .smartoffice-app-shell{
+        display:block;
+        min-height:100vh;
+    }
+
+    .smartoffice-sidebar{
+        display:none;
+    }
+
+    .smartoffice-shell-main{
+        width:100%;
+        min-height:100vh;
+    }
+
+    .smartoffice-page-content{
+        min-height:100vh;
+    }
+
+}
+
 
 /* ======================================================
    MOBILE

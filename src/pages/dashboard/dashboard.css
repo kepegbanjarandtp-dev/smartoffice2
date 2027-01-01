@@ -21,7 +21,7 @@
     align-items:center;
     justify-content:space-between;
     gap:18px;
-    margin-bottom:28px;
+    margin-bottom:18px;
     padding:12px 20px;   /* lebih pendek */
     background:
         linear-gradient(
@@ -96,7 +96,7 @@ smartofficeDashboardHeaderFade{
 }
 
 /* ======================================================
-   LOGOUT BUTTON
+   LOGOUT BUTTON — SIMNAMBO GLASS
 ====================================================== */
 .smartoffice-dashboard-logout-button{
     position:relative;
@@ -106,24 +106,31 @@ smartofficeDashboardHeaderFade{
     justify-content:center;
     gap:8px;
     padding:10px 20px;
+
     background:
         linear-gradient(
-            180deg,
-            #FFFFFF 0%,
-            #FCFDFF 100%
+            135deg,
+            rgba(255,255,255,.98) 0%,
+            rgba(239,248,255,.96) 55%,
+            rgba(236,255,244,.96) 100%
         );
-    border:2px solid rgba(255,59,48,.22);
+
+    border:1.5px solid rgba(37,150,220,.28);
     border-radius:18px;
+
     backdrop-filter:blur(12px);
-    color:#FF3B30;
+
+    color:#1765C5;
     font-size:13px;
     font-weight:800;
     letter-spacing:.2px;
-    cursor:pointer;
+
     box-shadow:
-        0 8px 30px rgba(26,59,120,.08);
-    transition:
-        all .25s ease;
+        0 6px 20px rgba(20,105,190,.10),
+        inset 0 1px 0 rgba(255,255,255,.95);
+
+    cursor:pointer;
+    transition:all .25s ease;
 }
 
 /* GLOSSY EFFECT */
@@ -135,13 +142,14 @@ smartofficeDashboardHeaderFade{
     top:2px;
     height:48%;
     border-radius:16px;
+
     background:
         linear-gradient(
             180deg,
-            rgba(255,255,255,.95) 0%,
-            rgba(255,255,255,.55) 55%,
-            rgba(255,255,255,0) 100%
+            rgba(255,255,255,.95),
+            rgba(255,255,255,0)
         );
+
     pointer-events:none;
 }
 
@@ -151,27 +159,35 @@ smartofficeDashboardHeaderFade{
     height:18px;
     stroke-width:2.4;
     flex-shrink:0;
+    color:#16A34A;
 }
 
 /* HOVER */
 .smartoffice-dashboard-logout-button:hover{
     transform:translateY(-2px);
+
     background:
         linear-gradient(
-            180deg,
-            #FFFFFF 0%,
-            #FFF7F7 100%
+            135deg,
+            #EAF5FF 0%,
+            #F0F9FF 55%,
+            #ECFDF3 100%
         );
-    border-color:rgba(255,59,48,.35);
+
+    border-color:rgba(22,163,74,.4);
+
+    color:#0755B5;
+
     box-shadow:
-        0 12px 36px rgba(26,59,120,.12);
+        0 10px 28px rgba(37,99,235,.16),
+        0 0 14px rgba(34,211,238,.12);
 }
 
 /* ACTIVE */
 .smartoffice-dashboard-logout-button:active{
     transform:translateY(0) scale(.98);
     box-shadow:
-        0 6px 18px rgba(26,59,120,.10);
+        0 4px 12px rgba(26,59,120,.10);
 }
 
 /* ======================================================
@@ -199,7 +215,7 @@ smartofficeDashboardHeaderFade{
   align-items:center;
   gap:22px;
   padding:28px;
-  margin-bottom:28px;
+  margin-bottom:18px;
   border-radius:30px;
   background:
     linear-gradient(
@@ -220,32 +236,45 @@ smartofficeDashboardHeaderFade{
 .smartoffice-dashboard-welcome::before{
   content:"";
   position:absolute;
-  top:-120px;
-  left:-20%;
-  width:70%;
-  height:240px;
+  top:-110px;
+  right:8%;
+  width:420px;
+  height:300px;
   background:
-  radial-gradient(
-      rgba(255,255,255,.18),
-      transparent 70%
-  );
-  transform:rotate(-8deg);
+    radial-gradient(
+      ellipse,
+      rgba(0,220,255,.38) 0%,
+      rgba(59,130,246,.20) 42%,
+      transparent 72%
+    );
+  filter:blur(22px);
   pointer-events:none;
+  z-index:0;
 }
 
 .smartoffice-dashboard-welcome::after{
   content:"";
   position:absolute;
-  inset:0;
-  border-radius:30px;
-  background:
-    linear-gradient(
-      120deg,
-      transparent 20%,
-      rgba(255,255,255,.15) 38%,
-      transparent 55%
-    );
+  top:0;
+  right:0;
+  width:62%;
+  height:100%;
+  border-radius:0 30px 30px 0;
+
+  background-image:
+    url("/assets/welcome-glass-ribbon.svg");
+
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+
   pointer-events:none;
+  z-index:1;
+}
+
+.smartoffice-dashboard-welcome-avatar,
+.smartoffice-dashboard-welcome-content{
+  position:relative;
+  z-index:2;
 }
 
 .smartoffice-dashboard-welcome-avatar{
@@ -277,6 +306,11 @@ smartofficeDashboardHeaderFade{
 .smartoffice-dashboard-welcome-content{
   flex:1;
   min-width:0;
+}
+
+.smartoffice-dashboard-welcome > *{
+  position:relative;
+  z-index:2;
 }
 
 .smartoffice-dashboard-welcome-label{
@@ -337,15 +371,27 @@ smartofficeDashboardHeaderFade{
 }
 
 /* ======================================================
-   DASHBOARD CATEGORY
+   DASHBOARD CATEGORY — PREMIUM BLUE SURFACE
 ====================================================== */
 .smartoffice-dashboard-category{
     width:100%;
     margin-top:22px;
     padding:18px;
-    background:#ffffff;
-    border:1px solid #e6ecf7;
+
+    background:
+        linear-gradient(
+            145deg,
+            #F1F6FD 0%,
+            #EAF1FA 100%
+        );
+
+    border:1px solid #DCE7F5;
     border-radius:20px;
+
+    box-shadow:
+        0 5px 18px rgba(31,78,140,.045),
+        inset 0 1px 0 rgba(255,255,255,.9);
+
     box-sizing:border-box;
 }
 
@@ -363,11 +409,27 @@ smartofficeDashboardHeaderFade{
 
 .smartoffice-dashboard-category-header h2{
     margin:0;
-    font-size:16px;
+    font-size:17px;
     font-weight:800;
     line-height:1.2;
     color:#172554;
     letter-spacing:-.2px;
+}
+
+/* ======================================================
+   DASHBOARD SECTION TITLE — GLOBAL
+====================================================== */
+.smartoffice-dashboard-section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.smartoffice-dashboard-section-title svg{
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+    color:#2563C9;
 }
 
 /* ======================================================
@@ -396,46 +458,73 @@ smartofficeDashboardHeaderFade{
 }
 
 /* ======================================================
-   ROLE CATEGORY
+   ROLE CATEGORY — PREMIUM BLUE
 ====================================================== */
 .smartoffice-dashboard-role-category{
-    background:#fffaf0;
-    border-color:#f3dfb5;
+    background:
+        linear-gradient(
+            145deg,
+            #E8F2FF 0%,
+            #DCEBFF 55%,
+            #EAF3FF 100%
+        );
+
+    border:1px solid #BBD5FA;
+
+    box-shadow:
+        0 8px 24px rgba(37,99,235,.075),
+        inset 0 1px 0 rgba(255,255,255,.95);
 }
 
+/* Icon lock */
 .smartoffice-dashboard-category-title-wrap{
     display:flex;
+    flex-direction:row;
     align-items:center;
     gap:9px;
     min-width:0;
 }
 
 .smartoffice-dashboard-category-lock{
-    width:34px;
-    height:34px;
+    width:38px;
+    height:38px;
     flex-shrink:0;
+
     display:flex;
     align-items:center;
     justify-content:center;
-    border-radius:9px;
-    background:#fff1d6;
-    color:#c98513;
+
+    border-radius:10px;
+    background:linear-gradient(145deg,#FFFFFF,#D9EAFE);
+    color:#2563EB;
+
+    border:1px solid rgba(255,255,255,.9);
+
+    box-shadow:
+        0 3px 9px rgba(37,99,235,.09);
 }
 
 .smartoffice-dashboard-category-lock svg{
-    width:18px;
-    height:18px;
+    width:20px;
+    height:20px;
 }
 
+/* Role badge */
 .smartoffice-dashboard-role-badge{
     display:inline-flex;
     align-items:center;
+
     margin-top:4px;
-    padding:3px 7px;
+    padding:4px 8px;
+
     border-radius:999px;
-    background:#fff0d4;
-    color:#9a6510;
-    font-size:10px;
+
+    background:rgba(37,99,235,.09);
+    border:1px solid rgba(59,130,246,.15);
+
+    color:#2459A6;
+
+    font-size:12px;
     font-weight:700;
     line-height:1;
 }
@@ -450,198 +539,282 @@ smartofficeDashboardHeaderFade{
     gap:20px;
 }
 
+
 /* ======================================================
-   DASHBOARD MENU CARD
+   DASHBOARD MENU CARD — PREMIUM GLASS
 ====================================================== */
+
 .smartoffice-dashboard-menu-card{
     position:relative;
-    display:flex;
-    flex-direction:column;
+    isolation:isolate;
+    overflow:hidden;
+
+    display:grid;
+    grid-template-columns:72px minmax(0,1fr);
+    grid-template-rows:min-content min-content;
+    align-content:center;
     align-items:center;
-    justify-content:center;
-    text-align:center;
-    min-height:180px;
-    padding:24px 20px;
-    background:#FFFFFF;
-    border:1px solid #E6ECF7;
-    border-radius:24px;
+
+    column-gap:16px;
+    row-gap:0;
+
+    min-width:0;
+    min-height:150px;
+    padding:22px 20px;
+
+    color:#172554;
+
+    background:
+        linear-gradient(
+            145deg,
+            #FFFFFF 0%,
+            #FFFFFF 55%,
+            #F3F8FF 100%
+        );
+
+    border:1px solid #FFFFFF;
+    border-radius:22px;
+
     box-shadow:
-        0 10px 35px rgba(0,0,0,.05);
-    transition:
-        .25s ease;
+        0 8px 22px rgba(31,78,140,.065),
+        0 2px 6px rgba(31,78,140,.035),
+        inset 0 1px 0 rgba(255,255,255,1),
+        inset 0 -1px 0 rgba(226,237,250,.6);
+
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+
+    text-align:left;
     cursor:pointer;
     user-select:none;
     -webkit-tap-highlight-color:transparent;
-    animation:
-        smartofficeMenuCardAppear .4s ease forwards;
+
+    transition:
+        transform .32s cubic-bezier(.2,.8,.2,1),
+        border-color .32s ease,
+        box-shadow .32s ease,
+        background .32s ease;
+
+    animation:smartofficeMenuCardAppear .4s ease forwards;
 }
 
-.smartoffice-dashboard-menu-card:hover{
-    transform:translateY(-6px);
-    border-color:#D7E4FF;
-    box-shadow:
-        0 18px 45px rgba(37,99,235,.10);
+/* Glass highlight bagian atas */
+.smartoffice-dashboard-menu-card::before{
+    content:"";
+    position:absolute;
+    z-index:-1;
+
+    top:0;
+    left:8%;
+    right:8%;
+
+    height:1px;
+
+    background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.98),
+        transparent
+    );
+
+    pointer-events:none;
 }
 
+/* Soft ambient glow */
+.smartoffice-dashboard-menu-card::after{
+    content:"";
+    position:absolute;
+    z-index:-1;
 
-/* ======================================================
-   DASHBOARD MENU ICON
-====================================================== */
+    width:180px;
+    height:180px;
+
+    top:-115px;
+    right:-65px;
+
+    border-radius:50%;
+
+    background:rgba(79,157,255,.10);
+    filter:blur(25px);
+
+    opacity:.65;
+    pointer-events:none;
+
+    transition:
+        opacity .32s ease,
+        transform .32s ease;
+}
+
+/* Ikon menu */
+.smartoffice-dashboard-menu-card
 .smartoffice-dashboard-menu-icon{
-    width:88px;
-    height:88px;
+    grid-column:1;
+    grid-row:1 / span 2;
+
     display:flex;
     align-items:center;
     justify-content:center;
-    border-radius:50%;
-    margin-bottom:18px;
+
+    width:62px;
+    height:62px;
+    margin:0;
+
+    border:1px solid rgba(255,255,255,.95);
+    border-radius:19px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.95),
+            rgba(220,237,255,.78)
+        ) !important;
+
+    color:#1976D2 !important;
+
+    box-shadow:
+        0 6px 15px rgba(37,99,235,.09),
+        inset 0 1px 0 rgba(255,255,255,.95);
+
+    transition:
+        transform .32s ease,
+        box-shadow .32s ease;
 }
 
-/* e-Cuti */
-#smartofficeCutiMenuCard .smartoffice-dashboard-menu-icon{
-    background:#EAFBF1;
-    color:#22C55E;
-}
-
-/* Approval */
-#smartofficeApprovalMenuCard .smartoffice-dashboard-menu-icon{
-    background:#FFF4E5;
-    color:#F59E0B;
-}
-
-/* SmartSPD */
-#smartofficeSPDBLUDMenuCard .smartoffice-dashboard-menu-icon{
-    background:#EAF3FF;
-    color:#3B82F6;
-}
-
-/* SMARTSPD BOK */
-#smartofficeSPDBOKMenuCard .smartoffice-dashboard-menu-icon {
-    background: #FFECEF;
-    color: #F43F5E;
-}
-
-/* Dokumen */
-#smartofficeDokumenSayaMenuCard .smartoffice-dashboard-menu-icon{
-    background:#F4ECFF;
-    color:#8B5CF6;
-}
-
-/* Arsip */
-#smartofficeArsipPegawaiMenuCard .smartoffice-dashboard-menu-icon{
-    background:#E9F8F7;
-    color:#14B8A6;
-}
-
-/* Management */
-#smartofficeManagementCutiMenuCard .smartoffice-dashboard-menu-icon{
-    background:#FFECEF;
-    color:#F43F5E;
-}
-
-/* Buku Tamu */
-#smartofficeBukuTamuMenuCard .smartoffice-dashboard-menu-icon{
-    background:#FFF8EF;
-    color:#F59E0B;
-}
-
-/* E-SURAT */
-#smartofficeESuratMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#EAF3FF;
-    color:#2563EB;
-}
-
-/* DOKUMEN PUSKESMAS */
-#smartofficeDokumenPuskesmasMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#E9F8F7;
-    color:#14B8A6;
-}
-
-/* AGENDA & KEGIATAN */
-#smartofficeAgendaMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#F3EEFF;
-    color:#7C3AED;
-}
-
-/* PROFIL PUSKESMAS */
-#smartofficeProfilPuskesmasMenuCard .smartoffice-dashboard-menu-icon {
-    background: #EAF3FF;
-    color: #2563EB;
-}
-
-/* LAPORAN & REKAP */
-#smartofficeLaporanMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#EAF3FF;
-    color:#3B82F6;
-}
-
-/* MASTER DATA */
-#smartofficeMasterDataMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#FFF4E5;
-    color:#F59E0B;
-}
-
-/* JEJARING PUSKESMAS */
-#smartofficeJejaringPuskesmasMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#EAF3FF;
-    color:#2563EB;
-}
-
-/* IMUNISASI JEJARING */
-#smartofficeImunisasiJejaringMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#FFECEF;
-    color:#F43F5E;
-}
-
+.smartoffice-dashboard-menu-card
 .smartoffice-dashboard-menu-icon svg{
-    width:44px;
-    height:44px;
+    width:32px;
+    height:32px;
+    stroke:currentColor;
 }
 
-/* JURNAL APEL */
-#smartofficeJurnalApelMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#FFF4E5;
-    color:#F97316;
+/* Judul */
+.smartoffice-dashboard-menu-card h3{
+    grid-column:2;
+    grid-row:1;
+
+    display:block;
+    align-self:end;
+
+    min-height:0;
+    margin:0 !important;
+    padding:0;
+
+    color:#18345B !important;
+
+    font-size:18px;
+    font-weight:800;
+    line-height:1.25 !important;
+    letter-spacing:-.3px;
+
+    text-align:left;
 }
 
-/* DATA PAJAK */
-#smartofficeDataPajakMenuCard
-.smartoffice-dashboard-menu-icon{
-    background:#EAFBF1;
-    color:#16A34A;
+/* Deskripsi */
+.smartoffice-dashboard-menu-card p{
+    grid-column:2;
+    grid-row:2;
+
+    align-self:start;
+
+    min-height:0;
+    margin:2px 0 0 !important;
+    padding:0;
+
+    color:#718096 !important;
+
+    font-size:13px;
+    font-weight:500;
+    line-height:1.4;
+
+    text-align:left;
 }
 
-/* PENGELOLAAN SPD BLUD */
-#smartofficePengelolaanSPDMenuCard
+/* Hover glass */
+.smartoffice-dashboard-menu-card:hover{
+    transform:translateY(-5px);
+
+    border-color:#A9CCFF;
+
+    background:
+        linear-gradient(
+            145deg,
+            #FFFFFF,
+            #EDF6FF
+        );
+
+    box-shadow:
+        0 14px 30px rgba(37,99,235,.12),
+        inset 0 1px 0 #FFFFFF;
+}
+
+.smartoffice-dashboard-menu-card:hover::after{
+    opacity:1;
+    transform:scale(1.2);
+}
+
+.smartoffice-dashboard-menu-card:hover
 .smartoffice-dashboard-menu-icon{
-    background:#EDEBFF;
-    color:#6D5AE6;
+    transform:translateY(-2px) scale(1.04);
+
+    box-shadow:
+        0 9px 19px rgba(37,99,235,.14),
+        inset 0 1px 0 #FFFFFF;
+}
+
+/* Keyboard focus */
+.smartoffice-dashboard-menu-card:focus-visible{
+    outline:3px solid rgba(59,130,246,.35);
+    outline-offset:3px;
+}
+
+/* Klik */
+.smartoffice-dashboard-menu-card:active{
+    transform:translateY(-1px) scale(.985);
+}
+
+/* Badge notifikasi */
+.smartoffice-dashboard-menu-badge{
+    top:12px;
+    right:12px;
 }
 
 
 /* ======================================================
-   DASHBOARD MENU TEXT
+   DASHBOARD MENU ICON — GLASS
 ====================================================== */
-.smartoffice-dashboard-menu-card h3{
+.smartoffice-dashboard-menu-icon{
+    width:52px;
+    height:52px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    flex-shrink:0;
     margin:0;
-    font-size:18px;
-    font-weight:700;
-    line-height:1.35;
-    color:#172554
+
+    border-radius:17px;
+
+    color:#1976D2 !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.95),
+            rgba(225,240,255,.82)
+        ) !important;
+
+    border:1px solid rgba(255,255,255,.95);
+
+    box-shadow:
+        0 5px 14px rgba(37,99,235,.08),
+        inset 0 1px 0 rgba(255,255,255,.95);
 }
 
-.smartoffice-dashboard-menu-card p{
-    color:#64748b;
-    font-size:12px;
-    line-height:1.5;
+.smartoffice-dashboard-menu-icon svg{
+    width:28px;
+    height:28px;
+    stroke-width:2;
 }
 
 
@@ -743,8 +916,8 @@ smartofficeDashboardHeaderFade{
 }
 
 .smartoffice-dashboard-tips-label-icon svg{
-    width:18px;
-    height:18px;
+    width:22px;
+    height:22px;
 }
 
 
@@ -890,318 +1063,691 @@ smartofficeDashboardHeaderFade{
 
 
 /* ======================================================
+   DASHBOARD — PRIMARY CATEGORY LAYOUT
+   DESKTOP ONLY
+====================================================== */
+@media (min-width:769px){
+
+    /* ==================================================
+       MAIN DASHBOARD GRID
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory){
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        column-gap:22px;
+        row-gap:0;
+        align-items:start;
+    }
+
+    /* ==================================================
+       ELEMENT SEBELUM KATEGORI
+       FULL WIDTH
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > :not(#smartofficeDashboardRoleCategory):not(
+        #smartofficeDashboardRoleCategory
+        ~ .smartoffice-dashboard-category
+    ){
+        grid-column:1 / -1;
+    }
+
+    /* ==================================================
+       BARIS 1 — MANAJEMEN & ADMINISTRASI
+       FULL WIDTH
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory{
+        grid-column:1 / -1;
+        min-width:0;
+    }
+
+    /* ==================================================
+       BARIS 2 — LAYANAN SAYA
+       KOLOM KIRI
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory
+    + .smartoffice-dashboard-category{
+        grid-column:1;
+        min-width:0;
+    }
+
+    /* ==================================================
+       BARIS 2 — ADMINISTRASI
+       KOLOM KANAN
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory
+    + .smartoffice-dashboard-category
+    + .smartoffice-dashboard-category{
+        grid-column:2;
+        min-width:0;
+    }
+
+    /* ==================================================
+       BARIS 3 — KEUANGAN
+       KOLOM KIRI
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory
+    + .smartoffice-dashboard-category
+    + .smartoffice-dashboard-category
+    + .smartoffice-dashboard-category{
+        grid-column:1;
+        min-width:0;
+    }
+
+    /* ==================================================
+       BARIS 3 — INFORMASI & LAPORAN
+       KOLOM KANAN
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory
+    + .smartoffice-dashboard-category
+    + .smartoffice-dashboard-category
+    + .smartoffice-dashboard-category
+    + .smartoffice-dashboard-category{
+        grid-column:2;
+        min-width:0;
+    }
+
+    /* ======================================================
+       JARAK ANTAR KATEGORI
+    ====================================================== */
+
+    /* Kategori pertama — dekat dengan Overview */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory{
+        margin-top:0;
+    }
+
+    /* Kategori setelah Manajemen & Administrasi */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory
+    ~ .smartoffice-dashboard-category{
+        margin-top:18px;
+    }
+
+    /* ==================================================
+       MENU GRID — MANAJEMEN & ADMINISTRASI
+       EMPAT KARTU SATU BARIS
+    ================================================== */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-grid{
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:14px;
+    }
+
+    /* ==================================================
+       MENU GRID — KATEGORI LAINNYA
+       DUA KARTU SATU BARIS
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    > #smartofficeDashboardRoleCategory
+    ~ .smartoffice-dashboard-category
+    .smartoffice-dashboard-menu-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:14px;
+    }
+
+    /* ==================================================
+       UKURAN KARTU MENU
+    ================================================== */
+    .smartoffice-wrapper:has(> #smartofficeDashboardRoleCategory)
+    .smartoffice-dashboard-menu-card{
+        min-width:0;
+        min-height:160px;
+        padding:20px 12px;
+    }
+
+    /* ======================================================
+       ROLE MENU — PREMIUM BLUE GLASS
+       DESKTOP ONLY
+    ====================================================== */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-card{
+        background:
+            linear-gradient(
+                135deg,
+                #174A91 0%,
+                #2563C9 55%,
+                #3988F5 100%
+            );
+
+        border:1px solid rgba(255,255,255,.35);
+
+        box-shadow:
+            0 8px 22px rgba(22,75,150,.18),
+            0 3px 8px rgba(22,75,150,.08),
+            inset 0 1px 0 rgba(255,255,255,.35),
+            inset 0 -1px 0 rgba(15,55,120,.12);
+    }
+
+    /* Glossy highlight */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-card::before{
+        background:
+            linear-gradient(
+                180deg,
+                rgba(255,255,255,.20),
+                rgba(255,255,255,.04),
+                transparent
+            );
+    }
+
+    /* Ambient blue glow */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-card::after{
+        background:rgba(160,210,255,.20);
+        opacity:.8;
+    }
+
+    /* Judul dan deskripsi */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-card h3{
+        color:#FFFFFF !important;
+    }
+
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-card p{
+        color:rgba(255,255,255,.82) !important;
+    }
+
+    /* Icon glass */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-icon{
+        color:#FFFFFF !important;
+
+        background:
+            linear-gradient(
+                145deg,
+                rgba(255,255,255,.22),
+                rgba(255,255,255,.10)
+            ) !important;
+
+        border:1px solid rgba(255,255,255,.35);
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,.35),
+            0 4px 12px rgba(0,0,0,.08);
+    }
+
+    /* Hover */
+    .smartoffice-dashboard-role-category
+    .smartoffice-dashboard-menu-card:hover{
+        background:
+            linear-gradient(
+                135deg,
+                #1D57A5 0%,
+                #2E70D8 55%,
+                #4B96FF 100%
+            );
+
+        border-color:rgba(255,255,255,.6);
+    }
+
+  
+}
+
+
+/* ======================================================
    MOBILE
 ====================================================== */
 @media(max-width:768px){
 
-  /* =========================
-     WRAPPER
-  ========================= 
-  .smartoffice-dashboard-wrapper{
-    padding:16px;
-    padding-bottom:96px;
-  }*/
+    /* =========================
+        WRAPPER
+    ========================= 
+    .smartoffice-dashboard-wrapper{
+        padding:16px;
+        padding-bottom:96px;
+    }*/
 
-  /* =========================
-     HEADER
-  ========================= */
-  .smartoffice-dashboard-header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:8px 14px;      /* tambahkan ini */
-    margin-bottom:12px;
-    border-radius:22px;
-  }
+    /* =========================
+        HEADER
+    ========================= */
+    .smartoffice-dashboard-header{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        padding:8px 14px;      /* tambahkan ini */
+        margin-bottom:12px;
+        border-radius:22px;
+    }
 
-  .smartoffice-dashboard-brand{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    flex:1;
-    min-width:0;
-  }
+    .smartoffice-dashboard-brand{
+        display:flex;
+        align-items:center;
+        gap:10px;
+        flex:1;
+        min-width:0;
+    }
 
-  .smartoffice-dashboard-brand-info{
-    min-width:0;
-  }
+    .smartoffice-dashboard-brand-info{
+        min-width:0;
+    }
 
-  .smartoffice-dashboard-brand-info h2{
-    font-size:20px;
-    line-height:1.1;
-    margin-bottom:2px;
-  }
+    .smartoffice-dashboard-brand-info h2{
+        font-size:20px;
+        line-height:1.1;
+        margin-bottom:2px;
+    }
 
-  .smartoffice-dashboard-brand-info p{
-    font-size:8px;
-    line-height:1.4;
-  }
+    .smartoffice-dashboard-brand-info p{
+        font-size:8px;
+        line-height:1.4;
+    }
 
-  /* =========================
-    LOGOUT BUTTON
-  ========================= */
-  .smartoffice-dashboard-logout-button{
-      padding:6px 8px;
-      border:1.8px solid rgba(255,59,48,.22);
-      border-radius:18px;
-      font-size:10px;
-      font-weight:800;
-      gap:6px;
-      box-shadow:
-          0 6px 20px rgba(26,59,120,.08);
-  }
+    /* =========================
+        LOGOUT BUTTON
+    ========================= */
+    .smartoffice-dashboard-logout-button{
+        padding:6px 8px;
+        border:1.8px solid rgba(255,59,48,.22);
+        border-radius:18px;
+        font-size:10px;
+        font-weight:800;
+        gap:6px;
+        box-shadow:
+            0 6px 20px rgba(26,59,120,.08);
+    }
 
-  .smartoffice-dashboard-logout-button svg{
-      width:14px;
-      height:14px;
-      stroke-width:2.4;
-  }
+    .smartoffice-dashboard-logout-button svg{
+        width:14px;
+        height:14px;
+        stroke-width:2.4;
+    }
 
-  /* =========================
-    LOGO
-  ========================= */
-  .smartoffice-dashboard-logo{
-    width:46px;
-    height:46px;
-  }
+    /* =========================
+        LOGO
+    ========================= */
+    .smartoffice-dashboard-logo{
+        width:46px;
+        height:46px;
+    }
 
-  /* =========================
-    WELCOME
-  ========================= */
-  .smartoffice-dashboard-welcome{
-    gap:10px;
-    padding:12px;
-    margin-bottom:12px;
-    border-radius:22px;
-  }
+    /* =========================
+       WELCOME
+    ========================= */
+    .smartoffice-dashboard-welcome{
+        gap:10px;
+        padding:12px;
+        margin-bottom:12px;
+        border-radius:22px;
+    }
 
-  .smartoffice-dashboard-welcome-avatar{
-    width:52px;
-    height:52px;
-    font-size:22px;
-    margin-left:4px;
-  }
+    .smartoffice-dashboard-welcome::before{
+        width:180px;
+        height:150px;
+        right:-30px;
+        top:-50px;
+        opacity:.65;
+    }
 
-  .smartoffice-dashboard-welcome-label{
-    margin-bottom:2px;
-    font-size:10px;
-  }
+    .smartoffice-dashboard-welcome::after{
+        width:55%;
+        height:100%;
+        opacity:.32;
+        border-radius:0 22px 22px 0;
+    }
 
-  .smartoffice-dashboard-welcome h3{
-    font-size:12px;
-    margin-bottom:2px;
-  }
+    .smartoffice-dashboard-welcome-avatar{
+        width:52px;
+        height:52px;
+        font-size:22px;
+        margin-left:4px;
+    }
 
-  .smartoffice-dashboard-welcome p{
-    font-size:10px;
-    margin-bottom:2px;
-  }
+    .smartoffice-dashboard-welcome-label{
+        margin-bottom:2px;
+        font-size:10px;
+    }
 
-  .smartoffice-dashboard-welcome span{
-    font-size:10px;
-  }
+    .smartoffice-dashboard-welcome h3{
+        font-size:12px;
+        margin-bottom:2px;
+    }
 
-  /* ======================================================
-    MOBILE — DASHBOARD CATEGORY
-  ====================================================== */
-  .smartoffice-dashboard-category{
+    .smartoffice-dashboard-welcome p{
+        font-size:10px;
+        margin-bottom:2px;
+    }
+
+    .smartoffice-dashboard-welcome span{
+        font-size:10px;
+    }
+
+    /* ======================================================
+        MOBILE — DASHBOARD CATEGORY
+    ====================================================== */
+    .smartoffice-dashboard-category{
       margin-top:10px;
       padding:12px;
       border-radius:16px;
-  }
+    }
 
-  /* ======================================================
-    CATEGORY HEADER
-  ====================================================== */
-  .smartoffice-dashboard-category-header{
+    /* ======================================================
+        CATEGORY HEADER
+    ====================================================== */
+    .smartoffice-dashboard-category-header{
       gap:8px;
       margin-bottom:10px;
-  }
+    }
 
-  .smartoffice-dashboard-category-header h2{
+    .smartoffice-dashboard-category-header h2{
       font-size:12px;
       line-height:1.2;
       letter-spacing:-.15px;
-  }
+    }
 
-  .smartoffice-dashboard-category-more{
+    .smartoffice-dashboard-category-more{
       gap:3px;
       font-size:9px;
       font-weight:700;
-  }
+    }
 
-  .smartoffice-dashboard-category-more svg{
+    .smartoffice-dashboard-category-more svg{
       width:13px;
       height:13px;
-  }
+    }
 
-  /* ======================================================
-    ROLE CATEGORY
-  ====================================================== */
-  .smartoffice-dashboard-category-title-wrap{
+    /* ======================================================
+       DASHBOARD SECTION TITLE — MOBILE
+    ====================================================== */
+    .smartoffice-dashboard-section-title{
+        display:flex;
+        align-items:center;
+        gap:6px;
+    }
+
+    .smartoffice-dashboard-section-title svg{
+        width:16px;
+        height:16px;
+        min-width:16px;
+        flex-shrink:0;
+        color:#2563C9;
+    }
+
+    /* ======================================================
+        ROLE CATEGORY
+    ====================================================== */
+    .smartoffice-dashboard-category-title-wrap{
       gap:7px;
-  }
+    }
 
-  .smartoffice-dashboard-category-lock{
+    .smartoffice-dashboard-category-lock{
       width:25px;
       height:25px;
       border-radius:8px;
-  }
+    }
 
-  .smartoffice-dashboard-category-lock svg{
+    .smartoffice-dashboard-category-lock svg{
       width:14px;
       height:14px;
-  }
+    }
 
-  .smartoffice-dashboard-role-badge{
+    .smartoffice-dashboard-role-badge{
       margin-top:3px;
       padding:3px 6px;
       font-size:7px;
-  }
+    }
 
-  /* =========================
-    MENU GRID
-  ========================= */
-  .smartoffice-dashboard-menu-grid{
+    /* =========================
+        MENU GRID
+    ========================= */
+    .smartoffice-dashboard-menu-grid{
       grid-template-columns:
           repeat(4,1fr);
       gap:10px;
-  }
+    }
 
-  /* =========================
-   MENU CARD
-  ========================= */
-  .smartoffice-dashboard-menu-card{
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      min-height:100px;
-      padding:12px 6px;
-      border-radius:20px;
-      border:1px solid #E6ECF7;
-      box-shadow:
-          0 8px 24px rgba(0,0,0,.05);
-      text-align:center;
-  }
+    /* =========================
+    MOBILE — MENU CARD
+    KEMBALI KE PUTIH
+    ========================= */
+    .smartoffice-dashboard-menu-card{
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
 
-  /* =========================
-    MENU ICON
-  ========================= */
-  .smartoffice-dashboard-menu-icon{
-      width:42px;
-      height:42px;
-      margin-bottom:8px;
-  }
+        min-height:100px;
+        padding:12px 6px;
 
-  .smartoffice-dashboard-menu-icon svg{
-      width:22px;
-      height:22px;
-  }
+        background:#FFFFFF !important;
+        background-image:none !important;
 
-  /* =========================
-    MENU TITLE
-  ========================= */
-  .smartoffice-dashboard-menu-card h3{
-      margin:0;
-      font-size:9px;
-      font-weight:700;
-      line-height:1.25;
-      min-height:24px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      text-align:center;
-      color:#172554;
-  }
+        color:#172554 !important;
 
-  /* =========================
-    HIDE DESCRIPTION
-  ========================= */
-  .smartoffice-dashboard-menu-card p{
-      display:none;
-  }
+        border:1px solid #E6ECF7;
+        border-radius:20px;
 
-  /* =========================
-    BADGE
-  ========================= */
-  .smartoffice-dashboard-menu-badge{
-    top:10px;
-    right:10px;
-    min-width:18px;
-    height:18px;
-    font-size:10px;
-  }
+        box-shadow:
+            0 8px 24px rgba(0,0,0,.05);
 
-  /* =========================
-    TIPS
-  ========================= */
-  .smartoffice-dashboard-tips-card{
-    min-height:130px;
-    padding:16px;
-    margin-top:14px;
-    border-radius:16px;
-  }
+        text-align:center;
 
-  .smartoffice-dashboard-tips-content{
-    width:72%;
-  }
+        transform:none;
+    }
 
-  .smartoffice-dashboard-tips-label{
-    gap:6px;
-    margin-bottom:7px;
-    font-size:11px;
-  }
+    /* Hilangkan ornamen desktop */
+    .smartoffice-dashboard-menu-card::before,
+    .smartoffice-dashboard-menu-card::after{
+        display:none !important;
+    }
 
-  .smartoffice-dashboard-tips-label-icon{
-    width:24px;
-    height:24px;
-    border-radius:7px;
-  }
+    /* Nonaktifkan efek hover desktop */
+    .smartoffice-dashboard-menu-card:hover{
+        transform:none;
+        filter:none;
 
-  .smartoffice-dashboard-tips-label-icon svg{
-    width:14px;
-    height:14px;
-  }
+        background:#FFFFFF !important;
 
-  .smartoffice-dashboard-tips-content h3{
-    font-size:13px;
-    line-height:1.25;
-  }
+        box-shadow:
+            0 8px 24px rgba(0,0,0,.05);
+    }
 
-  .smartoffice-dashboard-tips-content p{
-    margin-top:5px;
-    font-size:9px;
-    line-height:1.45;
-    max-width:260px;
-  }
+    .smartoffice-dashboard-menu-card:active{
+        transform:scale(.98);
+    }
 
-  .smartoffice-dashboard-tips-footer{
-    margin-top:8px;
-    font-size:9px;
-  }
+    /* =========================
+        MENU ICON — MOBILE
+    ========================= */
+    .smartoffice-dashboard-menu-card
+    .smartoffice-dashboard-menu-icon{
+        width:42px !important;
+        height:42px !important;
+        min-width:42px;
 
-  .smartoffice-dashboard-tips-visual{
-    right:4px;
-    width:30%;
-  }
+        margin:0 0 8px !important;
+        border-radius:13px !important;
+    }
 
-  .smartoffice-dashboard-tips-glow{
-    width:85px;
-    height:85px;
-  }
+    .smartoffice-dashboard-menu-card
+    .smartoffice-dashboard-menu-icon svg{
+        width:22px !important;
+        height:22px !important;
+    }
 
-  .smartoffice-dashboard-tips-bulb{
-    width:52px;
-    height:52px;
-    border-radius:16px;
-  }
+    /* Kembalikan tampilan ikon pastel di mobile */
+    .smartoffice-dashboard-menu-card::before,
+    .smartoffice-dashboard-menu-card::after{
+        display:none;
+    }
 
-  .smartoffice-dashboard-tips-bulb svg{
-    width:29px;
-    height:29px;
-  }
+    .smartoffice-dashboard-menu-icon{
+        background:#EAF3FF !important;
+        color:#2563EB !important;
+        border:0;
+        box-shadow:none;
+    }
+
+    #smartofficeCutiMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeDokumenSayaMenuCard .smartoffice-dashboard-menu-icon{
+        background:#EAFBF1 !important;
+        color:#16A34A !important;
+    }
+
+    #smartofficeApprovalMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeBukuTamuMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeJurnalApelMenuCard .smartoffice-dashboard-menu-icon{
+        background:#FFF4E5 !important;
+        color:#F59E0B !important;
+    }
+
+    #smartofficeSPDBLUDMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeESuratMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeProfilPuskesmasMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeLaporanMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeJejaringPuskesmasMenuCard .smartoffice-dashboard-menu-icon{
+        background:#EAF3FF !important;
+        color:#2563EB !important;
+    }
+
+    #smartofficeSPDBOKMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeManagementCutiMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeImunisasiJejaringMenuCard .smartoffice-dashboard-menu-icon{
+        background:#FFECEF !important;
+        color:#F43F5E !important;
+    }
+
+    #smartofficeDokumenPuskesmasMenuCard .smartoffice-dashboard-menu-icon,
+    #smartofficeArsipPegawaiMenuCard .smartoffice-dashboard-menu-icon{
+        background:#E9F8F7 !important;
+        color:#14B8A6 !important;
+    }
+
+    #smartofficeAgendaMenuCard .smartoffice-dashboard-menu-icon{
+        background:#F3EEFF !important;
+        color:#7C3AED !important;
+    }
+
+    #smartofficeMasterDataMenuCard .smartoffice-dashboard-menu-icon{
+        background:#FFF4E5 !important;
+        color:#F59E0B !important;
+    }
+
+    #smartofficeDataPajakMenuCard .smartoffice-dashboard-menu-icon{
+        background:#EAFBF1 !important;
+        color:#16A34A !important;
+    }
+
+    #smartofficePengelolaanSPDMenuCard .smartoffice-dashboard-menu-icon{
+        background:#EDEBFF !important;
+        color:#6D5AE6 !important;
+    }
+
+    /* =========================
+       MENU TITLE — MOBILE
+    ========================= */
+    .smartoffice-dashboard-menu-card h3{
+        display:flex;
+        align-self:center;
+        align-items:center;
+        justify-content:center;
+
+        width:100%;
+        min-height:24px;
+
+        margin:0 !important;
+        padding:0;
+
+        font-size:9px;
+        font-weight:700;
+        line-height:1.25 !important;
+
+        text-align:center;
+        color:#172554;
+    }
+
+    /* =========================
+        HIDE DESCRIPTION
+    ========================= */
+    .smartoffice-dashboard-menu-card p{
+        display:none;
+    }
+
+    /* =========================
+        BADGE
+    ========================= */
+    .smartoffice-dashboard-menu-badge{
+        top:10px;
+        right:10px;
+        min-width:18px;
+        height:18px;
+        font-size:10px;
+    }
+
+    /* =========================
+        TIPS
+    ========================= */
+    .smartoffice-dashboard-tips-card{
+        min-height:130px;
+        padding:16px;
+        margin-top:14px;
+        border-radius:16px;
+    }
+
+    .smartoffice-dashboard-tips-content{
+        width:72%;
+    }
+
+    .smartoffice-dashboard-tips-label{
+        gap:6px;
+        margin-bottom:7px;
+        font-size:11px;
+    }
+
+    .smartoffice-dashboard-tips-label-icon{
+        width:24px;
+        height:24px;
+        border-radius:7px;
+    }
+
+    .smartoffice-dashboard-tips-label-icon svg{
+        width:14px;
+        height:14px;
+    }
+
+    .smartoffice-dashboard-tips-content h3{
+        font-size:13px;
+        line-height:1.25;
+    }
+
+    .smartoffice-dashboard-tips-content p{
+        margin-top:5px;
+        font-size:9px;
+        line-height:1.45;
+        max-width:260px;
+    }
+
+    .smartoffice-dashboard-tips-footer{
+        margin-top:8px;
+        font-size:9px;
+    }
+
+    .smartoffice-dashboard-tips-visual{
+        right:4px;
+        width:30%;
+    }
+
+    .smartoffice-dashboard-tips-glow{
+        width:85px;
+        height:85px;
+    }
+
+    .smartoffice-dashboard-tips-bulb{
+        width:52px;
+        height:52px;
+        border-radius:16px;
+    }
+
+    .smartoffice-dashboard-tips-bulb svg{
+        width:29px;
+        height:29px;
+    }
 }
 
 
@@ -1249,7 +1795,7 @@ smartofficeDashboardHeaderFade{
 
 .smartoffice-dashboard-summary-header h2{
     margin:0;
-    font-size:16px;
+    font-size:18px;
     line-height:1.2;
     font-weight:800;
     letter-spacing:-.2px;
@@ -1258,7 +1804,7 @@ smartofficeDashboardHeaderFade{
 
 .smartoffice-dashboard-summary-header p{
     margin:5px 0 0;
-    font-size:12px;
+    font-size:14px;
     line-height:1.4;
     color:#64748b;
 }
@@ -1274,7 +1820,7 @@ smartofficeDashboardHeaderFade{
     border-radius:999px;
     background:#f0fdf4;
     color:#16a34a;
-    font-size:11px;
+    font-size:13px;
     font-weight:700;
     white-space:nowrap;
 }
@@ -1423,7 +1969,7 @@ smartofficeDashboardHeaderFade{
 
 .smartoffice-dashboard-summary-footer span{
     color:#94a3b8;
-    font-size:11px;
+    font-size:12px;
     line-height:1.3;
     font-weight:500;
 }
@@ -2134,114 +2680,235 @@ smartofficeDashboardHeaderFade{
    ICON SIMBOK
 ====================================================== */
 #smartofficeSimbokIcon{
-    width:72px;
-    height:72px;
+    width:42px;
+    height:42px;
     object-fit:contain;
 }
 
 /* MOBILE */
 @media(max-width:768px){
     #smartofficeSimbokIcon{
-        width:36px;
-        height:36px;
+        width:30px;
+        height:30px;
     }
 }
 
 
 /* ======================================================
-   DASHBOARD — DOKUMEN SAYA DITOLAK
+   DASHBOARD — REJECTED DOCUMENT
+   PREMIUM RED GLASS
 ====================================================== */
-.smartoffice-dashboard-rejected-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 16px 0 20px;
-    padding: 16px 18px;
-    background: #fff5f5;
-    border: 1px solid #fecaca;
-    border-left: 5px solid #dc2626;
-    border-radius: 16px;
-    color: #991b1b;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+.smartoffice-dashboard-rejected-card{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+
+    display:flex;
+    align-items:center;
+    gap:14px;
+
+    width:100%;
+    box-sizing:border-box;
+
+    /* Jarak dibuat lebih rapat */
+    margin:2px 0 4px;
+    padding:13px 18px;
+
+    background:
+        linear-gradient(
+            125deg,
+            rgba(255,218,222,.98) 0%,
+            rgba(255,190,198,.94) 48%,
+            rgba(255,211,216,.98) 100%
+        );
+
+    border:1px solid rgba(248,113,113,.28);
+    border-left:4px solid #DC4545;
+    border-radius:16px;
+
+    color:#991B1B;
+
+    box-shadow:
+        0 7px 20px rgba(220,38,38,.07),
+        0 2px 5px rgba(220,38,38,.04),
+        inset 0 1px 0 rgba(255,255,255,.95);
+
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+
+    cursor:pointer;
+
+    transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
 }
 
-.smartoffice-dashboard-rejected-card[hidden] {
-    display: none !important;
+/* Glossy highlight */
+.smartoffice-dashboard-rejected-card::before{
+    content:"";
+    position:absolute;
+    z-index:0;
+
+    top:0;
+    left:6%;
+    right:6%;
+
+    height:1px;
+
+    background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.98),
+        transparent
+    );
+
+    pointer-events:none;
 }
 
-.smartoffice-dashboard-rejected-card:not([hidden]) {
-    display: flex;
+/* Ambient red glow */
+.smartoffice-dashboard-rejected-card::after{
+    content:"";
+    position:absolute;
+    z-index:0;
+
+    width:160px;
+    height:120px;
+
+    top:-75px;
+    right:5%;
+
+    border-radius:50%;
+    background:rgba(239,68,68,.22);
+    filter:blur(25px);
+
+    pointer-events:none;
 }
 
-.smartoffice-dashboard-rejected-card:hover {
-    background: #feecec;
+/* Pastikan isi berada di atas efek glass */
+.smartoffice-dashboard-rejected-card > *{
+    position:relative;
+    z-index:1;
 }
 
-.smartoffice-dashboard-rejected-card:active {
-    transform: scale(0.99);
+/* Hidden tetap berlaku */
+.smartoffice-dashboard-rejected-card[hidden]{
+    display:none !important;
 }
 
-.smartoffice-dashboard-rejected-card:focus-visible {
-    outline: 3px solid #f87171;
-    outline-offset: 3px;
+.smartoffice-dashboard-rejected-card:not([hidden]){
+    display:flex;
 }
 
-.smartoffice-dashboard-rejected-icon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #fee2e2;
-    color: #dc2626;
+/* Hover */
+.smartoffice-dashboard-rejected-card:hover{
+    transform:translateY(-2px);
+
+    border-color:rgba(220,38,38,.42);
+
+    box-shadow:
+        0 11px 24px rgba(220,38,38,.11),
+        inset 0 1px 0 rgba(255,255,255,1);
 }
 
-.smartoffice-dashboard-rejected-icon svg {
-    width: 25px;
-    height: 25px;
+/* Active */
+.smartoffice-dashboard-rejected-card:active{
+    transform:scale(.99);
 }
 
-.smartoffice-dashboard-rejected-content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
+/* Focus */
+.smartoffice-dashboard-rejected-card:focus-visible{
+    outline:3px solid rgba(248,113,113,.35);
+    outline-offset:3px;
 }
 
-.smartoffice-dashboard-rejected-content strong {
-    font-size: 15px;
-    font-weight: 700;
+/* Icon */
+.smartoffice-dashboard-rejected-icon{
+    display:grid;
+    place-items:center;
+
+    flex:0 0 44px;
+    width:44px;
+    height:44px;
+
+    border-radius:13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #FFFFFF,
+            #FFE1E4
+        );
+
+    color:#DC2626;
+
+    border:1px solid rgba(255,255,255,.95);
+
+    box-shadow:
+        0 5px 13px rgba(220,38,38,.09),
+        inset 0 1px 0 #FFFFFF;
 }
 
-.smartoffice-dashboard-rejected-content span {
-    color: #7f1d1d;
-    font-size: 13px;
-    line-height: 1.5;
+.smartoffice-dashboard-rejected-icon svg{
+    width:25px;
+    height:25px;
 }
 
-.smartoffice-dashboard-rejected-count {
-    display: grid;
-    place-items: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 9px;
-    box-sizing: border-box;
-    border-radius: 999px;
-    background: #dc2626;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+/* Content */
+.smartoffice-dashboard-rejected-content{
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    gap:5px;
+    min-width:0;
 }
 
-.smartoffice-dashboard-rejected-arrow {
-    color: #dc2626;
-    font-size: 28px;
-    line-height: 1;
+.smartoffice-dashboard-rejected-content strong{
+    color:#991B1B;
+    font-size:15px;
+    font-weight:800;
+}
+
+.smartoffice-dashboard-rejected-content span{
+    color:#7F1D1D;
+    font-size:13px;
+    font-weight:600;
+    line-height:1.5;
+}
+
+/* Count */
+.smartoffice-dashboard-rejected-count{
+    display:grid;
+    place-items:center;
+
+    min-width:32px;
+    height:32px;
+    padding:0 9px;
+
+    box-sizing:border-box;
+    border-radius:999px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #EF4444,
+            #C81E3A
+        );
+
+    color:#FFFFFF;
+    font-size:14px;
+    font-weight:700;
+
+    box-shadow:
+        0 4px 10px rgba(220,38,38,.20),
+        inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+/* Arrow */
+.smartoffice-dashboard-rejected-arrow{
+    color:#DC2626;
+    font-size:28px;
+    line-height:1;
 }
 
 
