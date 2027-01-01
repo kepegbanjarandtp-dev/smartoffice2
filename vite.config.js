@@ -24,8 +24,8 @@ export default defineConfig({
             },
 
             manifest: {
-                name: "SmartOffice V2",
-                short_name: "SmartOffice V2",
+                name: "SmartOffice V3",
+                short_name: "SmartOffice V3",
                 description: "Smart Office Puskesmas",
                 lang: "id-ID",
                 start_url: "/",
