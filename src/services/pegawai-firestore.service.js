@@ -110,10 +110,19 @@ export async function smartofficeGetAllPegawaiFromFirestore(){
 
         return {
             success: true,
-            data: snapshot.docs.map(docSnapshot => ({
-                ...docSnapshot.data(),
-                nip: docSnapshot.id
-            }))
+            data: snapshot.docs.map(docSnapshot => {
+
+                const data = docSnapshot.data();
+
+                return {
+                    ...data,
+                    nip: docSnapshot.id,
+
+                    // Samakan format data dengan fungsi Get Pegawai
+                    pangkat: data.pangkatGol || data.pangkat || ""
+                };
+
+            })
         };
     }
     catch(error){
