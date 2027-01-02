@@ -12395,7 +12395,18 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                     align-items: center;
                     gap: 14px;
                     padding-bottom: 8px;
-                    border-bottom: 3px double #000;
+                    position: relative;
+                    border-bottom: 1px solid #000;
+                }
+
+                /* Garis pertama lebih tebal */
+                .kop::after {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 2px;
+                    border-bottom: 3px solid #000;
                 }
 
                 .kop img {
@@ -12583,8 +12594,19 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                 }
 
                 .lampiran-garis {
+                    position: relative;
+                    height: 4px;
                     margin: 8px 0 18px;
-                    border-bottom: 3px double #000;
+                    border-bottom: 1px solid #000;
+                }
+
+                .lampiran-garis::after {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 2px;
+                    border-bottom: 3px solid #000;
                 }
 
                 .lampiran h3 {
@@ -12638,6 +12660,16 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                         display: none;
                     }
 
+                    /* Perbesar hanya halaman pertama menjadi 120%. */
+                    .halaman-utama {
+                        zoom: 1.2;
+                    }
+
+                    /* Halaman kedua tetap pada ukuran normal. */
+                    .lampiran {
+                        zoom: 1;
+                    }
+
                     .lampiran-table tr {
                         break-inside: avoid;
                     }
@@ -12662,7 +12694,7 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                             Jl. Raya Arjasari No.110 Arjasari 40379 Kabupaten Bandung Provinsi Jawa Barat Telp. (022) 5940017
                         </div>
                         <div class="kop-alamat">
-                            Email: pkmnambo.bandungkab@gmail.com |
+                            Email: pkmnambo.bandungkab@gmail.com 
                             Website: www.pkmnambo.bandungkab.go.id
                         </div>
                     </div>
@@ -12727,7 +12759,7 @@ function smartofficeCetakSuratTugas(item = smartofficeSuratTugasReferensi){
                             ${escapeHTML(penandatangan.pangkatGol || "")}
                         </div>
                         <div>
-                            NIP. ${escapeHTML(penandatangan.nip || "")}
+                            NIP ${escapeHTML(penandatangan.nip || "")}
                         </div>
                     </div>
                 </div>
