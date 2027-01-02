@@ -2869,7 +2869,6 @@ async function simbokSaveMonthlyPlan() {
    SIMBOK — RENDER REKAP RENCANA
    Sumber data: Master + Cache POA Firestore
 ============================================================ */
-
 async function simbokRenderBudgetRecap() {
   const wrap = document.getElementById("simbokBudgetRecap");
   const cardWrap = document.getElementById("simbokBudgetRecapCards");
@@ -6365,37 +6364,30 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       : 0;
 
     const pointX = plotLeft + index * barStep + barStep / 2;
-    const pointY = plotBottom - (pct / 100) * (plotBottom - plotTop);
+
+    // Skala garis mengikuti tinggi maksimum batang (85% area grafik).
+    const maxLinePct = totalPagu > 0
+      ? Math.min(
+          100,
+          (months.reduce(
+            (total, namaBulan) => total + monthTotals[namaBulan],
+            0
+          ) / totalPagu) * 100
+        )
+      : 0;
+
+    const maxBarHeight = (plotBottom - plotTop) * 0.85;
+
+    const pointY = plotBottom - (
+      maxLinePct > 0
+        ? (pct / maxLinePct) * maxBarHeight
+        : 0
+    );
 
     linePoints.push(`${pointX.toFixed(1)},${pointY.toFixed(1)}`);
 
-    // Label persentase selalu ditempatkan cukup jauh di atas garis.
-    if (
-      previousPct === null ||
-      Math.abs(pct - previousPct) > 0.001
-    ) {
-      // Label persentase ditempatkan di bawah garis oranye.
-      const labelY = Math.min(
-        plotBottom - 12,
-        pointY + 20
-      );
-
-      lineLabels.push(`
-        <text
-          x="${pointX.toFixed(1)}"
-          y="${labelY.toFixed(1)}"
-          text-anchor="middle"
-          font-size="8"
-          font-weight="bold"
-          fill="#c56b13"
-          paint-order="stroke"
-          stroke="#ffffff"
-          stroke-width="3"
-          stroke-linejoin="round"
-        >${formatPercent(pct)}%</text>
-      `);
-    }
-
+    // Garis kumulatif tanpa label angka pada setiap bulan.
+    // Angka kumulatif akhir ditampilkan di bagian atas grafik.
     previousPct = pct;
   });
 
@@ -7287,7 +7279,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
       <table class="signature">
         <tr>
           <td>
-            Menyetujui,<br>
+            Mengetahui,<br>
             Kepala Puskesmas Nambo
 
             <div class="signature-space"></div>
@@ -7297,7 +7289,7 @@ function simbokGenerateRPDPrintHTML(master, components, targetProgram) {
           </td>
 
           <td>
-            Mengetahui,<br>
+            Menyetujui,<br>
             Pejabat Pelaksana Teknis Kegiatan
 
             <div class="signature-space"></div>
