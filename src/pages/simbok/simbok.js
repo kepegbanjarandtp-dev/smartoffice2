@@ -2927,6 +2927,21 @@ async function simbokRenderBudgetRecap() {
     return;
   }
 
+  // Rekap Jumlah Kegiatan menggunakan perhitungan volume,
+  // bukan nominal anggaran.
+  if (recapType === "jumlahKegiatan") {
+    simbokRenderRecapJumlahKegiatan(
+      masters,
+      year,
+      selectedMonth,
+      monthNames,
+      wrap,
+      cardWrap
+    );
+
+    return;
+  }
+
   /*
    * Membentuk kelompok rekap.
    * Setiap kelompok memiliki pagu dan rencana 12 bulan.
@@ -3335,6 +3350,366 @@ async function simbokRenderBudgetRecap() {
   );
 }
 
+
+
+/* ============================================================
+   SIMBOK — REKAP JUMLAH KEGIATAN
+   Satu Detail Menu dihitung satu kali per bulan.
+   Rumus: Jumlah Lokasi x Frekuensi.
+============================================================ */
+function simbokRenderRecapJumlahKegiatan(
+  masters,
+  year,
+  selectedMonth,
+  monthNames,
+  wrap,
+  cardWrap
+) {
+  const rows = [];
+
+  masters.forEach(master => {
+    const poa = simbokPoaData.find(item =>
+      String(item.masterId) === String(master.firestoreId) &&
+      Number(item.tahunAnggaran) === year
+    );
+
+    const monthlyData = poa?.rencanaBulanan || {};
+    const bulanan = Array(12).fill(0);
+
+    monthNames.forEach((monthName, monthIndex) => {
+      const monthData = monthlyData[monthName];
+
+      if (!monthData) return;
+
+      const actuals = Array.isArray(monthData.rencanaAktual)
+        ? monthData.rencanaAktual
+        : [];
+
+      /*
+       * Ambil satu volume kegiatan dari komponen aktif.
+       * Komponen belanja lain tidak dijumlahkan lagi,
+       * agar satu Detail Menu tidak dihitung berulang.
+       */
+      const volume = actuals.find(item =>
+        item.digunakan === true &&
+        Number(item.jumlahLokasi || 0) > 0 &&
+        Number(item.frekuensi || 0) > 0
+      );
+
+      if (!volume) return;
+
+      bulanan[monthIndex] =
+        Number(volume.jumlahLokasi || 0) *
+        Number(volume.frekuensi || 0);
+    });
+
+    // Ambil target kegiatan tahunan dari Master Detail Menu.
+    // Satu Detail Menu dihitung satu kali, tidak menjumlahkan
+    // komponen Transport, Mamin, Snack, dan komponen lainnya.
+    const masterComponents = Array.isArray(master.komponenBelanja)
+      ? master.komponenBelanja
+      : [];
+
+    const masterVolume = masterComponents.find(component =>
+      Number(component.jumlahLokasi || 0) > 0 &&
+      Number(component.frekuensi || 0) > 0
+    );
+
+    const totalTahunan = masterVolume
+      ? Number(masterVolume.jumlahLokasi || 0) *
+        Number(masterVolume.frekuensi || 0)
+      : 0;
+
+    rows.push({
+      kodeMenu: master.kodeMenu || "",
+      namaMenu: master.namaMenu || "",
+      kodeRincian: master.kodeRincianMenu || "",
+      namaRincian: master.namaRincianMenu || "",
+      kodeDetail: master.kodeDetailMenu || "",
+      namaDetail: master.namaDetailMenu || "Tanpa nama",
+      totalTahunan,
+      bulanan
+    });
+  });
+
+  // Urutkan berdasarkan Menu, Rincian Menu, dan Detail Menu.
+  rows.sort((a, b) =>
+    a.kodeMenu.localeCompare(b.kodeMenu, "id") ||
+    a.kodeRincian.localeCompare(b.kodeRincian, "id") ||
+    a.kodeDetail.localeCompare(b.kodeDetail, "id")
+  );
+
+  const grandMonthly = Array(12).fill(0);
+
+  rows.forEach(row => {
+    row.bulanan.forEach((value, index) => {
+      grandMonthly[index] += value;
+    });
+  });
+
+  const totalKegiatan = grandMonthly
+    .slice(0, selectedMonth)
+    .reduce((sum, value) => sum + value, 0);
+
+  const totalBulanTerpilih = grandMonthly[selectedMonth - 1];
+
+  const rataRata = selectedMonth > 0
+    ? totalKegiatan / selectedMonth
+    : 0;
+
+  const busiestMonthIndex = grandMonthly
+    .slice(0, selectedMonth)
+    .reduce(
+      (bestIndex, value, index, values) =>
+        value > values[bestIndex] ? index : bestIndex,
+      0
+    );
+
+  // ----------------------------------------------------------
+  // KARTU RINGKASAN KHUSUS JUMLAH KEGIATAN
+  // ----------------------------------------------------------
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+
+  const summaryLabels = document.querySelectorAll(
+    ".simbok-recap-summary-card > div > span"
+  );
+
+  const labels = [
+    "Total Detail Menu",
+    `Kegiatan ${monthNames[selectedMonth - 1]}`,
+    `Total Kegiatan (Jan–${monthNames[selectedMonth - 1]})`,
+    "Rata-rata per Bulan",
+    "Bulan Terbanyak"
+  ];
+
+  summaryLabels.forEach((element, index) => {
+    if (labels[index]) element.textContent = labels[index];
+  });
+
+  setText("simbokRecapSummaryPagu", rows.length);
+  setText("simbokRecapSummaryMonthPlan", totalBulanTerpilih);
+  setText("simbokRecapSummaryPlanned", totalKegiatan);
+  setText(
+    "simbokRecapSummaryPercent",
+    rataRata.toFixed(1).replace(".", ",")
+  );
+  setText(
+    "simbokRecapSummaryRemaining",
+    totalKegiatan > 0
+      ? `${monthNames[busiestMonthIndex]} (${grandMonthly[busiestMonthIndex]})`
+      : "-"
+  );
+
+  // ----------------------------------------------------------
+  // TABEL JUMLAH KEGIATAN
+  // ----------------------------------------------------------  
+  const tableRows = rows.map((row, index) => {
+    // Target kegiatan selama satu tahun.
+    const totalTahunan = Number(row.totalTahunan || 0);
+
+    // Kegiatan yang sudah direncanakan sampai bulan terpilih.
+    const totalTerlaksana = row.bulanan
+      .slice(0, selectedMonth)
+      .reduce((sum, value) => sum + value, 0);
+
+    // Sisa target kegiatan tahunan.
+    const sisaKegiatan = totalTahunan - totalTerlaksana;
+
+    return `
+      <tr>
+        <td class="simbok-recap-sticky-no">${index + 1}</td>
+
+        <td class="simbok-recap-sticky-menu">
+          <strong>${simbokEscape(row.namaMenu)}</strong>
+          <small>${simbokEscape(row.kodeMenu)}</small>
+        </td>
+
+        <td>
+          <strong>${simbokEscape(row.namaRincian)}</strong>
+          <small>${simbokEscape(row.kodeRincian)}</small>
+        </td>
+
+        <td>
+          <strong>${simbokEscape(row.namaDetail)}</strong>
+          <small>${simbokEscape(row.kodeDetail)}</small>
+        </td>
+
+        <!-- Total target kegiatan satu tahun -->
+        <td class="simbok-plan-number">
+          <strong>${totalTahunan}</strong>
+        </td>
+
+        <!-- Jumlah kegiatan per bulan -->
+        ${row.bulanan.map((value, monthIndex) => `
+          <td class="
+            simbok-plan-number
+            ${monthIndex + 1 === selectedMonth ? "is-selected-month" : ""}
+          ">
+            ${value > 0 ? value : "-"}
+          </td>
+        `).join("")}
+
+        <!-- Total kegiatan sampai bulan terpilih -->
+        <td class="simbok-plan-number simbok-recap-total">
+          <strong>${totalTerlaksana}</strong>
+        </td>
+
+        <!-- Sisa target kegiatan tahunan -->
+        <td class="simbok-plan-number simbok-recap-remaining">
+          <strong>${sisaKegiatan}</strong>
+        </td>
+      </tr>
+    `;
+  }).join("");
+  
+  const grandTotalTahunan = rows.reduce(
+    (sum, row) => sum + row.totalTahunan,
+    0
+  );
+
+  const grandTotalTerlaksana = grandMonthly
+    .slice(0, selectedMonth)
+    .reduce((sum, value) => sum + value, 0);
+
+  const grandSisaKegiatan =
+    grandTotalTahunan - grandTotalTerlaksana;
+
+  wrap.innerHTML = `
+    <table class="simbok-plan-table simbok-recap-table simbok-recap-activity-table">
+      <colgroup>
+        <col style="width: 32px;">
+        <col style="width: 190px;">
+        <col style="width: 420px;">
+        <col style="width: 420px;">
+        <col style="width: 70px;">
+
+        ${monthNames.map(() => `
+          <col style="width: 58px;">
+        `).join("")}
+
+        <col style="width: 80px;">
+        <col style="width: 70px;">
+      </colgroup>
+
+      <thead>
+        <tr>
+          <th rowspan="2" class="simbok-recap-sticky-no">No</th>
+          <th rowspan="2" class="simbok-recap-sticky-menu">Menu</th>
+          <th rowspan="2">Rincian Menu</th>
+          <th rowspan="2">Detail Menu</th>
+
+          <th rowspan="2">
+            Total Kegiatan<br>
+            1 Tahun
+          </th>
+
+          <th colspan="12">Jumlah Kegiatan per Bulan</th>
+
+          <th rowspan="2">
+            Total Terlaksana<br>
+            (Jan–${monthNames[selectedMonth - 1]})
+          </th>
+
+          <th rowspan="2">Sisa Kegiatan</th>
+        </tr>
+
+        <tr>
+          ${monthNames.map((month, index) => `
+            <th class="${index + 1 === selectedMonth ? "is-selected-month" : ""}">
+              ${month.slice(0, 3)}
+            </th>
+          `).join("")}
+        </tr>
+      </thead>
+
+      <tbody>
+        ${tableRows || `
+          <tr>
+            <td colspan="19">
+              Belum ada data kegiatan yang tersimpan pada POA tahun ${year}.
+            </td>
+          </tr>
+        `}
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <th colspan="4">TOTAL KESELURUHAN</th>
+
+          <th class="simbok-plan-number">
+            ${grandTotalTahunan}
+          </th>
+
+          ${grandMonthly.map((value, index) => `
+            <th class="
+              simbok-plan-number
+              ${index + 1 === selectedMonth ? "is-selected-month" : ""}
+            ">
+              ${value || "-"}
+            </th>
+          `).join("")}
+
+          <th class="simbok-plan-number">
+            ${grandTotalTerlaksana}
+          </th>
+
+          <th class="simbok-plan-number">
+            ${grandSisaKegiatan}
+          </th>
+        </tr>
+      </tfoot>
+    </table>
+  `;
+
+
+  // ----------------------------------------------------------
+  // CARD VIEW
+  // ----------------------------------------------------------
+  if (cardWrap) {
+    cardWrap.innerHTML = rows.map(row => {
+      const total = row.bulanan
+        .slice(0, selectedMonth)
+        .reduce((sum, value) => sum + value, 0);
+
+      return `
+        <article class="simbok-recap-card">
+          <h4>${simbokEscape(row.namaDetail)}</h4>
+
+          <div class="simbok-recap-card-row">
+            <span>Menu</span>
+            <strong>${simbokEscape(row.namaMenu)}</strong>
+          </div>
+
+          <div class="simbok-recap-card-row">
+            <span>Rincian Menu</span>
+            <strong>${simbokEscape(row.namaRincian)}</strong>
+          </div>
+
+          <div class="simbok-recap-card-row">
+            <span>Total Kegiatan</span>
+            <strong>${total} kegiatan</strong>
+          </div>
+
+          <div class="simbok-recap-card-row">
+            <span>${monthNames[selectedMonth - 1]}</span>
+            <strong>${row.bulanan[selectedMonth - 1]} kegiatan</strong>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  // Perbarui judul dan tampilan.
+  setText(
+    "simbokRecapSummaryPeriod",
+    `Total Kegiatan (Jan–${monthNames[selectedMonth - 1]})`
+  );
+
+  simbokSetRecapView(simbokRecapCurrentView || "table");
+}
 
 
 /* ============================================================
