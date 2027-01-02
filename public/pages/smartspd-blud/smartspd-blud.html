@@ -208,21 +208,28 @@
             </div>
 
             <div class="smartoffice-spd-form-grid">
+                
                 <div class="smartoffice-spd-form-group">
                     <label>Nama <span class="required">*</span></label>
 
-                    <input
-                        id="smartofficeSPDNama"
-                        type="text"
-                        placeholder="Nama pegawai otomatis"
-                        autocomplete="off"
-                        readonly
-                    >
+                    <!-- Wrapper khusus autocomplete pegawai utama -->
+                    <div class="smartoffice-spd-autocomplete-wrapper">
 
-                    <div
-                        id="smartofficeSPDNamaAutocomplete"
-                        class="smartoffice-spd-autocomplete-list"
-                    ></div>
+                        <input
+                            id="smartofficeSPDNama"
+                            type="text"
+                            placeholder="Nama pegawai otomatis"
+                            autocomplete="off"
+                            readonly
+                        >
+
+                        <!-- Dropdown khusus pegawai utama -->
+                        <div
+                            id="smartofficeSPDNamaAutocomplete"
+                            class="smartoffice-spd-main-autocomplete"
+                        ></div>
+
+                    </div>
                 </div>
 
                 <div class="smartoffice-spd-form-group">
