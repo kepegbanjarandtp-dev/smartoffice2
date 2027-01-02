@@ -77,6 +77,9 @@ let smartofficeSPDPegawai = {};
 let smartofficeSPDPegawaiCache = [];
 let smartofficeSPDRiwayat = [];
 
+// Role pengguna yang sedang login
+let smartofficeSPDRole = "";
+
 /* ======================================================
    2.2 DATA FORM
 ====================================================== */
@@ -149,6 +152,11 @@ export async function smartofficeLoadPage(){
         await smartofficeLogout();
         return;
     }
+
+    // Simpan role pengguna untuk pembatasan pemilihan pegawai utama
+    smartofficeSPDRole = String(
+        sessionData.role || ""
+    ).trim().toUpperCase();
 
     /* =========================
        MOBILE NAVBAR
@@ -476,10 +484,26 @@ async function smartofficeLoadSPDPegawaiCache(){
     }
 }
 
+
 /* ======================================================
    5.3 RENDER DATA PEGAWAI
 ====================================================== */
 function smartofficeRenderSPDPegawai(){
+
+    const inputNama = document.getElementById(
+        "smartofficeSPDNama"
+    );
+
+    // Hanya role tertentu yang boleh mengganti pegawai utama
+    const canSelect = smartofficeCanSelectMainPegawai();
+
+    if(inputNama){
+        inputNama.readOnly = !canSelect;
+
+        inputNama.placeholder = canSelect
+            ? "Cari nama pegawai..."
+            : "Nama pegawai otomatis";
+    }
 
     const fields = [
         ["smartofficeSPDNama", "nama"],
@@ -491,40 +515,84 @@ function smartofficeRenderSPDPegawai(){
     ];
 
     fields.forEach(function(item){
-        const element =
-            document.getElementById(item[0]);
+
+        const element = document.getElementById(item[0]);
+
         if(element){
             element.value =
                 smartofficeSPDPegawai?.[item[1]] || "";
         }
+
     });
 
     smartofficeInitMainPegawaiAutocomplete();
+
     smartofficeUpdateProgress();
     smartofficeUpdateSubmitButton();
 }
 
 
+/* ======================================================
+   CEK HAK AKSES PILIH PEGAWAI UTAMA
+====================================================== */
+function smartofficeCanSelectMainPegawai(){
+
+    const allowedRoles = [
+        "ADUM",
+        "PJ",
+        "ADMIN",
+        "SUPERADMIN"
+    ];
+
+    return allowedRoles.includes(
+        smartofficeSPDRole
+    );
+}
 
 /* ================================================================================================
    6. AUTOCOMPLETE PEGAWAI UTAMA
 ================================================================================================ */
+
 
 /* ======================================================
    6.1 INIT AUTOCOMPLETE PEGAWAI UTAMA
 ====================================================== */
 function smartofficeInitMainPegawaiAutocomplete(){
 
-    const input =
-        document.getElementById(
-            "smartofficeSPDNama"
+    const input = document.getElementById(
+        "smartofficeSPDNama"
+    );
+
+    const resultBox = document.getElementById(
+        "smartofficeSPDNamaAutocomplete"
+    );
+
+    if(!input || !resultBox){
+        return;
+    }
+
+    // Role selain yang diizinkan tidak boleh mencari pegawai lain
+    if(!smartofficeCanSelectMainPegawai()){
+        input.readOnly = true;
+        resultBox.innerHTML = "";
+        return;
+    }
+
+    input.readOnly = false;
+
+    // Cegah pemasangan event listener berulang
+    const alreadyRegistered = Array.from(
+        smartofficeSPDHandlers.values()
+    ).some(function(handler){
+
+        return (
+            handler.element === input &&
+            handler.type === "input"
         );
 
-    const resultBox =
-        document.getElementById(
-            "smartofficeSPDNamaAutocomplete"
-        );
-    if(!input || !resultBox){
+    });
+
+    if(alreadyRegistered){
         return;
     }
 
@@ -532,12 +600,13 @@ function smartofficeInitMainPegawaiAutocomplete(){
         input,
         "input",
         function(){
-            const keyword =
-                input.value
-                    .trim()
-                    .toLowerCase();
+
+            const keyword = input.value
+                .trim()
+                .toLowerCase();
 
             resultBox.innerHTML = "";
+
             if(keyword.length < 1){
                 return;
             }
@@ -546,24 +615,27 @@ function smartofficeInitMainPegawaiAutocomplete(){
                 smartofficeSPDPegawaiCache
                     .filter(function(item){
 
-                        return String(
-                            item.nama || ""
-                        )
-                        .toLowerCase()
-                        .includes(keyword);
+                        return String(item.nama || "")
+                            .toLowerCase()
+                            .includes(keyword);
+
                     })
-                    .slice(0,10);
+                    .slice(0, 10);
+
             if(filtered.length === 0){
-                resultBox.innerHTML =
-                    `<div class="smartoffice-cuti-autocomplete-empty">
+
+                resultBox.innerHTML = `
+                    <div class="smartoffice-cuti-autocomplete-empty">
                         Pegawai tidak ditemukan
-                    </div>`;
+                    </div>
+                `;
+
                 return;
             }
 
             filtered.forEach(function(item){
-                const div =
-                    document.createElement("div");
+
+                const div = document.createElement("div");
 
                 div.className =
                     "smartoffice-spd-autocomplete-item";
@@ -581,26 +653,36 @@ function smartofficeInitMainPegawaiAutocomplete(){
                 );
 
                 resultBox.appendChild(div);
+
             });
 
         }
     );
 }
 
+
+
 /* ======================================================
    6.2 PILIH PEGAWAI UTAMA
 ====================================================== */
 function smartofficeSelectMainPegawai(item){
 
-    smartofficeSPDPegawai =
-        item || {};
+    // Pengamanan: hanya role yang diizinkan boleh memilih
+    if(!smartofficeCanSelectMainPegawai()){
+        return;
+    }
+
+    if(!item){
+        return;
+    }
+
+    smartofficeSPDPegawai = item;
 
     smartofficeRenderSPDPegawai();
 
-    const resultBox =
-        document.getElementById(
-            "smartofficeSPDNamaAutocomplete"
-        );
+    const resultBox = document.getElementById(
+        "smartofficeSPDNamaAutocomplete"
+    );
 
     if(resultBox){
         resultBox.innerHTML = "";

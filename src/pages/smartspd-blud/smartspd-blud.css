@@ -845,7 +845,8 @@ input[readonly]{
 /* ======================================================
    AUTOCOMPLETE
 ====================================================== */
-.smartoffice-spd-autocomplete{
+.smartoffice-spd-autocomplete,
+.smartoffice-spd-main-autocomplete{
     position:absolute;
     top:calc(100% + 6px);
     left:0;
@@ -1638,7 +1639,8 @@ input[readonly]{
    MOBILE 768px — BLOK 8: AUTOCOMPLETE
 ====================================================== */
 @media (max-width: 768px) {
-    .smartoffice-spd-autocomplete {
+    .smartoffice-spd-autocomplete,
+    .smartoffice-spd-main-autocomplete {
         top: calc(100% + 4px);
         border-radius: 11px;
         max-height: 210px;
